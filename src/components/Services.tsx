@@ -31,6 +31,7 @@ export default function Services() {
   const whatsappNumber = normalizeWhatsAppNumber(settings.whatsappNumber || settings.phoneNumber || '966510233706');
 
   const itemsContent = getContent('services_items');
+  const introContent = getContent('services_intro');
 
   const services: ServiceItem[] = useMemo(() => {
     const raw = safeParseJson<any[]>(itemsContent?.body, []);
@@ -58,14 +59,20 @@ export default function Services() {
           transition={{ duration: 0.55 }}
           className="text-center max-w-2xl mx-auto mb-7 sm:mb-9"
         >
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A1D24] tracking-tight mb-2">
-            {isAr ? 'خدماتنا' : 'Our Services'}
-          </h2>
-          <p className="text-sm sm:text-base font-medium text-[#8C6D2E]">
-            {isAr
-              ? 'حلول زجاجية متكاملة للواجهات، المكاتب، الشاورات، الأبواب، الدرابزين والمرايا'
-              : 'Complete glass solutions for facades, offices, showers, doors, railings, and mirrors'}
-          </p>
+          {introContent?.body ? (
+            <div className="prose max-w-none [&_h2]:text-3xl [&_h2]:sm:text-4xl [&_h2]:font-extrabold [&_h2]:text-[#1A1D24] [&_p]:text-sm [&_p]:sm:text-base [&_p]:font-medium [&_p]:text-[#8C6D2E]" dangerouslySetInnerHTML={{ __html: introContent.body }} />
+          ) : (
+            <>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A1D24] tracking-tight mb-2">
+                {isAr ? 'خدماتنا' : 'Our Services'}
+              </h2>
+              <p className="text-sm sm:text-base font-medium text-[#8C6D2E]">
+                {isAr
+                  ? 'حلول زجاجية متكاملة للواجهات، المكاتب، الشاورات، الأبواب، الدرابزين والمرايا'
+                  : 'Complete glass solutions for facades, offices, showers, doors, railings, and mirrors'}
+              </p>
+            </>
+          )}
         </motion.div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">

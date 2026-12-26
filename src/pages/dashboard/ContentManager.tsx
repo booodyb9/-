@@ -194,6 +194,30 @@ export const SECTIONS: Section[] = [
       { key: 'answer', label: 'الإجابة', type: 'textarea' },
     ],
   },
+  {
+    key: 'price_guide',
+    title: 'جدول الأسعار التقريبية (يظهر في صفحة الخدمات وكل خدمة)',
+    type: 'array',
+    schema: [
+      { key: 'service', label: 'الخدمة', type: 'text' },
+      { key: 'slug', label: 'رابط الخدمة المرتبطة (Slug)', type: 'text' },
+      { key: 'spec', label: 'المواصفة', type: 'text' },
+      { key: 'estimatedPrice', label: 'السعر التقريبي', type: 'text' },
+      { key: 'includes', label: 'يشمل', type: 'textarea' },
+    ],
+  },
+  {
+    key: 'thickness_guide',
+    title: 'جدول سماكات الزجاج (يظهر في صفحة الخدمات والمقالات)',
+    type: 'array',
+    schema: [
+      { key: 'thickness', label: 'السماكة', type: 'text' },
+      { key: 'type', label: 'النوع', type: 'text' },
+      { key: 'bestUses', label: 'أفضل الاستخدامات', type: 'textarea' },
+      { key: 'strengthLevel', label: 'مستوى القوة', type: 'text' },
+      { key: 'notes', label: 'ملاحظات', type: 'textarea' },
+    ],
+  },
   { key: 'blog_intro', title: 'مقدمة المدونة', type: 'rich_text' },
   {
     key: 'blog_items',

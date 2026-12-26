@@ -81,7 +81,8 @@ type DashboardTab =
   | 'roles'
   | 'activity'
   | 'backup'
-  | 'performance';
+  | 'performance'
+  | 'prices';
 
 export default function Dashboard() {
   const {
@@ -700,6 +701,18 @@ export default function Dashboard() {
       )}
       {activeTab === 'settings' && (
         <ErrorBoundary>{wrapEditor(<SiteSettings contents={contents} fetchContents={fetchContents} />)}</ErrorBoundary>
+      )}
+      {activeTab === 'prices' && (
+        <ErrorBoundary>
+          {wrapEditor(
+            <ContentManager
+              contents={contents}
+              fetchContents={fetchContents}
+              token={token}
+              filterKeys={['price_guide', 'thickness_guide']}
+            />
+          )}
+        </ErrorBoundary>
       )}
       {activeTab === 'performance' && <ErrorBoundary>{wrapEditor(<PerformanceTool />)}</ErrorBoundary>}
       {activeTab === 'users' && (

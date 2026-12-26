@@ -20,58 +20,63 @@ import {
   BarChart3,
   Edit3,
   Sparkles,
+  Tag,
 } from 'lucide-react';
 
+// Simple panel map: the live site is the reference, everything on it is
+// edited from here. Everyday work first in plain Arabic; advanced/system
+// tools are grouped at the end, nothing removed.
 export const dashboardMenu = [
   {
-    group: 'الرئيسية والمتابعة',
+    group: 'ابدأ من هنا',
     items: [
-      { id: 'home', label: 'نظرة عامة واختصارات CMS', icon: LayoutDashboard },
-      { id: 'messages', label: 'صندوق الرسائل', icon: MessageSquare },
-      { id: 'leads', label: 'العملاء المحتملون (CRM)', icon: Target },
-      { id: 'conversion_analytics', label: 'تحليلات التحويل', icon: BarChart3 },
+      { id: 'home', label: 'الرئيسية والاختصارات', icon: LayoutDashboard },
+      { id: 'messages', label: 'رسائل العملاء', icon: MessageSquare },
+      { id: 'leads', label: 'طلبات عروض الأسعار', icon: Target },
     ],
   },
   {
-    group: 'إدارة محتوى الموقع (CMS)',
+    group: 'محتوى الموقع',
     items: [
-      { id: 'hero', label: 'البانر وأقسام الرئيسية', icon: Sparkles },
-      { id: 'homepage_builder', label: 'ترتيب وإظهار الأقسام', icon: LayoutTemplate },
+      { id: 'hero', label: 'واجهة الموقع والصور الأولى', icon: Sparkles },
       { id: 'services', label: 'الخدمات', icon: Briefcase },
-      { id: 'portfolio', label: 'معرض الأعمال والمشاريع', icon: Image },
-      { id: 'pages', label: 'الصفحات الديناميكية', icon: FileText },
-      { id: 'blog', label: 'المدونة والمقالات', icon: FileText },
-      { id: 'testimonials', label: 'آراء العملاء', icon: Star },
+      { id: 'portfolio', label: 'المشاريع ومعرض الأعمال', icon: Image },
+      { id: 'blog', label: 'المقالات', icon: FileText },
+      { id: 'pages', label: 'الصفحات', icon: FileText },
+      { id: 'prices', label: 'الأسعار والسماكات', icon: Tag },
       { id: 'faq', label: 'الأسئلة الشائعة', icon: HelpCircle },
+      { id: 'testimonials', label: 'آراء العملاء', icon: Star },
       { id: 'partners', label: 'شركاء النجاح', icon: Users },
+      { id: 'homepage_builder', label: 'ترتيب أقسام الرئيسية', icon: LayoutTemplate },
       { id: 'content', label: 'كل النصوص والأقسام', icon: Edit3 },
     ],
   },
   {
-    group: 'الوسائط والنماذج',
+    group: 'الصور والملفات',
     items: [
-      { id: 'media', label: 'مكتبة الوسائط والملفات', icon: FolderOpen },
-      { id: 'bulk_upload', label: 'رفع صور متعدد للمشاريع', icon: Image },
-      { id: 'forms', label: 'منشئ النماذج (Forms)', icon: FileText },
+      { id: 'media', label: 'مكتبة الصور', icon: FolderOpen },
+      { id: 'bulk_upload', label: 'رفع صور كثيرة للمشاريع', icon: Image },
     ],
   },
   {
-    group: 'الـ SEO وإعدادات الموقع',
+    group: 'الإعدادات والظهور في البحث',
     items: [
-      { id: 'settings', label: 'الإعدادات العامة والهوية', icon: Settings },
-      { id: 'ai_seo', label: 'مساعد SEO بالذكاء الاصطناعي', icon: Search },
-      { id: 'seo', label: 'بيانات الميتا و SEO', icon: Search },
-      { id: 'navigation', label: 'القوائم والروابط العلوية', icon: Navigation },
+      { id: 'settings', label: 'بيانات الشركة والتواصل', icon: Settings },
+      { id: 'navigation', label: 'روابط القائمة', icon: Navigation },
       { id: 'social', label: 'روابط التواصل الاجتماعي', icon: Share2 },
-      { id: 'performance', label: 'فحص السرعة والأداء', icon: Activity },
+      { id: 'seo', label: 'عنوان ووصف الموقع في جوجل', icon: Search },
+      { id: 'ai_seo', label: 'مساعد تحسين الظهور بالذكاء', icon: Sparkles },
     ],
   },
   {
-    group: 'النظام والأمان',
+    group: 'متقدم',
     items: [
-      { id: 'users', label: 'المسؤولون (Admins)', icon: Users },
+      { id: 'forms', label: 'منشئ النماذج', icon: FileText },
+      { id: 'conversion_analytics', label: 'تحليلات التحويل', icon: BarChart3 },
+      { id: 'performance', label: 'فحص السرعة', icon: Activity },
+      { id: 'users', label: 'المسؤولون', icon: Users },
       { id: 'roles', label: 'الصلاحيات والأمان', icon: Shield },
-      { id: 'activity', label: 'سجل النشاطات', icon: Activity },
+      { id: 'activity', label: 'سجل النشاط', icon: Activity },
       { id: 'backup', label: 'النسخ الاحتياطي', icon: HardDrive },
     ],
   },

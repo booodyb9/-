@@ -22,8 +22,8 @@ import { useContent } from '../../contexts/ContentContext';
 import { getSiteSettings } from '../../lib/settings';
 import {
   SITE_URL,
-  GLASS_THICKNESS_GUIDE,
-  GLASS_PRICE_GUIDE,
+  resolvePriceGuide,
+  resolveThicknessGuide,
   mergeBlogList,
   mergeServicesList,
   mergePortfolioList,
@@ -35,6 +35,12 @@ import {
 export default function BlogDetails() {
   const { slug } = useParams();
   const { getContent, contents } = useContent();
+  const priceGuide = useMemo(() => {
+    try { return resolvePriceGuide(JSON.parse(getContent('price_guide')?.body || '[]')); } catch { return resolvePriceGuide([]); }
+  }, [getContent]);
+  const thicknessGuide = useMemo(() => {
+    try { return resolveThicknessGuide(JSON.parse(getContent('thickness_guide')?.body || '[]')); } catch { return resolveThicknessGuide([]); }
+  }, [getContent]);
   const settings = getSiteSettings(contents);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
@@ -348,7 +354,7 @@ export default function BlogDetails() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#C5A059]/15">
-                        {GLASS_THICKNESS_GUIDE.map((row, idx) => (
+                        {thicknessGuide.map((row, idx) => (
                           <tr key={idx}>
                             <td className="py-3 pe-3 font-bold text-[#1A1D24] whitespace-nowrap">{row.thickness}</td>
                             <td className="py-3 pe-3 font-semibold text-[#8C6D2E]">{row.type}</td>
@@ -375,7 +381,7 @@ export default function BlogDetails() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#C5A059]/15">
-                        {GLASS_PRICE_GUIDE.map((row, idx) => (
+                        {priceGuide.map((row, idx) => (
                           <tr key={idx}>
                             <td className="py-3 pe-3 font-bold">
                               <Link

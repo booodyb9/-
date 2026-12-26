@@ -94,6 +94,8 @@ export default function Gallery({ limit, featuredOnly }: { limit?: number; featu
 
   const { getContent } = useContent();
   const portfolioContent = getContent('premium_portfolio_projects');
+  const galleryItemsContent = getContent('gallery_items');
+  const mediaMetaContent = getContent('media_meta');
 
   useEffect(() => {
     setActiveCategory(allLabel);
@@ -113,6 +115,45 @@ export default function Gallery({ limit, featuredOnly }: { limit?: number; featu
       }
     }
 
+    // Panel gallery_items are extra editable gallery cards shown alongside
+    // projects; media_meta alt/title/description from the media library
+    // fill any project image that has none.
+    try {
+      const extras = JSON.parse(galleryItemsContent?.body || '[]');
+      if (Array.isArray(extras)) {
+        const extraCards = extras
+          .filter((g: any) => g && g.image && !g.isHidden)
+          .map((g: any, i: number) => ({
+            id: g.id || `gallery-item-${i}`,
+            title: g.title || 'عمل زجاجي بالرياض',
+            category: g.category || 'معرض الأعمال',
+            description: g.description || '',
+            coverImage: g.image,
+            image: g.image,
+            imageAlt: g.imageAlt || g.title || '',
+            imageTitle: g.imageTitle || g.title || '',
+            imageDescription: g.imageDescription || g.description || '',
+            order: typeof g.order === 'number' ? g.order : -100 + i,
+          }));
+        baseProjects = [...extraCards, ...baseProjects];
+      }
+    } catch {}
+    try {
+      const meta = JSON.parse(mediaMetaContent?.body || '{}');
+      if (meta && typeof meta === 'object') {
+        baseProjects = baseProjects.map((p: any) => {
+          const m = meta[p.coverImage] || meta[p.image];
+          if (!m) return p;
+          return {
+            ...p,
+            imageAlt: p.imageAlt || m.alt || p.title,
+            imageTitle: p.imageTitle || m.title || p.title,
+            imageDescription: p.imageDescription || m.description || p.description,
+          };
+        });
+      }
+    } catch {}
+
     let validProjects = baseProjects.filter((p) => !p.isHidden);
     validProjects.sort((a, b) => (a.order || 0) - (b.order || 0));
 
@@ -125,7 +166,7 @@ export default function Gallery({ limit, featuredOnly }: { limit?: number; featu
       validProjects = validProjects.slice(0, limit);
     }
     setProjects(validProjects);
-  }, [portfolioContent, limit, featuredOnly]);
+  }, [portfolioContent, galleryItemsContent, mediaMetaContent, limit, featuredOnly]);
 
   const categories = useMemo(() => {
     const cats = new Set(projects.map((p) => p.category).filter(Boolean));

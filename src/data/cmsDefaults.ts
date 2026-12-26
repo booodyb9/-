@@ -10,7 +10,10 @@ import {
   DEFAULT_EMAIL,
   DEFAULT_PHONE,
   mergeBlogForCms,
+  mergePortfolioForCms,
   mergeServicesForCms,
+  GLASS_PRICE_GUIDE,
+  GLASS_THICKNESS_GUIDE,
 } from './seoCatalog';
 import type { Content } from '../pages/dashboard/types';
 
@@ -272,6 +275,12 @@ export function getDefaultSectionBody(key: string): string {
       return DEFAULT_BLOG_INTRO_HTML;
     case 'blog_items':
       return JSON.stringify(mergeBlogForCms([]));
+    case 'premium_portfolio_projects':
+      return JSON.stringify(mergePortfolioForCms([]));
+    case 'price_guide':
+      return JSON.stringify(GLASS_PRICE_GUIDE);
+    case 'thickness_guide':
+      return JSON.stringify(GLASS_THICKNESS_GUIDE);
     case 'navigation_links':
       return JSON.stringify(DEFAULT_NAVIGATION_LINKS);
     case 'seo_settings':
@@ -303,6 +312,10 @@ export function getMergedSectionBody(key: string, type: 'rich_text' | 'array', e
   if (key === 'blog_items') {
     const parsed = safeParseJson<any[]>(existingBody, []);
     return JSON.stringify(mergeBlogForCms(Array.isArray(parsed) ? parsed : []));
+  }
+  if (key === 'premium_portfolio_projects') {
+    const parsed = safeParseJson<any[]>(existingBody, []);
+    return JSON.stringify(mergePortfolioForCms(Array.isArray(parsed) ? parsed : []));
   }
 
   if (type === 'rich_text') {

@@ -12,8 +12,8 @@ import { useContent } from '../../contexts/ContentContext';
 import { getSiteSettings } from '../../lib/settings';
 import {
   SITE_URL,
-  GLASS_PRICE_GUIDE,
-  GLASS_THICKNESS_GUIDE,
+  resolvePriceGuide,
+  resolveThicknessGuide,
   mergeServicesList,
   normalizeSlug,
 } from '../../data/seoCatalog';
@@ -35,6 +35,12 @@ export default function ServicesPage() {
   }, [getContent]);
 
   const services = useMemo(() => mergeServicesList(cmsServices), [cmsServices]);
+  const priceGuide = useMemo(() => {
+    try { return resolvePriceGuide(JSON.parse(getContent('price_guide')?.body || '[]')); } catch { return resolvePriceGuide([]); }
+  }, [getContent]);
+  const thicknessGuide = useMemo(() => {
+    try { return resolveThicknessGuide(JSON.parse(getContent('thickness_guide')?.body || '[]')); } catch { return resolveThicknessGuide([]); }
+  }, [getContent]);
 
   const structuredData = {
     '@type': 'ItemList',
@@ -118,7 +124,7 @@ export default function ServicesPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#C5A059]/15">
-                {GLASS_PRICE_GUIDE.map((row, idx) => (
+                {priceGuide.map((row, idx) => (
                   <tr key={idx} className="hover:bg-white/40 transition-colors">
                     <td className="py-3.5 pe-4 font-bold">
                       <Link
@@ -168,7 +174,7 @@ export default function ServicesPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#C5A059]/15">
-                {GLASS_THICKNESS_GUIDE.map((row, idx) => (
+                {thicknessGuide.map((row, idx) => (
                   <tr key={idx} className="hover:bg-white/40 transition-colors">
                     <td className="py-3.5 pe-4 font-bold text-[#1A1D24] whitespace-nowrap">
                       {row.thickness}

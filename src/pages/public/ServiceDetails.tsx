@@ -28,8 +28,8 @@ import { getSiteSettings, normalizeWhatsAppNumber } from '../../lib/settings';
 import {
   SITE_URL,
   RIYADH_DISTRICTS,
-  GLASS_THICKNESS_GUIDE,
-  GLASS_PRICE_GUIDE,
+  resolvePriceGuide,
+  resolveThicknessGuide,
   findServiceInCatalogOrCms,
   mergeServicesList,
   mergePortfolioList,
@@ -43,6 +43,12 @@ import {
 export default function ServiceDetails() {
   const { slug } = useParams();
   const { getContent, contents } = useContent();
+  const priceGuide = useMemo(() => {
+    try { return resolvePriceGuide(JSON.parse(getContent('price_guide')?.body || '[]')); } catch { return resolvePriceGuide([]); }
+  }, [getContent]);
+  const thicknessGuide = useMemo(() => {
+    try { return resolveThicknessGuide(JSON.parse(getContent('thickness_guide')?.body || '[]')); } catch { return resolveThicknessGuide([]); }
+  }, [getContent]);
   const settings = getSiteSettings(contents);
   const phoneDisplay = String(settings.phoneNumber || '0510233706');
   const phoneHref = `tel:${phoneDisplay.replace(/\s+/g, '')}`;
@@ -180,8 +186,8 @@ export default function ServiceDetails() {
   const relevantPrices = useMemo(() => {
     if (!service) return [];
     const currentSlug = normalizeSlug(service.slug || service.title || '');
-    const matched = GLASS_PRICE_GUIDE.filter((row) => normalizeSlug(row.slug) === currentSlug);
-    return matched.length > 0 ? matched : GLASS_PRICE_GUIDE.slice(0, 4);
+    const matched = priceGuide.filter((row) => normalizeSlug(row.slug) === currentSlug);
+    return matched.length > 0 ? matched : priceGuide.slice(0, 4);
   }, [service]);
 
   useEffect(() => {
@@ -556,7 +562,7 @@ export default function ServiceDetails() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#C5A059]/15">
-                  {GLASS_THICKNESS_GUIDE.slice(0, 5).map((row, idx) => (
+                  {thicknessGuide.slice(0, 5).map((row, idx) => (
                     <tr key={idx}>
                       <td className="py-3 pe-3 font-bold text-[#1A1D24] whitespace-nowrap">
                         {row.thickness}

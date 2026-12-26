@@ -149,6 +149,25 @@ export const GLASS_PRICE_GUIDE: GlassPriceRow[] = [
   },
 ];
 
+
+// Price/thickness guides are editable from the panel (price_guide /
+// thickness_guide sections); code rows are only the fallback when the
+// panel has not saved its own rows.
+export function resolvePriceGuide(cmsRows: unknown): GlassPriceRow[] {
+  if (Array.isArray(cmsRows)) {
+    const rows = cmsRows.filter((r: any) => r && (r.service || r.estimatedPrice));
+    if (rows.length) return rows as GlassPriceRow[];
+  }
+  return GLASS_PRICE_GUIDE;
+}
+export function resolveThicknessGuide(cmsRows: unknown): GlassThicknessRow[] {
+  if (Array.isArray(cmsRows)) {
+    const rows = cmsRows.filter((r: any) => r && (r.thickness || r.usage));
+    if (rows.length) return rows as GlassThicknessRow[];
+  }
+  return GLASS_THICKNESS_GUIDE;
+}
+
 export type SearchIntentType = 'transactional' | 'commercial' | 'informational';
 
 export interface GalleryImageMeta {
@@ -1644,6 +1663,149 @@ for (const post of DEFAULT_BLOG_CATALOG) {
 }
 
 
+// ---------------------------------------------------------------------------
+// Unified CMS/code merge rule (single source of truth for panel <-> site):
+//   1. Published CMS content is the base; the owner's edits always win.
+//   2. Code defaults only fill empty/missing fields, field by field
+//      (text, gallery, FAQs, internal links, image alt/title/description, SEO).
+//   3. Empty strings / empty arrays saved from the panel never wipe a
+//      default, and a default never overwrites a filled CMS field.
+//   4. isHidden / isDeleted from the panel are respected everywhere: the
+//      item disappears from lists, detail routes, sitemap and raw HTML,
+//      and its code-default twin never resurrects it.
+//   5. Every code default is also returned to the panel (merge*ForCms with
+//      _isDefault) so anything visible on the site is editable there.
+// ---------------------------------------------------------------------------
+
+function isEmptyValue(value: unknown): boolean {
+  if (value === null || value === undefined) return true;
+  if (typeof value === 'string') return value.trim() === '';
+  if (Array.isArray(value)) return value.length === 0;
+  return false;
+}
+
+/** CMS item with empty fields removed, so defaults can fill the gaps. */
+function stripEmptyFields(item: any): any {
+  const out: any = {};
+  for (const [key, value] of Object.entries(item || {})) {
+    if (!isEmptyValue(value)) out[key] = value;
+  }
+  return out;
+}
+
+function pickArray(cmsValue: unknown, fallback: unknown): any[] {
+  const parsed = parseStringArray(cmsValue);
+  if (parsed.length > 0) return parsed;
+  return Array.isArray(fallback) ? fallback : [];
+}
+
+function mergeServiceItem(cms: any, def?: ServiceCatalogItem): any {
+  const clean = stripEmptyFields(cms);
+  return {
+    ...def,
+    ...clean,
+    slug: clean.slug || def?.slug || normalizeSlug(clean.title || ''),
+    image: clean.image || def?.image || serviceFacadesImg,
+    bgImage: clean.bgImage || def?.bgImage || qasrHittinImg,
+    imageAlt: clean.imageAlt || clean.altText || def?.imageAlt || clean.title || '',
+    imageTitle: clean.imageTitle || clean.seoImageTitle || def?.imageTitle || clean.title || '',
+    imageDescription: clean.imageDescription || def?.imageDescription || clean.description || '',
+    full_description: clean.full_description || clean.description || def?.full_description || '',
+    galleryImages: normalizeGalleryImages(
+      clean.galleryImages || def?.galleryImages || [],
+      def?.galleryImages,
+      clean.title || def?.title
+    ),
+    specs: Array.isArray(clean.specs) && clean.specs.length ? clean.specs : def?.specs || [],
+    benefits: pickArray(clean.benefits, def?.benefits),
+    relatedServices: pickArray(clean.relatedServices, def?.relatedServices),
+    relatedProjects: pickArray(clean.relatedProjects, def?.relatedProjects),
+    relatedBlogs: pickArray(clean.relatedBlogs, def?.relatedBlogs),
+    faqs: Array.isArray(clean.faqs) && clean.faqs.length ? clean.faqs : def?.faqs || [],
+    seoTitle: clean.seoTitle || def?.seoTitle || (clean.title ? `${clean.title} بالرياض | زجاج الرياض` : ''),
+    seoDescription: clean.seoDescription || def?.seoDescription || clean.description || '',
+    seoKeywords: clean.seoKeywords || def?.seoKeywords || '',
+    summaryForAI: clean.summaryForAI || def?.summaryForAI || '',
+  };
+}
+
+function mergeProjectItem(cms: any, def?: PortfolioCatalogItem): any {
+  const clean = stripEmptyFields(cms);
+  const galleryMeta = normalizeGalleryImages(
+    clean.galleryMeta || clean.galleryImages || def?.galleryMeta || def?.galleryImages || [],
+    def?.galleryMeta,
+    clean.title || def?.title
+  );
+  return {
+    ...def,
+    ...clean,
+    slug: clean.slug || def?.slug || normalizeSlug(clean.title || ''),
+    coverImage: clean.coverImage || clean.image || def?.coverImage || serviceFacadesImg,
+    image: clean.image || clean.coverImage || def?.coverImage || serviceFacadesImg,
+    imageAlt: clean.imageAlt || clean.altText || def?.imageAlt || clean.title || '',
+    imageTitle: clean.imageTitle || clean.seoImageTitle || def?.imageTitle || clean.title || '',
+    imageDescription: clean.imageDescription || def?.imageDescription || clean.description || '',
+    galleryMeta,
+    galleryImages: galleryMeta.map((g) => g.url),
+    relatedServices: pickArray(clean.relatedServices, def?.relatedServices),
+    relatedBlogs: pickArray(clean.relatedBlogs, def?.relatedBlogs),
+    seoTitle: clean.seoTitle || def?.seoTitle || (clean.title ? `${clean.title} | زجاج الرياض` : ''),
+    seoDescription: clean.seoDescription || def?.seoDescription || clean.description || '',
+    seoKeywords: clean.seoKeywords || def?.seoKeywords || '',
+    summaryForAI: clean.summaryForAI || def?.summaryForAI || '',
+  };
+}
+
+function mergeBlogItem(cms: any, def?: BlogCatalogItem): any {
+  const clean = stripEmptyFields(cms);
+  return {
+    ...def,
+    ...clean,
+    slug: clean.slug || def?.slug || normalizeSlug(clean.title || ''),
+    image: clean.image || clean.coverImage || def?.image || serviceFacadesImg,
+    imageAlt: clean.imageAlt || clean.altText || def?.imageAlt || clean.title || '',
+    imageTitle: clean.imageTitle || clean.seoImageTitle || def?.imageTitle || clean.title || '',
+    imageDescription: clean.imageDescription || def?.imageDescription || clean.excerpt || '',
+    excerpt: clean.excerpt || def?.excerpt || '',
+    content: clean.content || def?.content || '',
+    relatedServices: pickArray(clean.relatedServices, def?.relatedServices),
+    relatedProjects: pickArray(clean.relatedProjects, def?.relatedProjects),
+    faqs: Array.isArray(clean.faqs) && clean.faqs.length ? clean.faqs : def?.faqs || [],
+    seoTitle: clean.seoTitle || def?.seoTitle || (clean.title ? `${clean.title} | زجاج الرياض` : ''),
+    seoDescription: clean.seoDescription || def?.seoDescription || clean.excerpt || '',
+    seoKeywords: clean.seoKeywords || def?.seoKeywords || '',
+    summaryForAI: clean.summaryForAI || def?.summaryForAI || '',
+  };
+}
+
+function matchServiceDefault(cms: any): ServiceCatalogItem | undefined {
+  const lower = String(cms?.title || '').toLowerCase();
+  return DEFAULT_SERVICES_CATALOG.find(
+    (d) =>
+      d.id === cms?.id ||
+      (cms?.slug && normalizeSlug(d.slug) === normalizeSlug(cms.slug)) ||
+      (lower && d.matchKeywords.some((kw) => lower.includes(kw)))
+  );
+}
+
+function matchProjectDefault(cms: any): PortfolioCatalogItem | undefined {
+  return DEFAULT_PORTFOLIO_CATALOG.find(
+    (d) =>
+      d.id === cms?.id ||
+      (cms?.slug && (d.slug === cms.slug || d.legacySlug === cms.slug)) ||
+      (cms?.title && normalizeSlug(d.title) === normalizeSlug(cms.title))
+  );
+}
+
+function matchBlogDefault(cms: any): BlogCatalogItem | undefined {
+  return DEFAULT_BLOG_CATALOG.find(
+    (d) =>
+      d.id === cms?.id ||
+      (cms?.slug && (d.slug === cms.slug || d.legacySlug === cms.slug)) ||
+      (cms?.title && normalizeSlug(d.title) === normalizeSlug(cms.title))
+  );
+}
+
 export function findServiceInCatalogOrCms(
   rawSlug: string | undefined,
   cmsServices: any[]
@@ -1652,7 +1814,7 @@ export function findServiceInCatalogOrCms(
   const normalizedTarget = normalizeSlug(decoded);
 
   const matchFn = (s: any) => {
-    if (!s || s.isHidden) return false;
+    if (!s) return false;
     const sSlug = normalizeSlug(s.slug || s.title || '');
     const sTitle = String(s.title || '').trim();
     return (
@@ -1665,97 +1827,38 @@ export function findServiceInCatalogOrCms(
   };
 
   const cmsMatch = Array.isArray(cmsServices) ? cmsServices.find(matchFn) : undefined;
+  // Hidden/deleted in the panel: the page is gone, the code default must
+  // not resurrect it on its direct URL.
+  if (cmsMatch && (cmsMatch.isHidden || cmsMatch.isDeleted)) return null;
+
   const catalogMatch =
     DEFAULT_SERVICES_CATALOG.find(matchFn) ||
-    (cmsMatch
-      ? DEFAULT_SERVICES_CATALOG.find((def) =>
-          def.matchKeywords.some((kw) => String(cmsMatch.title || '').toLowerCase().includes(kw))
-        )
-      : undefined);
+    (cmsMatch ? matchServiceDefault(cmsMatch) : undefined);
 
   if (cmsMatch) {
-    return {
-      item: {
-        ...catalogMatch,
-        ...cmsMatch,
-        slug: cmsMatch.slug || catalogMatch?.slug || normalizeSlug(cmsMatch.title),
-        image: cmsMatch.image || catalogMatch?.image || serviceFacadesImg,
-        bgImage: cmsMatch.bgImage || catalogMatch?.bgImage || qasrHittinImg,
-        imageAlt: cmsMatch.imageAlt || cmsMatch.altText || catalogMatch?.imageAlt || cmsMatch.title,
-        imageTitle: cmsMatch.imageTitle || cmsMatch.seoImageTitle || catalogMatch?.imageTitle || cmsMatch.title,
-        imageDescription: cmsMatch.imageDescription || catalogMatch?.imageDescription || cmsMatch.description,
-        full_description: cmsMatch.full_description || cmsMatch.description || catalogMatch?.full_description || '',
-        galleryImages: normalizeGalleryImages(
-          cmsMatch.galleryImages && (Array.isArray(cmsMatch.galleryImages) ? cmsMatch.galleryImages.length > 0 : true)
-            ? cmsMatch.galleryImages
-            : catalogMatch?.galleryImages || [],
-          catalogMatch?.galleryImages,
-          cmsMatch.title || catalogMatch?.title
-        ),
-        relatedServices:
-          parseStringArray(cmsMatch.relatedServices).length > 0
-            ? parseStringArray(cmsMatch.relatedServices)
-            : catalogMatch?.relatedServices || [],
-        relatedProjects:
-          parseStringArray(cmsMatch.relatedProjects).length > 0
-            ? parseStringArray(cmsMatch.relatedProjects)
-            : catalogMatch?.relatedProjects || [],
-        relatedBlogs:
-          parseStringArray(cmsMatch.relatedBlogs).length > 0
-            ? parseStringArray(cmsMatch.relatedBlogs)
-            : catalogMatch?.relatedBlogs || [],
-        faqs:
-          Array.isArray(cmsMatch.faqs) && cmsMatch.faqs.length > 0
-            ? cmsMatch.faqs
-            : catalogMatch?.faqs || [],
-        seoTitle: cmsMatch.seoTitle || catalogMatch?.seoTitle || `${cmsMatch.title} بالرياض | زجاج الرياض`,
-        seoDescription: cmsMatch.seoDescription || catalogMatch?.seoDescription || cmsMatch.description,
-        seoKeywords: cmsMatch.seoKeywords || catalogMatch?.seoKeywords || '',
-        summaryForAI: cmsMatch.summaryForAI || catalogMatch?.summaryForAI || '',
-      },
-      catalogMatch,
-    };
+    return { item: mergeServiceItem(cmsMatch, catalogMatch), catalogMatch };
   }
-
   if (catalogMatch) {
-    return { item: catalogMatch, catalogMatch };
+    // A default whose CMS twin exists but is hidden/deleted is suppressed
+    // above via cmsMatch; here no CMS twin matched the slug at all.
+    const suppressed = (cmsServices || []).some(
+      (s: any) => (s?.isHidden || s?.isDeleted) && matchServiceDefault(s)?.id === catalogMatch.id
+    );
+    if (suppressed) return null;
+    return { item: mergeServiceItem({}, catalogMatch), catalogMatch };
   }
-
   return null;
 }
 
 export function mergeServicesList(cmsServices: any[]): any[] {
   const allCms = Array.isArray(cmsServices) ? cmsServices.filter(Boolean) : [];
-  const result: any[] = [];
-  allCms
+  const result = allCms
     .filter((s) => !s.isHidden && !s.isDeleted && s.title)
-    .forEach((s) => {
-      const lower = String(s.title).toLowerCase();
-      const def = DEFAULT_SERVICES_CATALOG.find(
-        (d) =>
-          d.id === s.id ||
-          normalizeSlug(d.slug) === normalizeSlug(s.slug || '') ||
-          d.matchKeywords.some((kw) => lower.includes(kw))
-      );
-      result.push({
-        ...def,
-        ...s,
-        slug: s.slug || def?.slug || normalizeSlug(s.title),
-        image: s.image || def?.image || serviceFacadesImg,
-        imageAlt: s.imageAlt || s.altText || def?.imageAlt || s.title,
-      });
-    });
-
+    .map((s) => mergeServiceItem(s, matchServiceDefault(s)));
   for (const def of DEFAULT_SERVICES_CATALOG) {
-    const overriddenInCms = allCms.some((item) => {
-      const lower = String(item.title || '').toLowerCase();
-      return (
-        item.id === def.id ||
-        normalizeSlug(item.slug || '') === normalizeSlug(def.slug) ||
-        (lower && def.matchKeywords.some((kw) => lower.includes(kw)))
-      );
-    });
-    if (!overriddenInCms) result.push(def);
+    if (!allCms.some((item) => matchServiceDefault(item)?.id === def.id)) {
+      result.push(mergeServiceItem({}, def));
+    }
   }
   return result;
 }
@@ -1764,72 +1867,23 @@ export function mergeServicesForCms(cmsServices: any[]): any[] {
   const allCms = Array.isArray(cmsServices) ? cmsServices.filter(Boolean) : [];
   const visible = allCms
     .filter((s) => !s.isDeleted)
-    .map((s) => {
-      const lower = String(s.title || '').toLowerCase();
-      const def = DEFAULT_SERVICES_CATALOG.find(
-        (d) =>
-          d.id === s.id ||
-          normalizeSlug(d.slug) === normalizeSlug(s.slug || '') ||
-          (lower && d.matchKeywords.some((kw) => lower.includes(kw)))
-      );
-      return {
-        ...def,
-        ...s,
-        slug: s.slug || def?.slug || normalizeSlug(s.title || ''),
-        image: s.image || def?.image || serviceFacadesImg,
-        imageAlt: s.imageAlt || s.altText || def?.imageAlt || s.title || '',
-        imageTitle: s.imageTitle || s.seoImageTitle || def?.imageTitle || s.title || '',
-        imageDescription: s.imageDescription || def?.imageDescription || s.description || '',
-        galleryImages: normalizeGalleryImages(
-          s.galleryImages && (Array.isArray(s.galleryImages) ? s.galleryImages.length > 0 : true)
-            ? s.galleryImages
-            : def?.galleryImages || [],
-          def?.galleryImages,
-          s.title || def?.title
-        ),
-        relatedServices:
-          parseStringArray(s.relatedServices).length > 0
-            ? parseStringArray(s.relatedServices)
-            : def?.relatedServices || [],
-        relatedProjects:
-          parseStringArray(s.relatedProjects).length > 0
-            ? parseStringArray(s.relatedProjects)
-            : def?.relatedProjects || [],
-        relatedBlogs:
-          parseStringArray(s.relatedBlogs).length > 0
-            ? parseStringArray(s.relatedBlogs)
-            : def?.relatedBlogs || [],
-        faqs: Array.isArray(s.faqs) && s.faqs.length > 0 ? s.faqs : def?.faqs || [],
-      };
-    });
-
+    .map((s) => mergeServiceItem(s, matchServiceDefault(s)));
   for (const def of DEFAULT_SERVICES_CATALOG) {
-    const existsInCms = allCms.some((item) => {
-      const lower = String(item.title || '').toLowerCase();
-      return (
-        item.id === def.id ||
-        normalizeSlug(item.slug || '') === normalizeSlug(def.slug) ||
-        (lower && def.matchKeywords.some((kw) => lower.includes(kw)))
-      );
-    });
-    if (!existsInCms) visible.push({ ...def, _isDefault: true });
+    if (!allCms.some((item) => matchServiceDefault(item)?.id === def.id)) {
+      visible.push({ ...mergeServiceItem({}, def), _isDefault: true });
+    }
   }
   return visible;
 }
 
 export function mergePortfolioList(cmsProjects: any[]): any[] {
   const allCms = Array.isArray(cmsProjects) ? cmsProjects.filter(Boolean) : [];
-  const merged = allCms.filter((p) => !p.isHidden && !p.isDeleted);
+  const merged = allCms
+    .filter((p) => !p.isHidden && !p.isDeleted)
+    .map((p) => mergeProjectItem(p, matchProjectDefault(p)));
   for (const def of DEFAULT_PORTFOLIO_CATALOG) {
-    const overriddenInCms = allCms.some(
-      (p) =>
-        p.slug === def.slug ||
-        p.slug === def.legacySlug ||
-        p.id === def.id ||
-        (p.title && normalizeSlug(p.title) === normalizeSlug(def.title))
-    );
-    if (!overriddenInCms) {
-      merged.push(def);
+    if (!allCms.some((p) => matchProjectDefault(p)?.id === def.id)) {
+      merged.push(mergeProjectItem({}, def));
     }
   }
   return merged.sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -1839,20 +1893,10 @@ export function mergePortfolioForCms(cmsProjects: any[]): any[] {
   const allCms = Array.isArray(cmsProjects) ? cmsProjects.filter(Boolean) : [];
   const merged = allCms
     .filter((p) => !p.isDeleted)
-    .map((p) => ({
-      ...p,
-      slug: p.slug || normalizeSlug(p.title || ''),
-    }));
+    .map((p) => mergeProjectItem(p, matchProjectDefault(p)));
   for (const def of DEFAULT_PORTFOLIO_CATALOG) {
-    const existsInCms = allCms.some(
-      (p) =>
-        p.slug === def.slug ||
-        p.slug === def.legacySlug ||
-        p.id === def.id ||
-        (p.title && normalizeSlug(p.title) === normalizeSlug(def.title))
-    );
-    if (!existsInCms) {
-      merged.push({ ...def, _isDefault: true });
+    if (!allCms.some((p) => matchProjectDefault(p)?.id === def.id)) {
+      merged.push({ ...mergeProjectItem({}, def), _isDefault: true });
     }
   }
   return merged.sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -1862,19 +1906,11 @@ export function mergeBlogList(cmsPosts: any[]): any[] {
   const allCms = Array.isArray(cmsPosts) ? cmsPosts.filter(Boolean) : [];
   const merged = allCms
     .filter((p) => !p.isHidden && !p.isDeleted && p.title)
-    .map((p) => ({
-      ...p,
-      slug: p.slug || normalizeSlug(p.title),
-    }));
+    .map((p) => mergeBlogItem(p, matchBlogDefault(p)));
   for (const def of DEFAULT_BLOG_CATALOG) {
-    const overriddenInCms = allCms.some(
-      (p) =>
-        p.id === def.id ||
-        p.slug === def.slug ||
-        p.slug === def.legacySlug ||
-        (p.title && normalizeSlug(p.title) === normalizeSlug(def.title))
-    );
-    if (!overriddenInCms) merged.push(def);
+    if (!allCms.some((p) => matchBlogDefault(p)?.id === def.id)) {
+      merged.push(mergeBlogItem({}, def));
+    }
   }
   return merged;
 }
@@ -1883,41 +1919,11 @@ export function mergeBlogForCms(cmsPosts: any[]): any[] {
   const allCms = Array.isArray(cmsPosts) ? cmsPosts.filter(Boolean) : [];
   const merged = allCms
     .filter((p) => !p.isDeleted)
-    .map((p) => {
-      const def = DEFAULT_BLOG_CATALOG.find(
-        (d) =>
-          d.id === p.id ||
-          d.slug === p.slug ||
-          d.legacySlug === p.slug ||
-          (p.title && normalizeSlug(d.title) === normalizeSlug(p.title))
-      );
-      return {
-        ...def,
-        ...p,
-        slug: p.slug || def?.slug || normalizeSlug(p.title || ''),
-        imageAlt: p.imageAlt || p.altText || def?.imageAlt || p.title || '',
-        imageTitle: p.imageTitle || p.seoImageTitle || def?.imageTitle || p.title || '',
-        imageDescription: p.imageDescription || def?.imageDescription || p.excerpt || '',
-        relatedServices:
-          parseStringArray(p.relatedServices).length > 0
-            ? parseStringArray(p.relatedServices)
-            : def?.relatedServices || [],
-        relatedProjects:
-          parseStringArray(p.relatedProjects).length > 0
-            ? parseStringArray(p.relatedProjects)
-            : def?.relatedProjects || [],
-        faqs: Array.isArray(p.faqs) && p.faqs.length > 0 ? p.faqs : def?.faqs || [],
-      };
-    });
+    .map((p) => mergeBlogItem(p, matchBlogDefault(p)));
   for (const def of DEFAULT_BLOG_CATALOG) {
-    const existsInCms = allCms.some(
-      (p) =>
-        p.id === def.id ||
-        p.slug === def.slug ||
-        p.slug === def.legacySlug ||
-        (p.title && normalizeSlug(p.title) === normalizeSlug(def.title))
-    );
-    if (!existsInCms) merged.push({ ...def, _isDefault: true });
+    if (!allCms.some((p) => matchBlogDefault(p)?.id === def.id)) {
+      merged.push({ ...mergeBlogItem({}, def), _isDefault: true });
+    }
   }
   return merged;
 }

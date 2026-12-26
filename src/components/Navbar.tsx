@@ -45,7 +45,18 @@ export default function Navbar() {
         { name: 'Contact', id: 'contact', href: '/contact' },
       ];
 
-  const drawerExtraLinks = isAr
+  // Panel-editable navigation (navigation_links section); code links are
+  // only the fallback when the panel has not saved its own list.
+  const cmsNavLinks = useMemo(() => {
+    const raw = safeParseJson<any[]>(getContent('navigation_links')?.body, []);
+    if (!Array.isArray(raw)) return null;
+    const links = raw
+      .filter((l: any) => l && (l.label || l.name) && (l.href || l.url) && !l.isHidden)
+      .map((l: any) => ({ name: String(l.label || l.name), href: String(l.href || l.url) }));
+    return links.length ? links : null;
+  }, [getContent]);
+
+  const drawerExtraLinks = cmsNavLinks || (isAr
     ? [
         { name: 'من نحن', href: '/about' },
         { name: 'المدونة والأدلة', href: '/blog' },
@@ -61,7 +72,7 @@ export default function Navbar() {
         { name: 'FAQ', href: '/faq' },
         { name: 'Request Quote', href: '/request-quote' },
         { name: 'Sitemap', href: '/sitemap' },
-      ];
+      ]);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 24);

@@ -26,6 +26,7 @@ export default function Features() {
   const isAr = language === 'ar';
   const { getContent } = useContent();
   const itemsContent = getContent('features_items');
+  const introContent = getContent('features_intro');
 
   const highlights: HighlightItem[] = useMemo(() => {
     const defaults: HighlightItem[] = [
@@ -46,11 +47,11 @@ export default function Features() {
     if (itemsContent?.body) {
       try {
         const parsed = JSON.parse(itemsContent.body);
-        if (Array.isArray(parsed) && parsed.length === 3) {
+        if (Array.isArray(parsed) && parsed.length > 0) {
           const icons: Array<'award' | 'calendar' | 'badge'> = ['award', 'calendar', 'badge'];
           return parsed.map((item: any, idx: number) => ({
             icon: icons[idx % 3],
-            label: item.title || defaults[idx].label,
+            label: item.title || item.label || defaults[idx % defaults.length].label,
           }));
         }
       } catch {
@@ -70,9 +71,13 @@ export default function Features() {
           transition={{ duration: 0.55 }}
           className="text-center mb-6 sm:mb-8"
         >
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A1D24] tracking-tight">
-            {isAr ? 'لماذا زجاج الرياض؟' : 'Why Riyadh Glass?'}
-          </h2>
+          {introContent?.body ? (
+            <div className="prose max-w-none [&_h2]:text-3xl [&_h2]:sm:text-4xl [&_h2]:font-extrabold [&_h2]:text-[#1A1D24] [&_p]:text-sm [&_p]:text-[#8C6D2E]" dangerouslySetInnerHTML={{ __html: introContent.body }} />
+          ) : (
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A1D24] tracking-tight">
+              {isAr ? 'لماذا زجاج الرياض؟' : 'Why Riyadh Glass?'}
+            </h2>
+          )}
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
