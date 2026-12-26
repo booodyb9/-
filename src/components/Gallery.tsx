@@ -7,10 +7,13 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { optimizeImageUrl, imageSrcSet } from '../lib/imageUrl';
 import { PortfolioProject } from '../pages/dashboard/types';
 import { DEFAULT_PORTFOLIO_CATALOG, mergePortfolioList } from '../data/seoCatalog';
-import qasrHittinImg from '../assets/images/portfolio_qasr_hittin_1798206860978.jpg';
-import serviceFacadesImg from '../assets/images/service_facades_1798206861288.jpg';
-import serviceRailingsImg from '../assets/images/service_railings_1798206859277.jpg';
-import serviceTemperedImg from '../assets/images/service_tempered_1798206860942.jpg';
+import {
+  qasrHittinImg,
+  serviceFacadesImg,
+  serviceRailingsImg,
+  serviceTemperedImg,
+  localImageSrcSet,
+} from '../lib/localImages';
 
 type DisplayProject = PortfolioProject & { image?: string };
 
@@ -58,7 +61,7 @@ const PortfolioCard: React.FC<{
         loading="lazy"
         decoding="async"
         src={optimizeImageUrl(imgSrc, 640)}
-        srcSet={imageSrcSet(imgSrc, [480, 640, 960])}
+        srcSet={imageSrcSet(imgSrc, [480, 640, 960]) || localImageSrcSet(imgSrc)}
         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
         onError={() => {
           if (imgSrc !== fallbackSrc) setImgSrc(fallbackSrc);

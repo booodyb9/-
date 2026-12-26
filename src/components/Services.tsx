@@ -8,7 +8,7 @@ import { getSiteSettings, normalizeWhatsAppNumber } from '../lib/settings';
 import { safeParseJson } from '../lib/safeJson';
 import { optimizeImageUrl, imageSrcSet } from '../lib/imageUrl';
 import { mergeServicesList } from '../data/seoCatalog';
-import serviceFacadesImg from '../assets/images/service_facades_1798206861288.jpg';
+import { serviceFacadesImg, localImageSrcSet } from '../lib/localImages';
 
 interface ServiceItem {
   title: string;
@@ -87,7 +87,7 @@ export default function Services() {
                   <div className="rg-gold-frame rounded-xl overflow-hidden w-full aspect-[4/3] bg-[#EFE9DE]/60">
                     <img width={1200} height={800}
                       src={optimizeImageUrl(service.image || service.fallbackImage || serviceFacadesImg, 640)}
-                      srcSet={imageSrcSet(service.image || service.fallbackImage || serviceFacadesImg, [480, 640, 960])}
+                      srcSet={imageSrcSet(service.image || service.fallbackImage || serviceFacadesImg, [480, 640, 960]) || localImageSrcSet(service.image || service.fallbackImage || serviceFacadesImg)}
                       sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 400px"
                       alt={service.imageAlt || service.altText || `${service.title} بالرياض`}
                       title={service.imageTitle || service.title}

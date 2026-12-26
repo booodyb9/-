@@ -1,8 +1,10 @@
-import qasrHittinImg from '../assets/images/portfolio_qasr_hittin_1798206860978.jpg';
-import serviceFacadesImg from '../assets/images/service_facades_1798206861288.jpg';
-import serviceRailingsImg from '../assets/images/service_railings_1798206859277.jpg';
-import serviceTemperedImg from '../assets/images/service_tempered_1798206860942.jpg';
-import serviceBespokeImg from '../assets/images/service_bespoke_1798206861033.jpg';
+import {
+  qasrHittinImg,
+  serviceFacadesImg,
+  serviceRailingsImg,
+  serviceTemperedImg,
+  serviceBespokeImg,
+} from '../lib/localImages';
 
 export const SITE_URL = 'https://riyadh-glass.ai.studio';
 export const DEFAULT_PHONE = '0510233706';

@@ -15,11 +15,14 @@ import { useContent } from '../contexts/ContentContext';
 import { safeParseJson } from '../lib/safeJson';
 import { getSiteSettings, normalizePhoneForHref, normalizeWhatsAppNumber } from '../lib/settings';
 import { optimizeImageUrl, imageSrcSet } from '../lib/imageUrl';
-import qasrHittinImg from '../assets/images/portfolio_qasr_hittin_1798206860978.jpg';
-import serviceFacadesImg from '../assets/images/service_facades_1798206861288.jpg';
-import serviceRailingsImg from '../assets/images/service_railings_1798206859277.jpg';
-import serviceTemperedImg from '../assets/images/service_tempered_1798206860942.jpg';
-import serviceBespokeImg from '../assets/images/service_bespoke_1798206861033.jpg';
+import { localImageSrcSet } from '../lib/localImages';
+import {
+  qasrHittinImg,
+  serviceFacadesImg,
+  serviceRailingsImg,
+  serviceTemperedImg,
+  serviceBespokeImg,
+} from '../lib/localImages';
 
 const AIVisionAssistant = React.lazy(() => import('./AIVisionAssistant'));
 
@@ -230,7 +233,7 @@ export default function Hero() {
             <img width={1200} height={800}
               key={`${activeSlide.url}-${safeIndex}`}
               src={optimizeImageUrl(activeSlide.url, 828, 62)}
-              srcSet={imageSrcSet(activeSlide.url, [640, 828, 1080, 1600], 62)}
+              srcSet={imageSrcSet(activeSlide.url, [640, 828, 1080, 1600], 62) || localImageSrcSet(activeSlide.url)}
               sizes="(max-width: 1024px) 100vw, 68vw"
               alt={activeSlide.alt}
               title={activeSlide.title}

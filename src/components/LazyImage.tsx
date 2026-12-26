@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { optimizeImageUrl, imageSrcSet } from '../lib/imageUrl';
+import { localImageSrcSet } from '../lib/localImages';
 
 interface LazyImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   src: string;
@@ -25,7 +26,7 @@ export default function LazyImage({
     <div className={`relative overflow-hidden bg-white/[0.04] w-full h-full ${className || ''}`}>
       <img width={1200} height={800}
         src={optimizeImageUrl(src, 800)}
-        srcSet={imageSrcSet(src, [480, 800, 1200])}
+        srcSet={imageSrcSet(src, [480, 800, 1200]) || localImageSrcSet(src)}
         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
         alt={alt}
         loading={loading} fetchPriority={loading === "eager" ? "high" : "auto"}
