@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, Search, ChevronRight, ChevronLeft, MapPin, Briefcase, ArrowLeft, ArrowRight } from 'lucide-react';
 import { useContent } from '../contexts/ContentContext';
 import { useLanguage } from '../contexts/LanguageContext';
+import { optimizeImageUrl, imageSrcSet } from '../lib/imageUrl';
 import { PortfolioProject } from '../pages/dashboard/types';
 import { DEFAULT_PORTFOLIO_CATALOG, mergePortfolioList } from '../data/seoCatalog';
 import qasrHittinImg from '../assets/images/portfolio_qasr_hittin_1798206860978.jpg';
@@ -56,7 +57,9 @@ const PortfolioCard: React.FC<{
       <img width={1200} height={800}
         loading="lazy"
         decoding="async"
-        src={imgSrc}
+        src={optimizeImageUrl(imgSrc, 640)}
+        srcSet={imageSrcSet(imgSrc, [480, 640, 960])}
+        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
         onError={() => {
           if (imgSrc !== fallbackSrc) setImgSrc(fallbackSrc);
         }}

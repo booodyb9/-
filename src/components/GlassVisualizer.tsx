@@ -118,7 +118,7 @@ export default function GlassVisualizer() {
               <div className="relative w-full h-full rounded-2xl overflow-hidden">
                 {/* Background Image (The view outside) */}
                 <img width={1200} height={800} loading="lazy" decoding="async"
-                  src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=70&fm=webp"
+                  src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1080&q=68&fm=webp"
                   alt="Room view"
                   className="absolute inset-0 w-full h-full object-cover"
                 />

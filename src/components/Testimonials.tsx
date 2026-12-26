@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { optimizeImageUrl } from '../lib/imageUrl';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'motion/react';
 import { Star } from 'lucide-react';
@@ -118,7 +119,7 @@ export default function Testimonials() {
                 <div className="flex items-center gap-3.5">
                   {t.image ? (
                     <img width={44} height={44}
-                      src={t.image}
+                      src={optimizeImageUrl(t.image, 320)}
                       alt={t.name}
                       className="w-11 h-11 rounded-full object-cover border border-[#C5A059]/40"
                       loading="lazy"

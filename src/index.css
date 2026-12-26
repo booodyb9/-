@@ -233,3 +233,10 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Hero slide crossfade (replaces animation-library fade, same timing) */
+@keyframes rg-hero-slide-in {
+  from { opacity: 0.15; transform: scale(1.04); }
+  to { opacity: 1; transform: scale(1); }
+}
+.hero-slide-img { animation: rg-hero-slide-in 0.7s ease-out; }

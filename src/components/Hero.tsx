@@ -10,11 +10,11 @@ import {
   MapPin,
   MessageCircle,
 } from 'lucide-react';
-import { motion, AnimatePresence, useScroll, useTransform } from 'motion/react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useContent } from '../contexts/ContentContext';
 import { safeParseJson } from '../lib/safeJson';
 import { getSiteSettings, normalizePhoneForHref, normalizeWhatsAppNumber } from '../lib/settings';
+import { optimizeImageUrl, imageSrcSet } from '../lib/imageUrl';
 import qasrHittinImg from '../assets/images/portfolio_qasr_hittin_1798206860978.jpg';
 import serviceFacadesImg from '../assets/images/service_facades_1798206861288.jpg';
 import serviceRailingsImg from '../assets/images/service_railings_1798206859277.jpg';
@@ -48,15 +48,37 @@ export default function Hero() {
   const [isPaused, setIsPaused] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
 
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start'],
-  });
-  const photoY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
-  const photoScale = useTransform(scrollYProgress, [0, 1], [1, 1.09]);
-  const photoOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.84]);
-  const copyY = useTransform(scrollYProgress, [0, 1], [0, -24]);
-  const copyOpacity = useTransform(scrollYProgress, [0, 0.88], [1, 0.72]);
+  // Lightweight scroll parallax (no animation library in the initial bundle):
+  // same visual effect, driven by rAF-throttled scroll + CSS transforms.
+  const photoRef = useRef<HTMLDivElement>(null);
+  const copyRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const node = heroRef.current;
+      if (!node) return;
+      const rect = node.getBoundingClientRect();
+      const progress = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height)));
+      if (photoRef.current) {
+        photoRef.current.style.transform = `translateY(${progress * 14}%) scale(${1 + progress * 0.09})`;
+        photoRef.current.style.opacity = String(1 - progress * 0.16);
+      }
+      if (copyRef.current) {
+        copyRef.current.style.transform = `translateY(${progress * -24}px)`;
+        copyRef.current.style.opacity = String(1 - Math.min(1, progress / 0.88) * 0.28);
+      }
+    };
+    const onScroll = () => { if (!raf) raf = window.requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, []);
 
   const { language } = useLanguage();
   const isAr = language === 'ar';
@@ -201,27 +223,23 @@ export default function Hero() {
     >
       {/* Full-bleed Seamless Tall Photo Layer with scroll-linked parallax */}
       <div className="relative w-full h-[470px] sm:h-[530px] lg:h-full lg:w-[68%] lg:absolute lg:inset-y-0 lg:left-0 overflow-hidden bg-[#EFE9DE]">
-        <motion.div
-          style={{ y: photoY, scale: photoScale, opacity: photoOpacity }}
+        <div
+          ref={photoRef}
           className="absolute inset-0 w-full h-full will-change-transform"
         >
-          <AnimatePresence mode="wait">
-            <motion.img width={1200} height={800}
+            <img width={1200} height={800}
               key={`${activeSlide.url}-${safeIndex}`}
-              src={activeSlide.url}
+              src={optimizeImageUrl(activeSlide.url, 1080)}
+              srcSet={imageSrcSet(activeSlide.url, [640, 1080, 1600])}
+              sizes="(max-width: 1024px) 100vw, 68vw"
               alt={activeSlide.alt}
               title={activeSlide.title}
-              initial={{ opacity: 0.15, scale: 1.04 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0.15, scale: 1.01 }}
-              transition={{ duration: 0.7, ease: 'easeOut' }}
               loading="eager"
               decoding="async"
               fetchPriority="high"
-              className="w-full h-full object-cover object-center"
+              className="hero-slide-img w-full h-full object-cover object-center"
             />
-          </AnimatePresence>
-        </motion.div>
+        </div>
 
         {/* Top soft veil so the floating glass navbar reads gracefully over photos */}
         <div
@@ -316,8 +334,8 @@ export default function Hero() {
 
       {/* Editorial Copy Layer — seamlessly sits over/below the blended image */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full -mt-6 lg:mt-0 pb-6 sm:pb-10 lg:pt-32 lg:pb-16">
-        <motion.div
-          style={{ y: copyY, opacity: copyOpacity }}
+        <div
+          ref={copyRef}
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
@@ -418,7 +436,7 @@ export default function Hero() {
               <span>{isAr ? 'ضمان سنتان على التركيب والإكسسوارات' : 'Two-Year Installation & Accessories Warranty'}</span>
             </span>
           </div>
-        </motion.div>
+        </div>
       </div>
 
       {isAiVisionOpen && (
