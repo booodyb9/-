@@ -66,7 +66,7 @@ function DeferredSection({
           observer.disconnect();
         }
       },
-      { rootMargin: '600px 0px' }
+      { rootMargin: '250px 0px' }
     );
     observer.observe(node);
     return () => observer.disconnect();
@@ -122,7 +122,7 @@ export default function Home() {
   }, [homepageSectionsBody]);
 
   const renderSection = (sectionId: string, index: number) => {
-    const isNearTop = index <= 2;
+    const isNearTop = index === 0;
     switch (sectionId) {
       case 'hero':
         return <Hero />;

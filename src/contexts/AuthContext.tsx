@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, ReactNode, useMemo, useCallback } from 'react';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { getSupabase, isSupabaseConfigured, whenIdleOrAdmin } from '../lib/supabaseLazy';
 import type { User, Session } from '@supabase/supabase-js';
 
 function normalizeEmailInput(raw: string): string {
@@ -38,6 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const verifyAdminRow = useCallback(async (userId: string | undefined): Promise<boolean> => {
     if (!userId || !isSupabaseConfigured) return false;
     try {
+      const supabase = await getSupabase();
       const checkPromise = supabase
         .from('admins')
         .select('user_id')
@@ -81,6 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const initializeAuth = async () => {
       try {
+        const supabase = await getSupabase();
         const { data: { session: initialSession } } = await supabase.auth.getSession();
         if (!mounted) return;
         setSession(initialSession);
@@ -101,13 +103,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    initializeAuth();
-
-    // IMPORTANT: Never await supabase.from(...) synchronously inside onAuthStateChange
-    // to prevent internal GoTrue auth lock deadlocks. Defer DB checks with setTimeout(..., 0).
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, nextSession) => {
+    let subscription: { unsubscribe: () => void } | null = null;
+    const cancelIdleAuth = whenIdleOrAdmin(() => {
+      void initializeAuth();
+      void getSupabase().then((supabase) => {
+        if (!mounted) return;
+        // IMPORTANT: Never await supabase.from(...) synchronously inside onAuthStateChange
+        // to prevent internal GoTrue auth lock deadlocks. Defer DB checks with setTimeout(..., 0).
+        subscription = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!mounted) return;
       if (event === 'PASSWORD_RECOVERY') {
         setIsRecoveryMode(true);
@@ -124,22 +127,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setLoading(false);
           }
         }, 0);
-      } else {
-        setIsAdmin(false);
-        setLoading(false);
-      }
+          } else {
+            setIsAdmin(false);
+            setLoading(false);
+          }
+        }).data.subscription;
+      });
     });
 
     return () => {
       mounted = false;
+      cancelIdleAuth();
       window.clearTimeout(safetyTimer);
-      subscription.unsubscribe();
+      subscription?.unsubscribe();
     };
   }, [verifyAdminRow]);
 
   const signInWithEmail = useCallback(async (email: string, password: string) => {
     try {
       const cleanEmail = normalizeEmailInput(email);
+      const supabase = await getSupabase();
       const { data, error } = await supabase.auth.signInWithPassword({
         email: cleanEmail,
         password,
@@ -162,6 +169,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const cleanEmail = normalizeEmailInput(email);
       const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}/dashboard` : undefined;
+      const supabase = await getSupabase();
       const { data, error } = await supabase.auth.signUp({
         email: cleanEmail,
         password,
@@ -184,6 +192,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const cleanEmail = normalizeEmailInput(email);
       const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}/dashboard` : undefined;
+      const supabase = await getSupabase();
       const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, redirectTo ? { redirectTo } : undefined);
       return { error };
     } catch (error) {
@@ -195,6 +204,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const cleanEmail = normalizeEmailInput(email);
       const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}/dashboard` : undefined;
+      const supabase = await getSupabase();
       const { error } = await supabase.auth.signInWithOtp({
         email: cleanEmail,
         options: {
@@ -222,6 +232,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const hashType = hashParams.get('type');
 
         if (accessToken && refreshToken) {
+          const supabase = await getSupabase();
           const { data, error } = await supabase.auth.setSession({
             access_token: accessToken,
             refresh_token: refreshToken,
@@ -243,6 +254,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const tokenHash = parsedUrl.searchParams.get('token_hash') || parsedUrl.searchParams.get('token');
           const linkType = (parsedUrl.searchParams.get('type') || 'email') as 'recovery' | 'email' | 'magiclink' | 'signup';
           if (tokenHash) {
+            const supabase = await getSupabase();
             const { data, error } = await supabase.auth.verifyOtp({
               token_hash: tokenHash,
               type: linkType,
@@ -263,6 +275,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       // Case 2: 6-digit OTP token
       const cleanToken = trimmed.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\s+/g, '');
+      const supabase = await getSupabase();
       let res = await supabase.auth.verifyOtp({
         email: cleanEmail,
         token: cleanToken,
@@ -270,6 +283,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
 
       if (res.error) {
+        const supabase = await getSupabase();
         const recRes = await supabase.auth.verifyOtp({
           email: cleanEmail,
           token: cleanToken,
@@ -296,6 +310,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const updatePassword = useCallback(async (newPassword: string) => {
     try {
+      const supabase = await getSupabase();
       const { error } = await supabase.auth.updateUser({ password: newPassword });
       if (!error) {
         setIsRecoveryMode(false);
@@ -322,6 +337,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     try {
       setIsRecoveryMode(false);
+      const supabase = await getSupabase();
       await supabase.auth.signOut();
       setSession(null);
       setUser(null);

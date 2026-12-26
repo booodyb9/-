@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode, useMemo, useCallback } from 'react';
 import { Content } from '../pages/dashboard/types';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { getSupabase, isSupabaseConfigured, whenIdleOrAdmin } from '../lib/supabaseLazy';
 
 interface ContentContextType {
   mediaFiles: MediaFile[];
@@ -43,6 +43,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   const fetchMedia = useCallback(async () => {
     if (!isSupabaseConfigured) return;
     try {
+      const supabase = await getSupabase();
       const { data, error } = await supabase.from('media').select('*').order('created_at', { ascending: false });
       if (!error && data) {
         setMediaFiles(data as MediaFile[]);
@@ -58,6 +59,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       return;
     }
     try {
+      const supabase = await getSupabase();
       const { data, error } = await supabase.from('contents').select('*');
       if (error) {
         console.error('Error fetching contents from Supabase:', error);
@@ -85,7 +87,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    fetchContents();
+    const cancelIdleFetch = whenIdleOrAdmin(() => { void fetchContents(); });
 
     const isAdminView = window.location.pathname.startsWith('/dashboard') || window.location.pathname.startsWith('/admin');
     if (isAdminView) {
@@ -93,10 +95,13 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     }
 
     // Defer WebSocket realtime subscriptions so initial render & LCP are never delayed
-    let channel: ReturnType<typeof supabase.channel> | null = null;
-    let mediaChannel: ReturnType<typeof supabase.channel> | null = null;
+    let channel: { unsubscribe: () => void } | null = null;
+    let mediaChannel: { unsubscribe: () => void } | null = null;
+    let removeChannelFn: ((ch: never) => void) | null = null;
 
-    const timer = window.setTimeout(() => {
+    const timer = window.setTimeout(async () => {
+      const supabase = await getSupabase();
+      removeChannelFn = (ch: never) => { void supabase.removeChannel(ch); };
       channel = supabase
         .channel('contents_changes_ctx')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'contents' }, () => {
@@ -122,10 +127,11 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
+      cancelIdleFetch();
       window.clearTimeout(timer);
       document.removeEventListener('visibilitychange', handleVisibility);
-      if (channel) supabase.removeChannel(channel);
-      if (mediaChannel) supabase.removeChannel(mediaChannel);
+      if (channel && removeChannelFn) removeChannelFn(channel as never);
+      if (mediaChannel && removeChannelFn) removeChannelFn(mediaChannel as never);
     };
   }, [fetchContents, fetchMedia]);
 

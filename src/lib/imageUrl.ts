@@ -5,7 +5,7 @@
 export function optimizeImageUrl(
   url: string | undefined | null,
   width: number,
-  quality = 68
+  quality = 62
 ): string {
   if (!url || typeof url !== 'string') return url || '';
   try {
@@ -46,7 +46,7 @@ export function optimizeImageUrl(
 export function imageSrcSet(
   url: string | undefined | null,
   widths: number[],
-  quality = 68
+  quality = 62
 ): string | undefined {
   if (!url || typeof url !== 'string') return undefined;
   const optimized = widths.map((w) => optimizeImageUrl(url, w, quality));

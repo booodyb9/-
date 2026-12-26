@@ -60,8 +60,8 @@ const PortfolioCard: React.FC<{
       <img width={1200} height={800}
         loading="lazy"
         decoding="async"
-        src={optimizeImageUrl(imgSrc, 640)}
-        srcSet={imageSrcSet(imgSrc, [480, 640, 960]) || localImageSrcSet(imgSrc)}
+        src={optimizeImageUrl(imgSrc, 480)}
+        srcSet={imageSrcSet(imgSrc, [320, 480, 640]) || localImageSrcSet(imgSrc)}
         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
         onError={() => {
           if (imgSrc !== fallbackSrc) setImgSrc(fallbackSrc);

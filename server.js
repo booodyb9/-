@@ -992,7 +992,18 @@ function readDistIndexHtml() {
   const filePath = path.join(__dirname, 'dist', 'index.html');
   const stat = fs.statSync(filePath);
   if (cachedIndexHtml.mtimeMs !== stat.mtimeMs || cachedIndexHtml.size !== stat.size) {
-    cachedIndexHtml = { mtimeMs: stat.mtimeMs, size: stat.size, html: fs.readFileSync(filePath, 'utf8') };
+    let html = fs.readFileSync(filePath, 'utf8');
+    // Inline the public stylesheet (~15KB gzip) to remove the render-blocking
+    // CSS request on first paint; the hashed file stays on disk for any
+    // other consumer. Same rules, same order -- no visual change.
+    const cssLink = html.match(/<link[^>]+rel="stylesheet"[^>]+href="(\/assets\/index-[^"]+\.css)"[^>]*>/);
+    if (cssLink) {
+      try {
+        const css = fs.readFileSync(path.join(__dirname, 'dist', cssLink[1]), 'utf8');
+        html = html.replace(cssLink[0], `<style>${css}</style>`);
+      } catch { /* keep the link if the file is missing */ }
+    }
+    cachedIndexHtml = { mtimeMs: stat.mtimeMs, size: stat.size, html };
   }
   return cachedIndexHtml.html;
 }

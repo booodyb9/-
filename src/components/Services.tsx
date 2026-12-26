@@ -86,8 +86,8 @@ export default function Services() {
                 >
                   <div className="rg-gold-frame rounded-xl overflow-hidden w-full aspect-[4/3] bg-[#EFE9DE]/60">
                     <img width={1200} height={800}
-                      src={optimizeImageUrl(service.image || service.fallbackImage || serviceFacadesImg, 640)}
-                      srcSet={imageSrcSet(service.image || service.fallbackImage || serviceFacadesImg, [480, 640, 960]) || localImageSrcSet(service.image || service.fallbackImage || serviceFacadesImg)}
+                      src={optimizeImageUrl(service.image || service.fallbackImage || serviceFacadesImg, 480)}
+                      srcSet={imageSrcSet(service.image || service.fallbackImage || serviceFacadesImg, [320, 480, 640]) || localImageSrcSet(service.image || service.fallbackImage || serviceFacadesImg)}
                       sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 400px"
                       alt={service.imageAlt || service.altText || `${service.title} بالرياض`}
                       title={service.imageTitle || service.title}
