@@ -19,6 +19,17 @@ window.addEventListener('vite:preloadError', (event) => {
   }
 });
 
+// Deferred legacy theme CSS: not needed for first paint (see legacy-theme.css).
+const loadLegacyTheme = () => { void import('./legacy-theme.css'); };
+const idleWindow = window as Window & {
+  requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+};
+if (idleWindow.requestIdleCallback) {
+  idleWindow.requestIdleCallback(loadLegacyTheme, { timeout: 3000 });
+} else {
+  window.setTimeout(loadLegacyTheme, 1500);
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <HelmetProvider>

@@ -968,6 +968,95 @@ function readDistIndexHtml() {
   return cachedIndexHtml.html;
 }
 
+
+// ---------------------------------------------------------------------------
+// Hero LCP preload (homepage only)
+//
+// The hero slide image is CMS-driven (hero_images, else the first visible
+// premium portfolio cover), so the browser only discovers it after the JS
+// bundle loads and the CMS contents fetch returns -- that discovery delay
+// is the main LCP cost on mobile. The server resolves the same first-slide
+// URL the Hero component will render, caches it for 5 minutes, and injects
+// a matching <link rel="preload" as="image"> into the homepage shell so the
+// image download starts with the HTML. Transform parameters mirror
+// src/lib/imageUrl.ts (widths 640/828/1080/1600, quality 62, webp).
+// Any failure simply skips the preload; the page renders exactly as before.
+// ---------------------------------------------------------------------------
+let heroPreloadCache = { at: 0, tag: '' };
+
+function heroImageTransform(url, width) {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname === 'images.unsplash.com') {
+      parsed.searchParams.set('auto', 'format');
+      parsed.searchParams.set('fit', 'crop');
+      parsed.searchParams.set('w', String(width));
+      parsed.searchParams.set('q', '62');
+      parsed.searchParams.set('fm', 'webp');
+      return parsed.toString();
+    }
+    if (parsed.hostname.endsWith('.supabase.co') && parsed.pathname.includes('/storage/v1/object/public/')) {
+      parsed.pathname = parsed.pathname.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/');
+      parsed.searchParams.set('width', String(width));
+      parsed.searchParams.set('quality', '62');
+      parsed.searchParams.set('format', 'webp');
+      return parsed.toString();
+    }
+    return url;
+  } catch {
+    return url;
+  }
+}
+
+async function resolveHeroPreloadTag() {
+  const now = Date.now();
+  if (now - heroPreloadCache.at < 5 * 60 * 1000) return heroPreloadCache.tag;
+  let tag = '';
+  try {
+    const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
+    const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
+    if (supabaseUrl && supabaseAnonKey) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2500);
+      const resp = await fetch(
+        `${supabaseUrl.replace(/\/+$/, '')}/rest/v1/contents?select=key,body&key=in.(hero_images,premium_portfolio_projects)`,
+        {
+          headers: { apikey: supabaseAnonKey, Authorization: `Bearer ${supabaseAnonKey}` },
+          signal: controller.signal,
+        }
+      );
+      clearTimeout(timer);
+      if (resp.ok) {
+        const rows = await resp.json();
+        const byKey = new Map((Array.isArray(rows) ? rows : []).map((r) => [r.key, r.body]));
+        let firstUrl = '';
+        const heroImgs = safeJsonParse(byKey.get('hero_images'), []);
+        if (Array.isArray(heroImgs)) {
+          const visible = heroImgs.filter((h) => h && h.visible !== false && typeof h.url === 'string' && h.url.trim() !== '');
+          visible.sort((a, b) => Number(Boolean(b.isDefault)) - Number(Boolean(a.isDefault)));
+          if (visible.length > 0) firstUrl = visible[0].url;
+        }
+        if (!firstUrl) {
+          const projects = safeJsonParse(byKey.get('premium_portfolio_projects'), []);
+          if (Array.isArray(projects)) {
+            const valid = projects.filter((p) => p && !p.isHidden && (p.coverImage || p.image));
+            if (valid.length > 0) firstUrl = valid[0].coverImage || valid[0].image;
+          }
+        }
+        if (firstUrl && /^https?:\/\//i.test(firstUrl)) {
+          const widths = [640, 828, 1080, 1600];
+          const srcset = widths.map((w) => `${heroImageTransform(firstUrl, w)} ${w}w`).join(', ');
+          tag = `<link rel="preload" as="image" fetchpriority="high" href="${escapeHtml(heroImageTransform(firstUrl, 828))}" imagesrcset="${escapeHtml(srcset)}" imagesizes="(max-width: 1024px) 100vw, 68vw" />`;
+        }
+      }
+    }
+  } catch {
+    tag = '';
+  }
+  heroPreloadCache = { at: now, tag };
+  return tag;
+}
+
 function renderShellHtml(req, options = {}) {
   const baseUrl = resolveBaseUrl();
   const route = resolveShellRoute(req, options);
@@ -1015,6 +1104,7 @@ function renderShellHtml(req, options = {}) {
   setMeta('name', 'twitter:title', route.title);
   setMeta('name', 'twitter:description', route.description);
   setCanonical(canonical);
+  if (route.canonicalPath === '/' && options.heroPreloadTag) insertIntoHead(options.heroPreloadTag);
 
   const coreServiceLinks = DEFAULT_SEO_SERVICES.map((service) => {
     const href = `/services/${encodeURIComponent(service.slug)}`;
@@ -1075,15 +1165,17 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    const sendShell = (req, res) => {
+    const sendShell = async (req, res) => {
       setNoCacheHeaders(res);
       // Unmatched API paths stay API-shaped; defined /api routes above are
       // registered first and never reach this fallback.
       if (req.path === '/api' || req.path.startsWith('/api/')) {
         return res.status(404).json({ error: 'غير موجود.' });
       }
+      const heroPreloadTag = req.path === '/' || req.path === '/index.html' ? await resolveHeroPreloadTag() : '';
       const { status, html } = renderShellHtml(req, {
         forceNotFound: req.method !== 'GET' && req.method !== 'HEAD',
+        heroPreloadTag,
       });
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       return res.status(status).send(html);

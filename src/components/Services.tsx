@@ -88,7 +88,7 @@ export default function Services() {
                     <img width={1200} height={800}
                       src={optimizeImageUrl(service.image || service.fallbackImage || serviceFacadesImg, 640)}
                       srcSet={imageSrcSet(service.image || service.fallbackImage || serviceFacadesImg, [480, 640, 960])}
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 400px"
                       alt={service.imageAlt || service.altText || `${service.title} بالرياض`}
                       title={service.imageTitle || service.title}
                       loading="lazy"
