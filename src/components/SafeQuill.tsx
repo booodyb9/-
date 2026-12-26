@@ -7,6 +7,8 @@ type Props = {
   style?: CSSProperties;
   placeholder?: string;
   readOnly?: boolean;
+  theme?: string;
+  modules?: any;
 };
 
 export default function SafeQuill({ value = '', onChange, className = '', style, placeholder, readOnly }: Props) {

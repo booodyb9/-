@@ -65,7 +65,7 @@ export default function GlassVisualizer() {
   return (
     <section className="py-24 bg-gray-50 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -76,14 +76,14 @@ export default function GlassVisualizer() {
             <div className="prose prose-lg mx-auto text-gray-600" dangerouslySetInnerHTML={{ __html: visualizerContent.body }} />
           ) : (
             <>
-              <h2 className="text-[#0ea5e9] text-sm font-bold tracking-widest uppercase mb-4">
+              <h2 className="text-[#0284C7] text-sm font-bold tracking-widest uppercase mb-4">
                 {language === 'ar' ? 'المحاكي البصري' : 'Visualizer'}
               </h2>
               <h3 className="text-3xl md:text-5xl font-extrabold text-[#0F172A] leading-tight">
                 {language === 'ar' ? 'اكتشف أنواع الزجاج' : 'Explore Glass Types'}
               </h3>
               <p className="text-gray-600 mt-6 leading-relaxed">
-                {language === 'ar' 
+                {language === 'ar'
                   ? 'شاهد الفرق بين أنواع الزجاج المختلفة وكيف تؤثر على الرؤية والإضاءة لتختار ما يناسب مساحتك.'
                   : 'See the difference between various glass types and how they affect visibility and lighting to choose what suits your space.'}
               </p>
@@ -98,14 +98,14 @@ export default function GlassVisualizer() {
               <button
                 key={style.id}
                 onClick={() => setActiveStyle(style.id)}
-                className={`p-4 border-2 transition-all flex items-center justify-between font-bold ${
-                  activeStyle === style.id 
-                    ? 'border-[#0284C7] bg-gray-50 text-[#0F172A] shadow-md' 
-                    : 'border-transparent bg-gray-100 text-gray-500 hover:bg-gray-200'
+                className={`p-4 rounded-2xl border transition-all flex items-center justify-between font-bold ${
+                  activeStyle === style.id
+                    ? 'border-[#0284C7] bg-sky-50 text-[#0284C7] shadow-sm'
+                    : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:border-gray-300'
                 }`}
               >
                 <span>{language === 'ar' ? style.nameAr : style.nameEn}</span>
-                <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors ${activeStyle === style.id ? 'border-[#0284C7]' : 'border-gray-400'}`}>
+                <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors ${activeStyle === style.id ? 'border-[#0284C7]' : 'border-gray-300'}`}>
                   {activeStyle === style.id && <div className="w-2 h-2 bg-[#0284C7] rounded-full" />}
                 </div>
               </button>
@@ -114,43 +114,45 @@ export default function GlassVisualizer() {
 
           {/* Visualizer Frame */}
           <div className="w-full lg:w-2/3 max-w-3xl">
-            <div className="relative rounded-sm overflow-hidden shadow-2xl aspect-video bg-gray-200 border-[12px] border-[#0F172A]">
-              {/* Background Image (The view outside) */}
-              <img loading="lazy" decoding="async" 
-                src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80" 
-                alt="Room view" 
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-              
-              {/* Glass Pane */}
-              <div className="absolute inset-0 p-4 sm:p-6 md:p-12" style={{ perspective: '1000px' }}>
-                <div 
-                  className="w-full h-full rounded-2xl border transition-all duration-700 ease-in-out relative overflow-hidden"
-                  style={{
-                    WebkitBackdropFilter: currentStyle.backdropFilter,
-                    backdropFilter: currentStyle.backdropFilter,
-                    backgroundColor: currentStyle.backgroundColor,
-                    boxShadow: currentStyle.boxShadow,
-                    backgroundImage: currentStyle.backgroundImage,
-                    borderColor: currentStyle.borderColor,
-                    transform: 'translateZ(0)',
-                  }}
-                >
-                  {/* Subtle top edge highlight */}
-                  <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-white/50 to-transparent"></div>
-                  
-                  {/* Subtle glare sweep that animates repeatedly to mimic glass shine */}
-                  <motion.div 
-                    initial={{ x: '-150%' }}
-                    animate={{ x: '150%' }}
-                    transition={{ duration: 3, ease: 'linear', repeat: Infinity, repeatDelay: 5 }}
-                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-[-25deg] pointer-events-none w-1/2"
-                  />
-                </div>
-              </div>
+            <div className="relative rounded-3xl overflow-hidden shadow-2xl aspect-video bg-white border border-gray-200 p-2 sm:p-3">
+              <div className="relative w-full h-full rounded-2xl overflow-hidden">
+                {/* Background Image (The view outside) */}
+                <img loading="lazy" decoding="async"
+                  src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80"
+                  alt="Room view"
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
 
-              {/* Window Frame Inner Details */}
-              <div className="absolute inset-0 shadow-[inset_0_0_50px_rgba(0,0,0,0.6)] pointer-events-none"></div>
+                {/* Glass Pane */}
+                <div className="absolute inset-0 p-4 sm:p-6 md:p-10" style={{ perspective: '1000px' }}>
+                  <div
+                    className="w-full h-full rounded-2xl border transition-all duration-700 ease-in-out relative overflow-hidden"
+                    style={{
+                      WebkitBackdropFilter: currentStyle.backdropFilter,
+                      backdropFilter: currentStyle.backdropFilter,
+                      backgroundColor: currentStyle.backgroundColor,
+                      boxShadow: currentStyle.boxShadow,
+                      backgroundImage: currentStyle.backgroundImage,
+                      borderColor: currentStyle.borderColor,
+                      transform: 'translateZ(0)',
+                    }}
+                  >
+                    {/* Subtle top edge highlight */}
+                    <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-white/50 to-transparent"></div>
+
+                    {/* Subtle glare sweep that animates repeatedly to mimic glass shine */}
+                    <motion.div
+                      initial={{ x: '-150%' }}
+                      animate={{ x: '150%' }}
+                      transition={{ duration: 3, ease: 'linear', repeat: Infinity, repeatDelay: 5 }}
+                      className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-[-25deg] pointer-events-none w-1/2"
+                    />
+                  </div>
+                </div>
+
+                {/* Window Frame Inner Details */}
+                <div className="absolute inset-0 shadow-[inset_0_0_50px_rgba(15,23,42,0.2)] pointer-events-none"></div>
+              </div>
             </div>
             <div className="mt-4 text-center text-sm text-gray-500 flex items-center justify-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#0284C7] animate-pulse"></span>

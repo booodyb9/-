@@ -104,73 +104,73 @@ export default function SearchPage() {
               البحث الذكي
               <Sparkles className="w-8 h-8 text-[#0284C7]" />
             </h1>
-            <p className="text-gray-500 mt-2">يفهم العبارات والمعاني للوصول لأفضل نتيجة</p>
+            <p className="text-gray-600 mt-2">يفهم العبارات والمعاني للوصول لأفضل نتيجة</p>
           </div>
-          
-          <div className="relative mb-12">
-            <input 
-              type="text" 
+
+          <div className="relative mb-10">
+            <input
+              type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="ابحث عن الخدمات، المشاريع، أو اسألنا..." 
-              className="w-full pl-12 pr-6 py-4 rounded-xl border border-gray-200 focus:border-[#0284C7] focus:ring-2 focus:ring-[#0284C7]/20 outline-none text-lg transition-all"
+              placeholder="ابحث عن الخدمات، المشاريع، أو اسألنا..."
+              className="w-full pl-12 pr-6 py-4 rounded-2xl text-lg bg-white border border-gray-200 text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0284C7]/20 focus:border-[#0284C7]"
             />
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-6 h-6" />
             {isSearching && (
-               <Loader2 className="absolute right-4 top-1/2 -translate-y-1/2 text-[#0284C7] w-5 h-5 animate-spin" />
+              <Loader2 className="absolute right-4 top-1/2 -translate-y-1/2 text-[#0284C7] w-5 h-5 animate-spin" />
             )}
           </div>
-          
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8">
+
+          <div className="bg-white border border-gray-100 shadow-sm rounded-3xl p-6 sm:p-8">
             {query.length > 0 ? (
-                resultsToDisplay.length > 0 ? (
-                    <div>
-                        {exactMatches.length === 0 && smartResults && smartResults.length > 0 && (
-                            <div className="mb-6 p-4 bg-blue-50 text-blue-800 rounded-lg flex items-center gap-2 font-bold text-sm">
-                                <Sparkles className="w-4 h-4" />
-                                لم نجد تطابقاً حرفياً، لكن هذه أقرب النتائج لما تقصده:
-                            </div>
-                        )}
-                        <div className="space-y-6 text-right">
-                            {resultsToDisplay.map((result: any, idx: number) => (
-                                <Link key={idx} to={result.category === 'الأسئلة الشائعة' ? '/faq' : result.href} className="block group">
-                                    <div className="border-b border-gray-100 pb-6 group-hover:bg-gray-50 p-4 rounded-lg transition-colors">
-                                        <div className="flex items-center gap-3 mb-2">
-                                            <span className="text-xs font-bold px-2 py-1 bg-[#0284C7]/10 text-[#0284C7] rounded">
-                                                {result.category}
-                                            </span>
-                                            <h3 className="text-xl font-bold text-[#0F172A] group-hover:text-[#0284C7] transition-colors">{result.title}</h3>
-                                        </div>
-                                        {result.description && (
-                                            <p className="text-gray-600 line-clamp-2">{result.description}</p>
-                                        )}
-                                    </div>
-                                </Link>
-                            ))}
+              resultsToDisplay.length > 0 ? (
+                <div>
+                  {exactMatches.length === 0 && smartResults && smartResults.length > 0 && (
+                    <div className="mb-6 p-4 bg-sky-50 border border-sky-200 text-[#0284C7] rounded-2xl flex items-center gap-2 font-bold text-sm">
+                      <Sparkles className="w-4 h-4 text-[#0284C7]" />
+                      لم نجد تطابقاً حرفياً، لكن هذه أقرب النتائج لما تقصده:
+                    </div>
+                  )}
+                  <div className="space-y-3 text-right">
+                    {resultsToDisplay.map((result: any, idx: number) => (
+                      <Link key={idx} to={result.category === 'الأسئلة الشائعة' ? '/faq' : result.href} className="block group">
+                        <div className="bg-gray-50 hover:bg-sky-50/50 border border-gray-100 hover:border-sky-200 p-5 rounded-2xl transition-colors">
+                          <div className="flex items-center gap-3 mb-2">
+                            <span className="text-xs font-bold px-2.5 py-1 bg-sky-100 text-[#0284C7] rounded-full">
+                              {result.category}
+                            </span>
+                            <h3 className="text-xl font-bold text-[#0F172A] group-hover:text-[#0284C7] transition-colors">{result.title}</h3>
+                          </div>
+                          {result.description && (
+                            <p className="text-gray-600 line-clamp-2">{result.description}</p>
+                          )}
                         </div>
-                    </div>
-                ) : (
-                    <div className="text-center py-12">
-                        {isSearching ? (
-                            <div className="flex flex-col items-center gap-3">
-                                <Loader2 className="w-8 h-8 text-[#0284C7] animate-spin" />
-                                <p className="text-gray-600">الذكاء الاصطناعي يحلل طلبك...</p>
-                            </div>
-                        ) : (
-                            <div className="flex flex-col items-center gap-4">
-                                <p className="text-gray-600 text-lg">لم نتمكن من العثور على خدمات تطابق "{query}"</p>
-                                <button onClick={() => navigate('/contact')} className="inline-flex items-center gap-2 bg-[#0284C7] text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition font-bold">
-                                    <MessageSquare className="w-5 h-5" />
-                                    لم تجد ما تبحث عنه؟ أرسل لنا طلبك
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                )
-            ) : (
-                <div className="text-center">
-                    <p className="text-gray-500">أدخل كلمة البحث في المربع أعلاه للبدء</p>
+                      </Link>
+                    ))}
+                  </div>
                 </div>
+              ) : (
+                <div className="text-center py-12">
+                  {isSearching ? (
+                    <div className="flex flex-col items-center gap-3">
+                      <Loader2 className="w-8 h-8 text-[#0284C7] animate-spin" />
+                      <p className="text-gray-600">الذكاء الاصطناعي يحلل طلبك...</p>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center gap-4">
+                      <p className="text-gray-600 text-lg">لم نتمكن من العثور على خدمات تطابق "{query}"</p>
+                      <button onClick={() => navigate('/contact')} className="bg-[#0284C7] hover:bg-[#0369A1] text-white inline-flex items-center gap-2 px-6 py-3 rounded-full font-bold transition-colors">
+                        <MessageSquare className="w-5 h-5" />
+                        لم تجد ما تبحث عنه؟ أرسل لنا طلبك
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )
+            ) : (
+              <div className="text-center py-6">
+                <p className="text-gray-500">أدخل كلمة البحث في المربع أعلاه للبدء</p>
+              </div>
             )}
           </div>
         </div>

@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Content } from './types';
-import { Save, Image as ImageIcon } from 'lucide-react';
-import { v4 as uuidv4 } from 'uuid';
+import { Save } from 'lucide-react';
 import { saveContent } from '../../lib/supabase';
 import { useContent } from '../../contexts/ContentContext';
+import { cmsToast } from '../../lib/cmsNotify';
 
 interface Props {
   contents: Content[];
@@ -31,9 +31,9 @@ export default function SiteSettings({ contents, fetchContents }: Props) {
       updateContent('site_settings', JSON.stringify(settings));
       
       fetchContents();
-      alert('تم حفظ الإعدادات بنجاح');
+      cmsToast('تم حفظ الإعدادات بنجاح وتطبيقها على الموقع.', 'success');
     } catch (e) {
-      alert('حدث خطأ أثناء الحفظ');
+      cmsToast('حدث خطأ أثناء الحفظ.', 'error');
     } finally {
       setSaving(false);
     }

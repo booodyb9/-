@@ -5,7 +5,7 @@ export function safeParseJson<T>(value: unknown, fallback: T): T {
   try {
     return JSON.parse(value) as T;
   } catch (error) {
-    console.warn('Invalid JSON content encountered; using fallback.', error);
+    console.error('Invalid JSON content encountered; using fallback.', error);
     return fallback;
   }
 }

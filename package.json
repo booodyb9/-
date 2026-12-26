@@ -34,6 +34,7 @@
   "devDependencies": {
     "@types/node": "^22.14.0",
     "@types/uuid": "^11.0.0",
+    "terser": "^5.50.0",
     "typescript": "~5.8.2",
     "vite": "^6.2.3"
   }

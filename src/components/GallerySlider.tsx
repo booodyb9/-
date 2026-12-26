@@ -1,102 +1,124 @@
 import React, { useMemo } from 'react';
-import { useContent } from '../contexts/ContentContext';
-import { useLanguage } from '../contexts/LanguageContext';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { Autoplay, EffectCoverflow, Navigation, Pagination } from 'swiper/modules';
-import 'swiper/css';
+import { EffectCoverflow, Pagination, Navigation, Autoplay } from 'swiper/modules';
+import { useLanguage } from '../contexts/LanguageContext';
+import { useContent } from '../contexts/ContentContext';
 import LazyImage from './LazyImage';
+import 'swiper/css';
 import 'swiper/css/effect-coverflow';
-import 'swiper/css/navigation';
 import 'swiper/css/pagination';
+import 'swiper/css/navigation';
 
 export default function GallerySlider() {
   const { language } = useLanguage();
   const isAr = language === 'ar';
   const { getContent } = useContent();
   const portfolioContent = getContent('premium_portfolio_projects');
-  
+
   const slides = useMemo(() => {
-    let parsed = [];
+    let parsed: any[] = [];
     if (portfolioContent?.body) {
       try {
         parsed = JSON.parse(portfolioContent.body);
-      } catch (e) {}
+      } catch {}
     }
-    
+
     if (!parsed || parsed.length === 0) {
       return [
         {
-          img: 'https://wfmmedia.com/wp-content/uploads/2024/11/Modern-Glass-Facade-Architecture.webp',
+          img: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80',
           title: 'واجهات أبراج الرياض',
-          subtitle: 'FACADES'
+          subtitle: 'FACADES',
         },
         {
-          img: 'https://knrslidingdoors.com/wp-content/uploads/2024/05/IMG_3277-scaled.jpg',
+          img: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1000&q=80',
           title: 'قواطع مكتبية عازلة',
-          subtitle: 'PARTITIONS'
+          subtitle: 'PARTITIONS',
         },
         {
-          img: 'https://www.glassartdesign.com/wp-content/uploads/2025/05/Glass-Shower-Enclosures.jpg',
+          img: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1000&q=80',
           title: 'شاور بوكس فاخر',
-          subtitle: 'SHOWER'
+          subtitle: 'SHOWER',
         },
         {
-          img: 'https://glassenterprises.com/wp-content/uploads/2022/11/modern-buildings-with-glass-facade-1024x1024.jpg',
+          img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80',
           title: 'واجهات بانورامية',
-          subtitle: 'FACADES'
+          subtitle: 'FACADES',
         },
         {
-          img: 'https://www.viewrail.com/wp-content/uploads/2018/11/172A9943-scaled.jpg',
+          img: 'https://images.unsplash.com/photo-1600607686527-6fb886090705?auto=format&fit=crop&w=1000&q=80',
           title: 'درابزين زجاجي للسلم',
-          subtitle: 'RAILINGS'
-        }
+          subtitle: 'RAILINGS',
+        },
       ];
     }
-    
-    return parsed.filter(p => !p.isHidden).slice(0, 8).map(p => ({
-      img: p.coverImage || p.image || 'https://wfmmedia.com/wp-content/uploads/2024/11/Modern-Glass-Facade-Architecture.webp',
-      title: p.title,
-      subtitle: p.category || 'PROJECT'
-    }));
+
+    return parsed
+      .filter((p: any) => !p.isHidden)
+      .slice(0, 8)
+      .map((p: any) => ({
+        img: p.coverImage || p.image || 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80',
+        title: p.title,
+        subtitle: p.category || 'PROJECT',
+      }));
   }, [portfolioContent]);
 
   return (
-    <section className="bg-gray-50 py-20 overflow-hidden" >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 text-center">
-        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">{isAr ? 'جولة في أعمالنا المميزة' : 'Tour Our Featured Works'}</h2>
-        <p className="text-lg text-gray-600 max-w-2xl mx-auto">تصفح أبرز المشاريع التي قمنا بتنفيذها مؤخراً باستخدام أحدث تقنيات الزجاج</p>
+    <section id="gallery-slider" className="py-11 sm:py-14 overflow-hidden relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-7 text-center relative z-10">
+        <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/60 border border-[#C5A059]/40 text-[#8C6D2E] text-xs font-bold uppercase tracking-widest mb-4">
+          {isAr ? 'معرض تفاعلي' : 'Interactive Showcase'}
+        </span>
+        <h2 className="text-3xl md:text-4xl font-extrabold text-[#1A1D24] mb-3 tracking-tight">
+          {isAr ? 'جولة في أعمالنا المميزة' : 'Tour Our Featured Works'}
+        </h2>
+        <p className="text-base sm:text-lg text-[#524E46] max-w-2xl mx-auto leading-relaxed">
+          {isAr
+            ? 'تصفح أبرز المشاريع التي قمنا بتنفيذها مؤخراً باستخدام أحدث تقنيات الزجاج'
+            : 'Browse our top recently executed projects built with advanced architectural glass technologies'}
+        </p>
       </div>
 
-      <div className="w-full">
+      <div className="w-full [--swiper-theme-color:#C5A059] [--swiper-pagination-bullet-inactive-color:#C5A059]">
         <Swiper
-          effect={'coverflow'}
-          grabCursor={true}
-          centeredSlides={true}
-          loop={true}
-          slidesPerView={'auto'}
+          effect="coverflow"
+          grabCursor
+          centeredSlides
+          loop={slides.length > 3}
+          slidesPerView="auto"
           coverflowEffect={{
-            rotate: 20,
+            rotate: 18,
             stretch: 0,
-            depth: 200,
+            depth: 180,
             modifier: 1,
             slideShadows: true,
           }}
           autoplay={{
-            delay: 2000,
+            delay: 2800,
             disableOnInteraction: false,
           }}
           pagination={{ clickable: true }}
-          navigation={true}
+          navigation
           modules={[EffectCoverflow, Pagination, Navigation, Autoplay]}
           className="w-full max-w-7xl px-4 py-12"
-          style={{ '--swiper-theme-color': '#0284C7' } as any}
         >
           {slides.map((slide, index) => (
-            <SwiperSlide key={index} className="!w-[300px] !h-[400px] md:!w-[500px] md:!h-[500px] relative rounded-xl overflow-hidden shadow-2xl group" >
-              <LazyImage src={slide.img} alt={slide.title} className="!absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-              <div className="!absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent flex flex-col justify-end p-6 md:p-8 opacity-90 transition-opacity group-hover:opacity-100">
-                <span className="text-[#0284C7] font-bold text-sm tracking-wider uppercase mb-2">{slide.subtitle}</span>
-                <h3 className="text-white text-2xl font-bold">{slide.title}</h3>
+            <SwiperSlide
+              key={index}
+              className="!w-[290px] !h-[380px] md:!w-[460px] md:!h-[460px] relative rounded-3xl overflow-hidden shadow-2xl border border-[#C5A059]/45 group"
+            >
+              <LazyImage
+                src={slide.img}
+                alt={slide.title}
+                className="!absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                loading="lazy"
+                decoding="async"
+              />
+              <div className="rg-glass-caption !absolute inset-x-0 bottom-0 px-6 py-4">
+                <span className="text-[#8C6D2E] font-bold text-xs tracking-wider uppercase mb-0.5 block">
+                  {slide.subtitle}
+                </span>
+                <h3 className="text-[#1A1D24] text-lg md:text-xl font-bold">{slide.title}</h3>
               </div>
             </SwiperSlide>
           ))}

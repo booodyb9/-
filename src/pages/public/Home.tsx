@@ -1,10 +1,12 @@
-import React, { Suspense } from 'react';
+import React, { useEffect, useMemo, useState, Suspense } from 'react';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { useContent } from '../../contexts/ContentContext';
+import { safeParseJson } from '../../lib/safeJson';
 import SEO from '../../components/SEO';
 import Navbar from '../../components/Navbar';
 import Hero from '../../components/Hero';
 
-// Lazy load below-the-fold components to improve initial page load performance
+// Lazy load below-the-fold sections independently so Swiper & Motion don't block initial hydration
 const GallerySlider = React.lazy(() => import('../../components/GallerySlider'));
 const Services = React.lazy(() => import('../../components/Services'));
 const Gallery = React.lazy(() => import('../../components/Gallery'));
@@ -19,66 +21,221 @@ const CostCalculator = React.lazy(() => import('../../components/CostCalculator'
 const Contact = React.lazy(() => import('../../components/Contact'));
 const Footer = React.lazy(() => import('../../components/Footer'));
 
-const SectionFallback = () => <div className="h-48 w-full bg-slate-50 animate-pulse" />;
+type SectionConfig = { id: string; label?: string; isVisible?: boolean };
+
+const DEFAULT_SECTION_ORDER: SectionConfig[] = [
+  { id: 'hero', isVisible: true },
+  { id: 'services', isVisible: true },
+  { id: 'portfolio', isVisible: true },
+  { id: 'blog', isVisible: true },
+  { id: 'features', isVisible: true },
+  { id: 'stats', isVisible: true },
+  { id: 'process', isVisible: true },
+  { id: 'gallery_slider', isVisible: true },
+  { id: 'partners', isVisible: true },
+  { id: 'testimonials', isVisible: true },
+  { id: 'faq', isVisible: true },
+  { id: 'calculator', isVisible: true },
+  { id: 'contact', isVisible: true },
+];
+
+function DeferredSection({
+  children,
+  minHeight = '320px',
+  eager = false,
+}: {
+  children: React.ReactNode;
+  minHeight?: string;
+  eager?: boolean;
+}) {
+  const [shouldRender, setShouldRender] = useState(eager);
+  const containerRef = React.useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (shouldRender) return;
+    const node = containerRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setShouldRender(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldRender(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '600px 0px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [shouldRender]);
+
+  return (
+    <div ref={containerRef} style={shouldRender ? undefined : { minHeight }}>
+      {shouldRender ? (
+        <Suspense fallback={<div className="w-full bg-transparent" style={{ minHeight }} />}>
+          {children}
+        </Suspense>
+      ) : null}
+    </div>
+  );
+}
 
 export default function Home() {
   const { language } = useLanguage();
+  const { getContent } = useContent();
   const isAr = language === 'ar';
+  const homepageSectionsBody = getContent('homepage_sections')?.body;
+
+  const activeSections = useMemo(() => {
+    const parsed = safeParseJson<SectionConfig[]>(homepageSectionsBody, []);
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      return DEFAULT_SECTION_ORDER;
+    }
+    const knownIds = new Set(DEFAULT_SECTION_ORDER.map((s) => s.id));
+    const seenIds = new Set<string>();
+    const normalized: SectionConfig[] = [];
+
+    for (const s of parsed) {
+      if (!s || typeof s.id !== 'string') continue;
+      // Map legacy 'gallery' alias to 'portfolio' and deduplicate
+      const mappedId = s.id === 'gallery' ? 'portfolio' : s.id;
+      if (!knownIds.has(mappedId) || seenIds.has(mappedId)) continue;
+      seenIds.add(mappedId);
+      normalized.push({ id: mappedId, isVisible: s.isVisible !== false });
+    }
+
+    const missing = DEFAULT_SECTION_ORDER.filter((s) => !seenIds.has(s.id));
+    const combined = [...normalized, ...missing];
+
+    // Enforce requested primary flow: hero -> services -> portfolio -> blog
+    const priorityIds = ['hero', 'services', 'portfolio', 'blog'];
+    const byId = new Map(combined.map((item) => [item.id, item]));
+    const pinned = priorityIds
+      .map((id) => byId.get(id))
+      .filter((item): item is SectionConfig => Boolean(item));
+    const rest = combined.filter((item) => !priorityIds.includes(item.id));
+
+    return [...pinned, ...rest].filter((s) => s.isVisible !== false);
+  }, [homepageSectionsBody]);
+
+  const renderSection = (sectionId: string, index: number) => {
+    const isNearTop = index <= 2;
+    switch (sectionId) {
+      case 'hero':
+        return <Hero />;
+      case 'gallery_slider':
+        return (
+          <DeferredSection eager={isNearTop} minHeight="480px">
+            <GallerySlider />
+          </DeferredSection>
+        );
+      case 'services':
+        return (
+          <DeferredSection eager={isNearTop} minHeight="520px">
+            <Services />
+          </DeferredSection>
+        );
+      case 'portfolio':
+        return (
+          <DeferredSection minHeight="500px">
+            <Gallery limit={6} featuredOnly />
+          </DeferredSection>
+        );
+      case 'features':
+        return (
+          <DeferredSection minHeight="440px">
+            <Features />
+          </DeferredSection>
+        );
+      case 'process':
+        return (
+          <DeferredSection minHeight="380px">
+            <Process />
+          </DeferredSection>
+        );
+      case 'stats':
+        return (
+          <DeferredSection minHeight="420px">
+            <ProjectStats />
+          </DeferredSection>
+        );
+      case 'partners':
+        return (
+          <DeferredSection minHeight="240px">
+            <TrustedPartners />
+          </DeferredSection>
+        );
+      case 'testimonials':
+        return (
+          <DeferredSection minHeight="440px">
+            <Testimonials />
+          </DeferredSection>
+        );
+      case 'faq':
+        return (
+          <DeferredSection minHeight="420px">
+            <FAQ />
+          </DeferredSection>
+        );
+      case 'blog':
+        return (
+          <DeferredSection minHeight="460px">
+            <Blog />
+          </DeferredSection>
+        );
+      case 'calculator':
+        return (
+          <DeferredSection minHeight="480px">
+            <section id="calculator" className="py-11 sm:py-14 bg-transparent px-4 sm:px-6 lg:px-8">
+              <CostCalculator />
+            </section>
+          </DeferredSection>
+        );
+      case 'contact':
+        return (
+          <DeferredSection minHeight="560px">
+            <Contact />
+          </DeferredSection>
+        );
+      default:
+        return null;
+    }
+  };
 
   return (
-    <>
-      <SEO 
-        title={isAr ? 'زجاج الرياض | حلول زجاجية فاخرة' : 'Riyadh Glass | Premium Glass Solutions'} 
-        description={isAr ? 'شركة زجاج الرياض لتركيب الواجهات والقواطع الزجاجية.' : 'Riyadh Glass for Facades and Partitions Installations.'} 
+    <div className="min-h-screen bg-transparent pb-20">
+      <SEO
+        title={
+          isAr
+            ? 'شركة زجاج الرياض | تركيب واجهات زجاجية، سيكوريت، كبائن شاور ومرايا'
+            : 'Riyadh Glass | Architectural Glass Facades, Tempered Glass & Mirrors'
+        }
+        description={
+          isAr
+            ? 'شركة زجاج الرياض الرائدة في تصميم وتنفيذ الواجهات الزجاجية، زجاج سيكوريت، قواطع مكتبية، كبائن شاور، درابزين زجاج ومرايا ديكورية بالرياض بأعلى جودة وضمان شامل.'
+            : 'Riyadh Glass is the premier architectural glass company in Riyadh specializing in curtain walls, tempered glass doors, office partitions, shower enclosures, and custom mirrors.'
+        }
+        keywords={
+          isAr
+            ? 'شركة زجاج الرياض, تركيب زجاج بالرياض, واجهات زجاجية الرياض, زجاج سيكوريت الرياض, كبائن شاور زجاج, قواطع مكتبية زجاجية, درابزين زجاج, تفصيل مرايا الرياض'
+            : 'Riyadh Glass, architectural glass Riyadh, tempered glass Saudi Arabia, glass facades Riyadh, shower glass enclosures, office glass partitions'
+        }
       />
-      
+
       <Navbar />
-      
-      {/* 1. Hero / Intro (Eager) */}
-      <Hero />
-      
-      <Suspense fallback={<SectionFallback />}>
-        {/* 2. Portfolio Slider */}
-        <GallerySlider />
 
-        {/* 3. Services */}
-        <Services />
+      <main>
+        {activeSections.map((sec, idx) => (
+          <React.Fragment key={sec.id}>{renderSection(sec.id, idx)}</React.Fragment>
+        ))}
+      </main>
 
-        {/* 4. Portfolio Grid */}
-        <Gallery />
-        
-        {/* 5. Why Choose Us (Features) */}
-        <Features />
-        
-        {/* 6. How We Work */}
-        <Process />
-
-        {/* 7. Statistics */}
-        <ProjectStats />
-
-        {/* 8. Trust Signals */}
-        <TrustedPartners />
-        
-        {/* 9. Social Proof */}
-        <Testimonials />
-        
-        {/* 10. Knowledge & Objections */}
-        <FAQ />
-        
-        {/* 11. Education / Content */}
-        <Blog />
-        
-        {/* 12. Cost Calculator */}
-        <section className="py-24 bg-gray-50 px-4 sm:px-6 lg:px-8">
-          <CostCalculator />
-        </section>
-        
-        {/* 13. Final Action */}
-        <Contact />
-        
-        {/* 14. Footer */}
+      <DeferredSection eager minHeight="320px">
         <Footer />
-      </Suspense>
-    </>
+      </DeferredSection>
+    </div>
   );
 }

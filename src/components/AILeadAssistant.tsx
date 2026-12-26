@@ -164,60 +164,65 @@ export default function AILeadAssistant() {
   return (
     <div className="fixed bottom-24 right-4 sm:right-6 z-[90]" dir="rtl">
       {open && (
-        <div className="mb-3 w-[calc(100vw-2rem)] max-w-[390px] h-[min(70vh,600px)] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
-          <div className="p-4 bg-slate-950 text-white flex items-center justify-between">
-            <div className="flex items-center gap-2 font-bold"><Sparkles className="w-5 h-5 text-sky-400" /> مساعد زجاج الرياض</div>
-            <button onClick={() => setOpen(false)} aria-label="إغلاق المساعد"><X className="w-5 h-5" /></button>
+        <div className="mb-3 w-[calc(100vw-2rem)] max-w-[390px] h-[min(70vh,600px)] bg-white border border-gray-200 rounded-3xl overflow-hidden flex flex-col shadow-2xl">
+          <div className="p-4 bg-[#0F172A] text-white flex items-center justify-between">
+            <div className="flex items-center gap-2 font-bold">
+              <span className="w-8 h-8 rounded-xl bg-[#0284C7]/25 border border-[#38bdf8]/40 flex items-center justify-center">
+                <Sparkles className="w-4 h-4 text-[#38bdf8]" />
+              </span>
+              مساعد زجاج الرياض
+            </div>
+            <button onClick={() => setOpen(false)} aria-label="إغلاق المساعد" className="text-slate-300 hover:text-white transition-colors p-1 rounded-lg hover:bg-white/10"><X className="w-5 h-5" /></button>
           </div>
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50">
             {messages.map((m, i) => (
-              <div key={i} className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-6 whitespace-pre-wrap ${m.role === 'user' ? 'mr-auto bg-sky-600 text-white rounded-bl-sm' : 'ml-auto bg-white border text-slate-800 rounded-br-sm'}`}>
+              <div key={i} className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-6 whitespace-pre-wrap ${m.role === 'user' ? 'mr-auto bg-[#0284C7] text-white rounded-bl-sm shadow-sm' : 'ml-auto bg-white border border-gray-200 text-gray-800 rounded-br-sm shadow-sm'}`}>
                 {m.content}
               </div>
             ))}
-            {loading && <div className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="w-4 h-4 animate-spin" /> جاري التفكير...</div>}
-            {error && <div className="text-sm text-red-600 bg-red-50 border border-red-100 p-3 rounded-xl">{error}</div>}
-            {leadSaved && <div className="text-sm text-green-700 bg-green-50 border border-green-100 p-3 rounded-xl">تم تسجيل طلبك بنجاح وسيتواصل معك الفريق.</div>}
+            {loading && <div className="flex items-center gap-2 text-sm text-[#0284C7]"><Loader2 className="w-4 h-4 animate-spin" /> جاري التفكير...</div>}
+            {error && <div className="text-sm text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-xl">{error}</div>}
+            {leadSaved && <div className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 p-3 rounded-xl">تم تسجيل طلبك بنجاح وسيتواصل معك الفريق.</div>}
             {leadOpen && !leadSaved && (
-              <div className="bg-white border rounded-2xl p-3 space-y-2">
-                <div className="font-bold text-sm">هل تريد معاينة أو تواصل من الفريق؟</div>
-                <input className="w-full border rounded-lg px-3 py-2 text-sm" placeholder="الاسم (اختياري)" value={lead.name} onChange={(e) => setLead({ ...lead, name: e.target.value })} />
-                <input className="w-full border rounded-lg px-3 py-2 text-sm" placeholder="رقم الجوال" dir="ltr" value={lead.phone} onChange={(e) => setLead({ ...lead, phone: e.target.value })} />
-                <input className="w-full border rounded-lg px-3 py-2 text-sm" placeholder="الخدمة المطلوبة (اختياري)" value={lead.service} onChange={(e) => setLead({ ...lead, service: e.target.value })} />
-                <button onClick={saveLead} className="w-full bg-sky-600 text-white rounded-lg py-2 font-bold text-sm">إرسال طلب التواصل</button>
+              <div className="bg-white border border-gray-200 shadow-sm rounded-2xl p-3 space-y-2">
+                <div className="font-bold text-sm text-[#0F172A]">هل تريد معاينة أو تواصل من الفريق؟</div>
+                <input className="w-full rounded-lg px-3 py-2 text-sm bg-gray-50 border border-gray-200 text-gray-900 focus:outline-none focus:border-[#0284C7]" placeholder="الاسم (اختياري)" value={lead.name} onChange={(e) => setLead({ ...lead, name: e.target.value })} />
+                <input className="w-full rounded-lg px-3 py-2 text-sm bg-gray-50 border border-gray-200 text-gray-900 focus:outline-none focus:border-[#0284C7]" placeholder="رقم الجوال" dir="ltr" value={lead.phone} onChange={(e) => setLead({ ...lead, phone: e.target.value })} />
+                <input className="w-full rounded-lg px-3 py-2 text-sm bg-gray-50 border border-gray-200 text-gray-900 focus:outline-none focus:border-[#0284C7]" placeholder="الخدمة المطلوبة (اختياري)" value={lead.service} onChange={(e) => setLead({ ...lead, service: e.target.value })} />
+                <button onClick={saveLead} className="w-full bg-[#0284C7] hover:bg-[#0369A1] text-white rounded-lg py-2 font-bold text-sm transition-colors">إرسال طلب التواصل</button>
               </div>
             )}
           </div>
-          <div className="p-3 border-t bg-white flex flex-col gap-2">
+          <div className="p-3 border-t border-gray-200 bg-white flex flex-col gap-2">
             {imagePreviewUrl && (
-              <div className="relative w-20 h-20 rounded-lg border border-slate-200 shadow-sm overflow-hidden mb-1">
+              <div className="relative w-20 h-20 rounded-xl border border-gray-200 shadow-sm overflow-hidden mb-1">
                 <img src={imagePreviewUrl} alt="Preview" className="w-full h-full object-cover" />
-                <button onClick={clearSelectedImage} className="absolute top-1 right-1 bg-slate-900/60 text-white rounded-full p-1 hover:bg-red-500 transition-colors" title="إزالة الصورة">
+                <button onClick={clearSelectedImage} className="absolute top-1 right-1 bg-slate-900/80 text-white rounded-full p-1 hover:bg-rose-500 transition-colors" title="إزالة الصورة">
                   <X className="w-3 h-3" />
                 </button>
               </div>
             )}
-            
+
             <div className="flex gap-2 items-center">
-              <button onClick={() => fileRefCamera.current?.click()} className="shrink-0 w-10 h-10 rounded-xl border border-slate-200 text-slate-500 hover:text-sky-600 hover:bg-sky-50 flex items-center justify-center transition-colors" title="التقاط صورة بالكميرا"><Camera className="w-5 h-5" /></button>
-              <button onClick={() => fileRefGallery.current?.click()} className="shrink-0 w-10 h-10 rounded-xl border border-slate-200 text-slate-500 hover:text-sky-600 hover:bg-sky-50 flex items-center justify-center transition-colors" title="اختيار صورة من الجهاز"><ImageIcon className="w-5 h-5" /></button>
-              
+              <button onClick={() => fileRefCamera.current?.click()} className="shrink-0 w-10 h-10 rounded-xl border border-gray-200 bg-gray-50 text-gray-600 hover:text-[#0284C7] hover:border-[#0284C7] hover:bg-sky-50 flex items-center justify-center transition-colors" title="التقاط صورة بالكميرا"><Camera className="w-5 h-5" /></button>
+              <button onClick={() => fileRefGallery.current?.click()} className="shrink-0 w-10 h-10 rounded-xl border border-gray-200 bg-gray-50 text-gray-600 hover:text-[#0284C7] hover:border-[#0284C7] hover:bg-sky-50 flex items-center justify-center transition-colors" title="اختيار صورة من الجهاز"><ImageIcon className="w-5 h-5" /></button>
+
               <input ref={fileRefCamera} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" capture="environment" className="hidden" onChange={handleImageSelect} />
               <input ref={fileRefGallery} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" className="hidden" onChange={handleImageSelect} />
-              
-              <input className="flex-1 min-w-0 border rounded-xl px-3 h-10 text-sm focus:outline-none focus:border-sky-500" placeholder={selectedImage ? "أضف ملاحظة للصورة..." : "اكتب سؤالك..."} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') send(); }} />
-              
-              <button disabled={!canSend} onClick={send} className="shrink-0 w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center disabled:opacity-40 transition-opacity"><Send className="w-5 h-5" /></button>
+
+              <input className="flex-1 min-w-0 rounded-xl px-3 h-10 text-sm bg-gray-50 border border-gray-200 text-gray-900 focus:outline-none focus:border-[#0284C7]" placeholder={selectedImage ? "أضف ملاحظة للصورة..." : "اكتب سؤالك..."} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') send(); }} />
+
+              <button disabled={!canSend} onClick={send} className="bg-[#0284C7] hover:bg-[#0369A1] text-white shrink-0 w-10 h-10 rounded-xl flex items-center justify-center disabled:opacity-40 transition-colors"><Send className="w-5 h-5" /></button>
             </div>
-            
-            <div className="mt-1 flex justify-between items-center text-[11px] text-slate-500">
+
+            <div className="mt-1 flex justify-between items-center text-[11px] text-gray-500">
               <span>تحليل الصور مبدئي ويحتاج لمعاينة.</span>
-              <button onClick={() => { setMessages(messages.slice(0, 1)); setLeadSaved(false); setError(''); clearSelectedImage(); }} className="flex items-center gap-1 hover:text-slate-800 transition-colors"><RotateCcw className="w-3 h-3" /> مسح</button>
+              <button onClick={() => { setMessages(messages.slice(0, 1)); setLeadSaved(false); setError(''); clearSelectedImage(); }} className="flex items-center gap-1 hover:text-[#0284C7] transition-colors"><RotateCcw className="w-3 h-3" /> مسح</button>
             </div>
           </div>
         </div>
       )}
-      <button onClick={() => setOpen((v) => !v)} className="ml-auto w-14 h-14 rounded-full bg-slate-950 text-white shadow-2xl flex items-center justify-center border-2 border-white" aria-label="مساعد زجاج الرياض">
+      <button onClick={() => setOpen((v) => !v)} className="ml-auto w-14 h-14 rounded-full bg-[#0F172A] hover:bg-[#0284C7] text-white shadow-xl flex items-center justify-center border-2 border-white hover:scale-105 transition-all" aria-label="مساعد زجاج الرياض">
         {open ? <X className="w-6 h-6" /> : <Bot className="w-6 h-6" />}
       </button>
     </div>

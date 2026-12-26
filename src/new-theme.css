@@ -2,39 +2,40 @@
    DESIGN TOKENS — Riyadh Glass Premium
    ═══════════════════════════════════════════════════════ */
 :root {
-  /* Core Palette */
-  --glass-0:  #ffffff;
-  --glass-50: #f0f7fb;
-  --glass-100: #daeef7;
-  --glass-200: #b5ddef;
-  --glass-300: #82c5e3;
-  --glass-400: #4ea8d2;
-  --glass-500: #2b8bbf;  /* Brand primary */
-  --glass-600: #1f6f9e;
-  --glass-700: #1a587e;
-  --glass-800: #1a4a68;
-  --glass-900: #1b3f57;
+  /* Core Palette — Luxury Warm Gold & Alabaster */
+  --glass-0:  #FBF9F5;
+  --glass-50: #F8F4EC;
+  --glass-100: #EFE9DE;
+  --glass-200: #E5DAC4;
+  --glass-300: #D8C293;
+  --glass-400: #D4AF37;
+  --glass-500: #C5A059;  /* Brand primary gold */
+  --glass-600: #A9843D;
+  --glass-700: #8C6D2E;
+  --glass-800: #6E5422;
+  --glass-900: #4A3818;
+  --primary-600: #B38D41;
 
-  /* Neutral Scale */
-  --neutral-0:   #ffffff;
-  --neutral-50:  #f8fafc;
-  --neutral-100: #f1f5f9;
-  --neutral-200: #e2e8f0;
-  --neutral-300: #cbd5e1;
-  --neutral-400: #94a3b8;
-  --neutral-500: #64748b;
-  --neutral-600: #475569;
-  --neutral-700: #334155;
-  --neutral-800: #1e293b;
-  --neutral-900: #0f172a;
-  --neutral-950: #020617;
+  /* Neutral Scale — Warm Ivory to Deep Charcoal */
+  --neutral-0:   #FBF9F5;
+  --neutral-50:  #F6F2EA;
+  --neutral-100: #EFE9DE;
+  --neutral-200: #E2D9C9;
+  --neutral-300: #CFC3AD;
+  --neutral-400: #938978;
+  --neutral-500: #6B6357;
+  --neutral-600: #4F4940;
+  --neutral-700: #38342E;
+  --neutral-800: #25272E;
+  --neutral-900: #1A1D24;
+  --neutral-950: #111318;
 
   /* Accent */
-  --gold:  #c9a227;
-  --gold-light: #f0d060;
+  --gold:  #C5A059;
+  --gold-light: #E8CF8A;
 
   /* Typography */
-  --font-ar: 'Cairo', system-ui, sans-serif;
+  --font-ar: 'Cairo', 'Tajawal', system-ui, sans-serif;
   --font-en: 'Inter', system-ui, sans-serif;
 
   /* Spacing */
@@ -45,13 +46,13 @@
   --space-32: 128px;
 
   /* Radius */
-  --r-sm: 6px; --r-md: 12px; --r-lg: 20px; --r-xl: 28px; --r-full: 9999px;
+  --r-sm: 8px; --r-md: 14px; --r-lg: 22px; --r-xl: 28px; --r-full: 9999px;
 
   /* Shadows */
-  --shadow-glass: 0 0 0 1px rgba(43,139,191,0.08), 0 2px 8px rgba(0,0,0,0.06);
-  --shadow-card:  0 0 0 1px rgba(0,0,0,0.04), 0 4px 24px rgba(0,0,0,0.08);
-  --shadow-heavy: 0 24px 64px rgba(0,0,0,0.16), 0 4px 16px rgba(0,0,0,0.08);
-  --shadow-brand: 0 0 0 1px rgba(43,139,191,0.2), 0 8px 32px rgba(43,139,191,0.2);
+  --shadow-glass: 0 0 0 1px rgba(197,160,89,0.28), 0 8px 24px -10px rgba(84,65,30,0.14);
+  --shadow-card:  0 0 0 1px rgba(197,160,89,0.28), 0 12px 32px -16px rgba(84,65,30,0.16);
+  --shadow-heavy: 0 24px 64px rgba(45,35,18,0.16), 0 4px 16px rgba(0,0,0,0.06);
+  --shadow-brand: 0 0 0 1px rgba(197,160,89,0.38), 0 10px 28px -8px rgba(173,134,55,0.38);
 
   /* Transitions */
   --ease-out: cubic-bezier(0.16,1,0.3,1);
@@ -63,8 +64,8 @@
 html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
 body {
   font-family: var(--font-ar);
-  background: var(--neutral-0);
-  color: var(--neutral-800);
+  background: linear-gradient(180deg, #FBF9F5 0%, #F4EFE6 52%, #EFE9DE 100%);
+  color: #1A1D24;
   overflow-x: hidden;
   line-height: 1.6;
 }
@@ -72,7 +73,7 @@ body {
 /* ─── SCROLLBAR ─── */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--neutral-100); }
-::-webkit-scrollbar-thumb { background: var(--glass-400); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: var(--neutral-300); border-radius: 3px; }
 
 /* ─── UTILITY ─── */
 .container { max-width: 1280px; margin: 0 auto; padding: 0 var(--space-6); }
@@ -186,19 +187,14 @@ body {
    HERO — SECTION 1
    ═══════════════════════════════════════════════════════ */
 #hero {
-  min-height: 100vh;
-  display: grid; place-items: center;
-  padding-top: 72px;
-  background: var(--neutral-0);
-  position: relative; overflow: hidden;
+  position: relative;
+  overflow-x: clip;
+  background: transparent;
 }
 
-/* Noise texture */
+/* Disable legacy noise overlay on luxury ivory hero */
 #hero::before {
-  content: '';
-  position: absolute; inset: 0; z-index: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
-  pointer-events: none;
+  display: none;
 }
 
 /* Grid pattern */
@@ -420,10 +416,8 @@ body {
    STATS STRIP
    ═══════════════════════════════════════════════════════ */
 #stats {
-  border-top: 1px solid var(--neutral-200);
-  border-bottom: 1px solid var(--neutral-200);
-  background: var(--neutral-50);
-  padding: var(--space-12) var(--space-6);
+  position: relative;
+  background: transparent;
 }
 .stats-grid {
   max-width: 1280px; margin: 0 auto;
@@ -443,7 +437,7 @@ body {
 /* ═══════════════════════════════════════════════════════
    SERVICES SECTION
    ═══════════════════════════════════════════════════════ */
-#services { padding: var(--space-32) var(--space-6); background: var(--neutral-0); }
+#services { background: transparent; }
 
 .section-header { text-align: center; max-width: 640px; margin: 0 auto var(--space-16); }
 .section-tag {
@@ -546,8 +540,7 @@ body {
    FEATURES / WHY US
    ═══════════════════════════════════════════════════════ */
 #why {
-  padding: var(--space-32) var(--space-6);
-  background: var(--neutral-50);
+  background: transparent;
 }
 .why-inner {
   max-width: 1280px; margin: 0 auto;
@@ -597,8 +590,8 @@ body {
   box-shadow: var(--shadow-card);
   border: 1px solid var(--neutral-200);
 }
-.why-overlay-stat.pos-top-left { top: var(--space-6); left: -var(--space-8); }
-.why-overlay-stat.pos-bottom-right { bottom: var(--space-8); right: -var(--space-8); }
+.why-overlay-stat.pos-top-left { top: var(--space-6); left: calc(var(--space-8) * -1); }
+.why-overlay-stat.pos-bottom-right { bottom: var(--space-8); right: calc(var(--space-8) * -1); }
 .why-stat-big { font-size: 32px; font-weight: 900; color: var(--glass-600); }
 .why-stat-label { font-size: 12px; color: var(--neutral-500); font-weight: 600; }
 
@@ -606,8 +599,7 @@ body {
    GALLERY / PORTFOLIO
    ═══════════════════════════════════════════════════════ */
 #gallery {
-  padding: var(--space-32) var(--space-6);
-  background: var(--neutral-0);
+  background: transparent;
 }
 .gallery-inner { max-width: 1280px; margin: 0 auto; }
 
@@ -663,14 +655,11 @@ body {
    PROCESS
    ═══════════════════════════════════════════════════════ */
 #process {
-  padding: var(--space-32) var(--space-6);
-  background: var(--neutral-900); color: white;
-  position: relative; overflow: hidden;
+  background: transparent;
+  position: relative;
 }
 #process::before {
-  content: '';
-  position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 0%, rgba(43,139,191,0.15) 0%, transparent 60%);
+  display: none;
 }
 .process-inner { max-width: 1280px; margin: 0 auto; position: relative; z-index: 1; }
 #process .section-h2 { color: white; }
@@ -708,8 +697,7 @@ body {
    TESTIMONIALS
    ═══════════════════════════════════════════════════════ */
 #testimonials {
-  padding: var(--space-32) var(--space-6);
-  background: var(--neutral-50);
+  background: transparent;
 }
 .testimonials-inner { max-width: 1280px; margin: 0 auto; }
 
@@ -758,8 +746,7 @@ body {
    FAQ
    ═══════════════════════════════════════════════════════ */
 #faq {
-  padding: var(--space-32) var(--space-6);
-  background: var(--neutral-0);
+  background: transparent;
 }
 .faq-inner { max-width: 800px; margin: 0 auto; }
 .faq-list { display: flex; flex-direction: column; gap: var(--space-3); }
@@ -792,8 +779,7 @@ body {
    CONTACT
    ═══════════════════════════════════════════════════════ */
 #contact {
-  padding: var(--space-32) var(--space-6);
-  background: var(--neutral-50);
+  background: transparent;
 }
 .contact-inner {
   max-width: 1280px; margin: 0 auto;
@@ -863,8 +849,8 @@ body {
    FOOTER
    ═══════════════════════════════════════════════════════ */
 #footer {
-  background: var(--neutral-900); color: rgba(255,255,255,0.6);
-  padding: var(--space-16) var(--space-6) var(--space-8);
+  background: #1A1D24;
+  color: rgba(230, 223, 210, 0.85);
 }
 .footer-inner {
   max-width: 1280px; margin: 0 auto;

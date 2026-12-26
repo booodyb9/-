@@ -21,8 +21,8 @@ export default function CostCalculator() {
   const [height, setHeight] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const selectedType = glassTypes.find(g => g.id === selectedGlass) || glassTypes[0];
-  
+  const selectedType = glassTypes.find((g) => g.id === selectedGlass) || glassTypes[0];
+
   const widthNum = parseFloat(width) || 0;
   const heightNum = parseFloat(height) || 0;
   const area = widthNum * heightNum;
@@ -36,100 +36,112 @@ export default function CostCalculator() {
         setIsDropdownOpen(false);
       }
     }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.6 }}
-      className="bg-white border border-gray-100 rounded-3xl shadow-[0_20px_60px_rgb(0,0,0,0.08)] overflow-hidden max-w-4xl mx-auto"
+      className="rg-glass-panel rounded-3xl overflow-hidden max-w-4xl mx-auto"
     >
       <div className="grid grid-cols-1 md:grid-cols-2">
-        <div className="p-8 md:p-10 bg-[#0F172A] text-white flex flex-col justify-center">
-          <div className="w-14 h-14 bg-white/10 text-[#0ea5e9] flex items-center justify-center mb-6 rounded-2xl shadow-inner border border-white/5">
-            <Calculator className="h-6 w-6" />
+        <div className="p-8 md:p-10 bg-[#1A1D24] text-[#FBF9F5] flex flex-col justify-center relative overflow-hidden">
+          <div className="pointer-events-none absolute -top-20 -left-20 w-56 h-56 rounded-full bg-[#D4AF37]/15 blur-3xl" />
+          <div className="w-13 h-13 bg-[#C5A059]/15 text-[#E8CF8A] flex items-center justify-center mb-6 rounded-2xl border border-[#C5A059]/40 relative z-10">
+            <Calculator className="h-6 w-6" strokeWidth={1.6} />
           </div>
-          <h3 className="text-2xl font-bold mb-4">{isAr ? 'حاسبة التكلفة التقديرية' : 'Estimated Cost Calculator'}</h3>
-          <p className="text-gray-400 mb-8 leading-relaxed text-sm">
-            {isAr ? 'احصل على تقدير مبدئي لتكلفة مشروعك. أدخل الأبعاد ونوع الزجاج المطلوب للحصول على النتيجة فوراً. السعر النهائي يعتمد على المعاينة الميدانية والإكسسوارات المستخدمة.' : 'Get an initial estimate for your project. Enter dimensions and glass type for instant results. Final price depends on site inspection and accessories used.'}
+          <h3 className="text-2xl font-extrabold mb-3 relative z-10">
+            {isAr ? 'حاسبة التكلفة التقديرية' : 'Estimated Cost Calculator'}
+          </h3>
+          <p className="text-[#E6DFD2]/85 mb-8 leading-relaxed text-sm relative z-10">
+            {isAr
+              ? 'احصل على تقدير مبدئي لتكلفة مشروعك. أدخل الأبعاد ونوع الزجاج المطلوب للحصول على النتيجة فوراً. السعر النهائي يعتمد على المعاينة الميدانية والإكسسوارات المستخدمة.'
+              : 'Get an initial estimate for your project. Enter dimensions and glass type for instant results. Final price depends on site inspection and accessories used.'}
           </p>
 
           <AnimatePresence mode="wait">
             {isCalculated ? (
-              <motion.div 
+              <motion.div
                 key="result"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="bg-white/5 border border-white/10 p-6 rounded-sm"
+                className="bg-white/10 border border-[#C5A059]/40 p-6 rounded-2xl relative z-10"
               >
-                <div className="text-sm text-gray-400 mb-2">التكلفة التقديرية (ريال سعودي)</div>
-                <div className="text-4xl font-extrabold text-[#0ea5e9] mb-2 flex items-baseline gap-2">
+                <div className="text-xs text-[#E8CF8A] font-semibold mb-2">
+                  {isAr ? 'التكلفة التقديرية (ريال سعودي)' : 'Estimated Cost (SAR)'}
+                </div>
+                <div className="text-3xl sm:text-4xl font-extrabold text-[#E8CF8A] tabular-nums mb-2 flex items-baseline gap-2">
                   <span>{estimatedMin.toLocaleString()}</span>
-                  <span className="text-lg text-gray-400 font-normal">-</span>
+                  <span className="text-lg text-white/50 font-normal">-</span>
                   <span>{estimatedMax.toLocaleString()}</span>
                 </div>
-                <div className="text-sm text-gray-400 flex justify-between">
-                  <span>المساحة الإجمالية:</span>
-                  <span className="font-bold text-white">{area.toFixed(2)} متر مربع</span>
+                <div className="text-sm text-[#E6DFD2]/85 flex justify-between">
+                  <span>{isAr ? 'المساحة الإجمالية:' : 'Total Area:'}</span>
+                  <span className="font-bold text-white tabular-nums">
+                    {area.toFixed(2)} {isAr ? 'متر مربع' : 'm²'}
+                  </span>
                 </div>
               </motion.div>
             ) : (
-              <motion.div 
+              <motion.div
                 key="placeholder"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="bg-white/5 border border-white/10 border-dashed p-6 rounded-sm text-center text-gray-500"
+                className="bg-white/5 border border-[#C5A059]/35 border-dashed p-6 rounded-2xl text-center text-[#E6DFD2]/80 text-sm relative z-10"
               >
-                أدخل الأبعاد لرؤية التكلفة التقديرية
+                {isAr ? 'أدخل الأبعاد لرؤية التكلفة التقديرية' : 'Enter dimensions to calculate estimate'}
               </motion.div>
             )}
           </AnimatePresence>
         </div>
 
-        <div className="p-8 md:p-10">
+        <div className="p-8 md:p-10 bg-white/60 backdrop-blur-md">
           <div className="space-y-6">
             <div ref={dropdownRef} className="relative z-20">
-              <label htmlFor="glass-type" className="block text-sm font-bold text-gray-700 mb-2">نوع الزجاج</label>
-              <button 
+              <label htmlFor="glass-type" className="block text-sm font-bold text-[#1A1D24] mb-2">
+                {isAr ? 'نوع الزجاج' : 'Glass Type'}
+              </label>
+              <button
                 id="glass-type"
                 type="button"
                 aria-haspopup="listbox"
                 aria-expanded={isDropdownOpen}
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className="w-full flex items-center justify-between bg-gray-50 rounded-xl border border-gray-200 text-gray-900 p-3 focus:outline-none focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/20 transition-all"
+                className="w-full flex items-center justify-between rounded-xl p-3.5 text-right bg-white/80 border border-[#C5A059]/35 text-[#1A1D24] hover:border-[#C5A059] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/25 transition-colors"
               >
-                <span>{selectedType.name}</span>
-                <ChevronDown className={`h-4 w-4 text-gray-500 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
+                <span className="truncate">{selectedType.name}</span>
+                <ChevronDown className={`h-4 w-4 text-[#B59044] transition-transform shrink-0 ${isDropdownOpen ? 'rotate-180' : ''}`} />
               </button>
-              
+
               <AnimatePresence>
                 {isDropdownOpen && (
-                  <motion.div 
+                  <motion.div
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    className="absolute top-full left-0 right-0 mt-1 bg-white rounded-xl border border-gray-100 shadow-xl max-h-60 overflow-y-auto z-30"
+                    className="absolute top-full left-0 right-0 mt-2 bg-[#FBF9F5] rounded-2xl border border-[#C5A059]/40 shadow-xl max-h-60 overflow-y-auto z-30"
                   >
-                    {glassTypes.map(type => (
-                      <div 
+                    {glassTypes.map((type) => (
+                      <div
                         key={type.id}
-                        className={`p-3 flex items-center justify-between cursor-pointer hover:bg-gray-50 border-b border-gray-50 last:border-0 ${selectedGlass === type.id ? 'bg-[#0284C7]/5 text-[#0ea5e9] font-bold' : 'text-gray-700'}`}
+                        className={`p-3.5 flex items-center justify-between cursor-pointer hover:bg-[#EFE9DE] border-b border-[#C5A059]/15 last:border-0 transition-colors ${
+                          selectedGlass === type.id ? 'bg-[#EFE9DE] text-[#8C6D2E] font-bold' : 'text-[#1A1D24]'
+                        }`}
                         onClick={() => {
                           setSelectedGlass(type.id);
                           setIsDropdownOpen(false);
                         }}
                       >
-                        <span>{type.name}</span>
+                        <span className="text-sm">{type.name}</span>
                         <div className="relative group p-1" onClick={(e) => e.stopPropagation()}>
-                          <Info className="h-4 w-4 text-gray-400 group-hover:text-[#0ea5e9] transition-colors" />
-                          <div className="absolute top-full end-0 mt-2 hidden group-hover:block w-48 bg-[#0F172A] text-white text-xs p-3 rounded-sm shadow-xl z-50 pointer-events-none">
-                            <div className="absolute -top-1 end-2 w-2 h-2 bg-[#0F172A] transform rotate-45"></div>
+                          <Info className="h-4 w-4 text-[#B59044]" />
+                          <div className="absolute top-full end-0 mt-2 hidden group-hover:block w-52 bg-[#1A1D24] text-[#FBF9F5] text-xs p-3 rounded-xl shadow-xl z-50 pointer-events-none leading-relaxed">
                             {type.description}
                           </div>
                         </div>
@@ -142,53 +154,57 @@ export default function CostCalculator() {
 
             <div className="grid grid-cols-2 gap-4 relative z-10">
               <div>
-                <label htmlFor="calc-width" className="block text-sm font-bold text-gray-700 mb-2">العرض (متر)</label>
+                <label htmlFor="calc-width" className="block text-sm font-bold text-[#1A1D24] mb-2">
+                  {isAr ? 'العرض (متر)' : 'Width (m)'}
+                </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 start-0 pl-3 flex items-center pointer-events-none text-gray-400 ms-3">
+                  <div className="absolute inset-y-0 start-0 flex items-center pointer-events-none text-[#B59044] ms-3">
                     <Ruler className="h-4 w-4" />
                   </div>
-                  <input 
+                  <input
                     id="calc-width"
-                    type="number" 
+                    type="number"
                     min="0"
                     step="0.1"
-                    placeholder="مثال: 3.5"
+                    placeholder={isAr ? 'مثال: 3.5' : 'e.g. 3.5'}
                     value={width}
                     onChange={(e) => setWidth(e.target.value)}
-                    className="w-full bg-gray-50 rounded-xl border border-gray-200 text-gray-900 p-3 pl-10 focus:outline-none focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/20 transition-all"
+                    className="w-full rounded-xl p-3.5 ps-10 bg-white/80 border border-[#C5A059]/35 text-[#1A1D24] placeholder:text-[#8E8778] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/25 focus:border-[#C5A059] tabular-nums"
                   />
                 </div>
               </div>
               <div>
-                <label htmlFor="calc-height" className="block text-sm font-bold text-gray-700 mb-2">الارتفاع (متر)</label>
+                <label htmlFor="calc-height" className="block text-sm font-bold text-[#1A1D24] mb-2">
+                  {isAr ? 'الارتفاع (متر)' : 'Height (m)'}
+                </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 start-0 pl-3 flex items-center pointer-events-none text-gray-400 ms-3">
+                  <div className="absolute inset-y-0 start-0 flex items-center pointer-events-none text-[#B59044] ms-3">
                     <Ruler className="h-4 w-4" />
                   </div>
-                  <input 
+                  <input
                     id="calc-height"
                     type="number"
                     min="0"
                     step="0.1"
-                    placeholder="مثال: 2.8"
+                    placeholder={isAr ? 'مثال: 2.8' : 'e.g. 2.8'}
                     value={height}
                     onChange={(e) => setHeight(e.target.value)}
-                    className="w-full bg-gray-50 rounded-xl border border-gray-200 text-gray-900 p-3 pl-10 focus:outline-none focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/20 transition-all"
+                    className="w-full rounded-xl p-3.5 ps-10 bg-white/80 border border-[#C5A059]/35 text-[#1A1D24] placeholder:text-[#8E8778] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/25 focus:border-[#C5A059] tabular-nums"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 mt-6 border-t border-gray-100 relative z-10">
-              <a 
+            <div className="pt-4 mt-4 border-t border-[#C5A059]/20 relative z-10">
+              <a
                 href="#contact"
-                className="w-full flex items-center justify-center gap-2 bg-[#0F172A] text-white p-4 font-bold rounded-xl hover:bg-[#0ea5e9] transition-all duration-300 group shadow-lg hover:shadow-[#0ea5e9]/20"
+                className="rg-gold-btn w-full flex items-center justify-center gap-2 py-3.5 px-6 font-bold rounded-full group"
               >
-                <span>طلب تسعيرة دقيقة</span>
+                <span>{isAr ? 'طلب تسعيرة دقيقة' : 'Request Exact Quote'}</span>
                 <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
               </a>
-              <p className="text-xs text-gray-500 text-center mt-3">
-                * هذه الحاسبة تعطي سعراً تقريبياً ولا تعتبر عرض سعر نهائي.
+              <p className="text-xs text-[#524E46] text-center mt-3">
+                {isAr ? '* هذه الحاسبة تعطي سعراً تقريبياً ولا تعتبر عرض سعر نهائي.' : '* Approximate estimate only; not a final quotation.'}
               </p>
             </div>
           </div>

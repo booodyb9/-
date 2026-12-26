@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Search, Flame, ThermometerSun, Snowflake, CalendarClock, Save } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { cmsToast } from '../../lib/cmsNotify';
 import type { Lead } from './types';
 
 const statusLabels: Record<Lead['status'], string> = {
@@ -50,9 +51,10 @@ export default function LeadsManager() {
       await supabase.from('lead_activities').insert({ lead_id: selected.id, activity_type: 'admin_update', details: { status: selected.status, notes: selected.notes || '' } });
       await fetchLeads();
       setSelected(null);
+      cmsToast('تم حفظ بيانات العميل المحتمل بنجاح.', 'success');
     } catch (error) {
       console.error(error);
-      alert('تعذر حفظ بيانات العميل المحتمل.');
+      cmsToast('تعذر حفظ بيانات العميل المحتمل.', 'error');
     } finally {
       setSaving(false);
     }

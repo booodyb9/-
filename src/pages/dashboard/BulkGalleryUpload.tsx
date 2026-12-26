@@ -6,6 +6,7 @@ import { v4 as uuidv4 } from 'uuid';
 import type { Content, PortfolioProject } from './types';
 import { useContent } from '../../contexts/ContentContext';
 import { safeParseJson } from '../../lib/safeJson';
+import { cmsConfirm, cmsToast } from '../../lib/cmsNotify';
 
 interface BulkGalleryUploadProps {
   token: string | null;
@@ -30,11 +31,15 @@ const BulkGalleryUpload = memo(({ contents, fetchContents, fetchMedia }: BulkGal
     if (!files.length) return;
     const target = projects.find((project) => project.id === projectId);
     if (!target) {
-      alert('اختر المشروع الذي تريد إضافة الصور إليه أولاً.');
+      cmsToast('اختر المشروع الذي تريد إضافة الصور إليه أولاً.', 'error');
       e.target.value = '';
       return;
     }
-    if (!confirm(`سيتم إضافة ${files.length} صورة إلى معرض مشروع "${target.title}". هل تريد المتابعة؟`)) {
+    const ok = await cmsConfirm(`سيتم إضافة ${files.length} صورة إلى معرض مشروع "${target.title}". هل تريد المتابعة؟`, {
+      confirmText: 'بدء الرفع',
+      danger: false,
+    });
+    if (!ok) {
       e.target.value = '';
       return;
     }
@@ -77,9 +82,10 @@ const BulkGalleryUpload = memo(({ contents, fetchContents, fetchMedia }: BulkGal
         await saveContent('premium_portfolio_projects', 'Premium Portfolio Projects', 'json', body);
         updateContent('premium_portfolio_projects', body);
         await Promise.all([fetchMedia(), fetchContents(), refreshContent()]);
+        cmsToast(`تمت إضافة ${urls.length} صورة إلى مشروع "${target.title}" بنجاح.`, 'success');
       } catch (error) {
         console.error('Failed to attach images to project:', error);
-        alert('تم رفع الصور إلى مكتبة الوسائط، لكن تعذر ربطها بالمشروع. راجع مكتبة الوسائط قبل المحاولة مرة أخرى.');
+        cmsToast('تم رفع الصور إلى مكتبة الوسائط، لكن تعذر ربطها بالمشروع.', 'error');
       }
     }
 

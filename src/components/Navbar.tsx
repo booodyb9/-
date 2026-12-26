@@ -1,129 +1,380 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { useContent } from '../contexts/ContentContext';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
-import { translations } from '../translations';
-import { Globe } from 'lucide-react';
+import { useContent } from '../contexts/ContentContext';
+import { safeParseJson } from '../lib/safeJson';
+import { mergeServicesList, mergePortfolioList, normalizeSlug } from '../data/seoCatalog';
+import { Globe, Search, X, ChevronDown, Briefcase, FolderKanban, Map, ArrowLeft, ArrowRight } from 'lucide-react';
 
 export default function Navbar() {
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [openSections, setOpenSections] = useState<{ services: boolean; projects: boolean }>({
+    services: true,
+    projects: true,
+  });
   const location = useLocation();
+  const navigate = useNavigate();
   const isHome = location.pathname === '/';
-  const { getContent } = useContent();
-  const { language, toggleLanguage } = useLanguage();
-  const t = translations[language];
 
-  const navContent = getContent('navigation_links');
-  
-  const navLinks = useMemo(() => {
-    if (navContent && navContent.body) {
-      try {
-        const parsed = JSON.parse(navContent.body);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed.map((item: any) => ({ name: item.label, href: item.href }));
-        }
-      } catch (e) {}
-    }
-    return [
-      { name: t.nav.services, href: '/services' },
-      { name: t.nav.portfolio, href: '/portfolio' },
-      { name: t.nav.faq, href: '/faq' },
-    ];
-  }, [navContent]);
+  const { language, toggleLanguage } = useLanguage();
+  const isAr = language === 'ar';
+  const { getContent } = useContent();
+
+  const allServices = useMemo(() => {
+    const raw = getContent('services_items')?.body;
+    return mergeServicesList(safeParseJson<any[]>(raw, []));
+  }, [getContent]);
+
+  const allProjects = useMemo(() => {
+    const raw = getContent('premium_portfolio_projects')?.body;
+    return mergePortfolioList(safeParseJson<any[]>(raw, []));
+  }, [getContent]);
+
+  const primaryLinks = isAr
+    ? [
+        { name: 'الرئيسية', id: 'hero', href: '/' },
+        { name: 'خدماتنا', id: 'services', href: '/services' },
+        { name: 'معرض الأعمال', id: 'gallery', href: '/portfolio' },
+        { name: 'تواصل معنا', id: 'contact', href: '/contact' },
+      ]
+    : [
+        { name: 'Home', id: 'hero', href: '/' },
+        { name: 'Services', id: 'services', href: '/services' },
+        { name: 'Portfolio', id: 'gallery', href: '/portfolio' },
+        { name: 'Contact', id: 'contact', href: '/contact' },
+      ];
+
+  const drawerExtraLinks = isAr
+    ? [
+        { name: 'من نحن', href: '/about' },
+        { name: 'المدونة والأدلة', href: '/blog' },
+        { name: 'آراء العملاء', href: '/testimonials' },
+        { name: 'الأسئلة الشائعة', href: '/faq' },
+        { name: 'اطلب عرض سعر', href: '/request-quote' },
+        { name: 'خريطة الموقع', href: '/sitemap' },
+      ]
+    : [
+        { name: 'About Us', href: '/about' },
+        { name: 'Blog & Guides', href: '/blog' },
+        { name: 'Testimonials', href: '/testimonials' },
+        { name: 'FAQ', href: '/faq' },
+        { name: 'Request Quote', href: '/request-quote' },
+        { name: 'Sitemap', href: '/sitemap' },
+      ];
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
+    const handleScroll = () => setIsScrolled(window.scrollY > 24);
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const scrollTo = (id: string) => {
-    setIsMobileNavOpen(false);
-    if (!isHome) {
-      window.location.href = `/#${id}`;
-      return;
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [isMenuOpen]);
+
+  const handleLinkClick = (e: React.MouseEvent, link: { id: string; href: string }) => {
+    setIsMenuOpen(false);
+    if (isHome) {
+      e.preventDefault();
+      if (link.id === 'hero') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const el = document.getElementById(link.id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
     }
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    navigate(link.href);
   };
+
+  const ArrowIcon = isAr ? ArrowLeft : ArrowRight;
 
   return (
     <>
-      <nav id="nav" className={isScrolled ? 'scrolled' : ''}>
-        <div className="nav-inner">
-          <Link to="/" className="nav-logo flex items-center gap-3" onClick={() => window.scrollTo(0,0)}>
-            <div className="relative flex items-center justify-center w-12 h-12 shrink-0">
-              <svg viewBox="0 0 120 120" className="w-full h-full drop-shadow-lg">
-                <defs>
-                  <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#F5D76E" />
-                    <stop offset="50%" stopColor="#C59B27" />
-                    <stop offset="100%" stopColor="#8A6B1C" />
-                  </linearGradient>
-                  <linearGradient id="silver" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#FFFFFF" />
-                    <stop offset="50%" stopColor="#A0B2C6" />
-                    <stop offset="100%" stopColor="#5A728A" />
-                  </linearGradient>
-                  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-                    <feDropShadow dx="2" dy="4" stdDeviation="4" floodOpacity="0.3" />
-                  </filter>
-                </defs>
-                
-                {/* Z */}
-                <path d="M25 35 L75 35 L40 85 L95 85" fill="none" stroke="url(#silver)" strokeWidth="16" strokeLinejoin="miter" filter="url(#shadow)" />
-                
-                {/* R */}
-                <path d="M50 25 L85 25 C100 25 105 35 105 45 C105 55 95 62 85 62 L50 62 Z M50 25 L50 95 M75 62 L100 95" fill="none" stroke="url(#gold)" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" filter="url(#shadow)" />
-              </svg>
-            </div>
-            <div className="flex flex-col justify-center">
-              <span className="text-xl font-bold leading-tight text-gray-900" style={{ fontFamily: 'var(--font-heading)' }}>{t.common.riyadhGlass}</span>
-              <span className="text-[0.65rem] font-bold tracking-[0.2em] text-gray-500 uppercase leading-none mt-1">Zujaj Alriyad</span>
-            </div>
+      <header
+        className="fixed top-3 sm:top-4 inset-x-3 sm:inset-x-6 z-[1000] transition-all duration-300 pointer-events-none"
+        dir={isAr ? 'rtl' : 'ltr'}
+      >
+        <div
+          className={`pointer-events-auto max-w-6xl mx-auto rg-glass-nav rounded-2xl px-4 sm:px-6 h-16 sm:h-[70px] flex items-center justify-between gap-4 transition-all duration-300 ${
+            isScrolled ? 'bg-white/80 shadow-[0_14px_36px_-14px_rgba(84,65,30,0.22)]' : ''
+          }`}
+        >
+          {/* Right Zone: Gold Hexagonal Emblem + Brand Name */}
+          <Link
+            to="/"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="inline-flex items-center gap-2.5 sm:gap-3 shrink-0 group whitespace-nowrap"
+          >
+            <svg
+              viewBox="0 0 40 40"
+              className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 transition-transform duration-300 group-hover:scale-105"
+              aria-hidden="true"
+            >
+              <polygon
+                points="20,2.5 35,11.2 35,28.8 20,37.5 5,28.8 5,11.2"
+                fill="none"
+                stroke="#C5A059"
+                strokeWidth="1.6"
+              />
+              <polygon
+                points="20,7.5 30.5,13.6 30.5,26.4 20,32.5 9.5,26.4 9.5,13.6"
+                fill="none"
+                stroke="#D4AF37"
+                strokeWidth="0.9"
+                opacity="0.7"
+              />
+              <path
+                d="M20 7.5 V32.5 M9.5 13.6 L30.5 26.4 M30.5 13.6 L9.5 26.4"
+                fill="none"
+                stroke="#C5A059"
+                strokeWidth="1.1"
+                opacity="0.75"
+              />
+            </svg>
+            <span className="text-lg sm:text-[21px] font-extrabold tracking-tight text-[#B59044] whitespace-nowrap">
+              {isAr ? 'زجاج الرياض' : 'Riyadh Glass'}
+            </span>
           </Link>
 
-          <ul className="nav-links">
-            {navLinks.map((link, idx) => (
-              <li key={idx}>
-                {link.href.startsWith('#') ? (
-                  <a href={link.href} onClick={(e) => { e.preventDefault(); scrollTo(link.href.substring(1)); }}>{link.name}</a>
-                ) : (
-                  <Link to={link.href}>{link.name}</Link>
+          {/* Center Zone: Dot-separated Clean Links */}
+          <nav
+            className="hidden lg:flex items-center gap-4 text-[15px] font-semibold text-[#1A1D24]"
+            aria-label={isAr ? 'التنقل الرئيسي' : 'Primary Navigation'}
+          >
+            {primaryLinks.map((link, idx) => (
+              <React.Fragment key={link.id}>
+                {idx > 0 && (
+                  <span
+                    className="w-1 h-1 rounded-full bg-[#C5A059]/75 shrink-0"
+                    aria-hidden="true"
+                  />
                 )}
-              </li>
+                <a
+                  href={link.href}
+                  onClick={(e) => handleLinkClick(e, link)}
+                  className="hover:text-[#9A7A3A] transition-colors whitespace-nowrap shrink-0 py-1"
+                >
+                  {link.name}
+                </a>
+              </React.Fragment>
             ))}
-            <li><Link to="/contact" className="btn nav-cta">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-              {t.nav.contact}
-            </Link></li>
-          </ul>
+          </nav>
 
-          <button className={`hamburger ${isMobileNavOpen ? 'open' : ''}`} aria-label="القائمة" onClick={() => setIsMobileNavOpen(!isMobileNavOpen)}>
-            <span></span><span></span><span></span>
-          </button>
-        </div>
+          {/* Left Zone: Search Icon + Sidebar Drawer Button */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => navigate('/search')}
+              aria-label={isAr ? 'البحث في الموقع' : 'Search site'}
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-[#9A7A3A] hover:bg-[#F5EBD2]/60 transition-colors cursor-pointer"
+            >
+              <Search className="w-[19px] h-[19px]" strokeWidth={1.7} />
+            </button>
 
-        <div className={`mobile-nav ${isMobileNavOpen ? 'open' : ''}`}>
-          {navLinks.map((link, idx) => (
-             link.href.startsWith('#') ? (
-               <a key={idx} href={link.href} onClick={(e) => { e.preventDefault(); scrollTo(link.href.substring(1)); }}>{link.name}</a>
-             ) : (
-               <Link key={idx} to={link.href} onClick={() => setIsMobileNavOpen(false)}>{link.name}</Link>
-             )
-          ))}
-          <button onClick={() => { toggleLanguage(); setIsMobileNavOpen(false); }} className="nav-cta-mobile flex justify-center items-center gap-2 mb-4 bg-slate-100 text-slate-800">
-            <Globe className="w-5 h-5" />
-            {language === 'ar' ? 'English' : 'عربي'}
-          </button>
-          <Link to="/contact" className="nav-cta-mobile" onClick={() => setIsMobileNavOpen(false)}>{t.nav.requestQuote}</Link>
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen((prev) => !prev)}
+              aria-label={
+                isMenuOpen
+                  ? isAr
+                    ? 'إغلاق القائمة الجانبية'
+                    : 'Close sidebar menu'
+                  : isAr
+                  ? 'فتح القائمة الجانبية لكل الخدمات والمشاريع'
+                  : 'Open sidebar menu with all services and projects'
+              }
+              aria-expanded={isMenuOpen}
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex flex-col items-center justify-center gap-1.5 hover:bg-[#F5EBD2]/60 transition-colors cursor-pointer"
+            >
+              {isMenuOpen ? (
+                <X className="w-5 h-5 text-[#9A7A3A]" strokeWidth={1.7} />
+              ) : (
+                <>
+                  <span className="block w-5 h-[1.8px] rounded-full bg-[#B59044]" />
+                  <span className="block w-5 h-[1.8px] rounded-full bg-[#B59044]" />
+                </>
+              )}
+            </button>
+          </div>
         </div>
-      </nav>
+      </header>
+
+      {/* Full Frosted Glass Sidebar Drawer with ALL Services & ALL Projects */}
+      {isMenuOpen && (
+        <div className="fixed inset-0 z-[1040]" dir={isAr ? 'rtl' : 'ltr'}>
+          <button
+            type="button"
+            aria-label={isAr ? 'إغلاق القائمة' : 'Close menu'}
+            onClick={() => setIsMenuOpen(false)}
+            className="absolute inset-0 bg-[#1A1D24]/30 backdrop-blur-xs"
+          />
+          <aside
+            aria-label={isAr ? 'القائمة الجانبية للخدمات والمشاريع' : 'Services and projects sidebar'}
+            className={`fixed inset-y-0 ${
+              isAr ? 'left-0 border-r' : 'right-0 border-l'
+            } w-[88vw] max-w-sm bg-[#FBF9F5]/96 backdrop-blur-xl border-[#C5A059]/35 shadow-2xl flex flex-col`}
+          >
+            {/* Sidebar Header */}
+            <div className="px-5 py-4 border-b border-[#C5A059]/25 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#C5A059]" />
+                <span className="font-extrabold text-[#1A1D24] text-base">
+                  {isAr ? 'تصفح الخدمات والمشاريع' : 'Browse Services & Projects'}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsMenuOpen(false)}
+                aria-label={isAr ? 'إغلاق' : 'Close'}
+                className="w-8 h-8 rounded-full bg-white/80 border border-[#C5A059]/30 flex items-center justify-center text-[#524E46] hover:text-[#1A1D24] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Scrollable Directory */}
+            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+              {/* Primary Navigation */}
+              <div className="grid grid-cols-2 gap-2">
+                {primaryLinks.map((link) => (
+                  <a
+                    key={link.id}
+                    href={link.href}
+                    onClick={(e) => handleLinkClick(e, link)}
+                    className="px-3.5 py-2.5 rounded-xl bg-white/70 border border-[#C5A059]/25 text-sm font-bold text-[#1A1D24] hover:border-[#C5A059] hover:text-[#8C6D2E] text-center transition-colors"
+                  >
+                    {link.name}
+                  </a>
+                ))}
+              </div>
+
+              {/* All Services Accordion */}
+              <div className="rounded-2xl bg-white/65 border border-[#C5A059]/30 overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setOpenSections((s) => ({ ...s, services: !s.services }))}
+                  className="w-full px-4 py-3 flex items-center justify-between text-sm font-extrabold text-[#1A1D24] hover:bg-[#F5EBD2]/40 transition-colors cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Briefcase className="w-4 h-4 text-[#B59044]" />
+                    <span>{isAr ? `جميع الخدمات (${allServices.length})` : `All Services (${allServices.length})`}</span>
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#8C6D2E] transition-transform ${openSections.services ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                {openSections.services && (
+                  <nav aria-label={isAr ? 'قائمة جميع الخدمات' : 'All services links'} className="px-2 pb-2 space-y-1">
+                    {allServices.map((service: any, idx: number) => {
+                      const slug = service.slug || normalizeSlug(service.title);
+                      return (
+                        <Link
+                          key={`${slug}-${idx}`}
+                          to={`/services/${encodeURIComponent(slug)}`}
+                          onClick={() => setIsMenuOpen(false)}
+                          className="flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-[#3E3B36] hover:bg-[#F5EBD2]/70 hover:text-[#8C6D2E] transition-colors"
+                        >
+                          <span className="truncate">{service.title}</span>
+                          <ArrowIcon className="w-3.5 h-3.5 text-[#C5A059] shrink-0" />
+                        </Link>
+                      );
+                    })}
+                  </nav>
+                )}
+              </div>
+
+              {/* All Portfolio Projects Accordion */}
+              <div className="rounded-2xl bg-white/65 border border-[#C5A059]/30 overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setOpenSections((s) => ({ ...s, projects: !s.projects }))}
+                  className="w-full px-4 py-3 flex items-center justify-between text-sm font-extrabold text-[#1A1D24] hover:bg-[#F5EBD2]/40 transition-colors cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <FolderKanban className="w-4 h-4 text-[#B59044]" />
+                    <span>{isAr ? `جميع المشاريع (${allProjects.length})` : `All Projects (${allProjects.length})`}</span>
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#8C6D2E] transition-transform ${openSections.projects ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                {openSections.projects && (
+                  <nav aria-label={isAr ? 'قائمة جميع المشاريع' : 'All projects links'} className="px-2 pb-2 space-y-1">
+                    {allProjects.map((project: any, idx: number) => {
+                      const slug = project.slug || project.id;
+                      return (
+                        <Link
+                          key={`${slug}-${idx}`}
+                          to={`/portfolio/${encodeURIComponent(slug)}`}
+                          onClick={() => setIsMenuOpen(false)}
+                          className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[13px] font-semibold text-[#3E3B36] hover:bg-[#F5EBD2]/70 hover:text-[#8C6D2E] transition-colors"
+                        >
+                          <div className="min-w-0">
+                            <span className="block truncate">{project.title}</span>
+                            {project.category && (
+                              <span className="block text-[11px] text-[#8C6D2E]/90 truncate">{project.category}</span>
+                            )}
+                          </div>
+                          <ArrowIcon className="w-3.5 h-3.5 text-[#C5A059] shrink-0" />
+                        </Link>
+                      );
+                    })}
+                  </nav>
+                )}
+              </div>
+
+              {/* Extra Site Links including Dynamic Sitemap */}
+              <div className="pt-2 border-t border-[#C5A059]/25 space-y-1">
+                {drawerExtraLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    to={link.href}
+                    onClick={() => setIsMenuOpen(false)}
+                    className="flex items-center justify-between px-3.5 py-2 rounded-xl text-sm font-semibold text-[#4F4940] hover:bg-white/75 hover:text-[#1A1D24] transition-colors"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      {link.href === '/sitemap' && <Map className="w-4 h-4 text-[#B59044]" />}
+                      <span>{link.name}</span>
+                    </span>
+                    <ArrowIcon className="w-3.5 h-3.5 text-[#C5A059]/80" />
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {/* Sidebar Footer Controls */}
+            <div className="px-5 py-4 border-t border-[#C5A059]/25 bg-[#FBF9F5] flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  toggleLanguage();
+                  setIsMenuOpen(false);
+                }}
+                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-[#C5A059]/40 bg-white/75 hover:bg-white text-[#1A1D24] text-sm font-semibold transition-colors cursor-pointer"
+              >
+                <Globe className="w-4 h-4 text-[#B59044]" />
+                <span>{isAr ? 'English' : 'عربي'}</span>
+              </button>
+              <Link
+                to="/contact"
+                onClick={() => setIsMenuOpen(false)}
+                className="flex-1 text-center py-2.5 px-3 rounded-xl rg-gold-btn text-sm font-bold whitespace-nowrap"
+              >
+                {isAr ? 'استشارة مجانية' : 'Free Quote'}
+              </Link>
+            </div>
+          </aside>
+        </div>
+      )}
     </>
   );
 }

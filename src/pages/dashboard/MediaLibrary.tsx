@@ -3,6 +3,7 @@ import { Upload, Trash2, Search, File, Image as ImageIcon, Video, Folder, Link a
 import { MediaFile } from './types';
 import { v4 as uuidv4 } from 'uuid';
 import { supabase } from '../../lib/supabase';
+import { cmsConfirm, cmsToast } from '../../lib/cmsNotify';
 
 interface Props {
   mediaFiles: MediaFile[];
@@ -46,10 +47,11 @@ export default function MediaLibrary({ mediaFiles, fetchMedia, onSelect, isModal
         }
       }
       await fetchMedia();
-      if (failures.length) alert(`تم رفع بعض الملفات، وفشل ${failures.length} ملف. راجع وحدة التحكم للتفاصيل.`);
+      if (failures.length) cmsToast(`تم رفع بعض الملفات، وفشل ${failures.length} ملف.`, 'error');
+      else cmsToast('تم رفع الملفات إلى مكتبة الوسائط بنجاح.', 'success');
     } catch (err) {
       console.error(err);
-      alert('فشل رفع الملفات.');
+      cmsToast('فشل رفع الملفات.', 'error');
     } finally {
       setUploading(false);
       e.target.value = '';
@@ -57,7 +59,8 @@ export default function MediaLibrary({ mediaFiles, fetchMedia, onSelect, isModal
   };
 
   const handleDelete = async (id: string | number) => {
-    if (!confirm('هل تريد حذف هذا الملف؟')) return;
+    const ok = await cmsConfirm('هل تريد حذف هذا الملف نهائياً؟', { confirmText: 'حذف الملف', danger: true });
+    if (!ok) return;
     const fileToDelete = (mediaFiles || []).find((m) => m.id === id);
     if (!fileToDelete) return;
     try {
@@ -71,15 +74,17 @@ export default function MediaLibrary({ mediaFiles, fetchMedia, onSelect, isModal
       const { error: dbError } = await supabase.from('media').delete().eq('id', id);
       if (dbError) throw dbError;
       await fetchMedia();
+      cmsToast('تم حذف الملف بنجاح.', 'success');
     } catch (err) {
       console.error(err);
-      alert('تعذر حذف الملف بالكامل. لم يتم عرض نجاح زائف.');
+      cmsToast('تعذر حذف الملف بالكامل.', 'error');
     }
   };
 
   const copyToClipboard = async (url: string, id: string | number) => {
     await navigator.clipboard.writeText(url);
     setCopiedId(id);
+    cmsToast('تم نسخ رابط الملف إلى الحافظة.', 'success');
     setTimeout(() => setCopiedId(null), 2000);
   };
 

@@ -1,16 +1,21 @@
 {
-  "name": "شركة زجاج الرياض",
+  "name": "شركة زجاج الرياض | Riyadh Glass",
   "short_name": "زجاج الرياض",
-  "description": "شركة زجاج الرياض لتركيب الواجهات والقواطع الزجاجية",
+  "description": "شركة زجاج الرياض الرائدة في تصميم وتنفيذ الواجهات الزجاجية، زجاج سيكوريت، قواطع مكتبية، كبائن شاور ومرايا ديكورية بالرياض.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#0284C7",
+  "background_color": "#FBF9F5",
+  "theme_color": "#C5A059",
   "icons": [
     {
       "src": "/favicon.ico",
       "sizes": "64x64 32x32 24x24 16x16",
       "type": "image/x-icon"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
     }
   ],
   "lang": "ar",

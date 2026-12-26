@@ -1,13 +1,26 @@
-import { createContext, useContext, useEffect, useState, ReactNode, useMemo } from 'react';
-import { supabase } from '../lib/supabase';
+import { createContext, useContext, useEffect, useState, ReactNode, useMemo, useCallback } from 'react';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import type { User, Session } from '@supabase/supabase-js';
+
+function normalizeEmailInput(raw: string): string {
+  // Convert Eastern Arabic digits (٠-٩) to ASCII digits in case user typed with Arabic keyboard
+  const ascii = raw.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  return ascii.trim().toLowerCase();
+}
 
 interface AuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;
-  signInWithEmail: (e: string, p: string) => Promise<{error: any}>;
-  signUpWithEmail: (e: string, p: string) => Promise<{error: any}>;
+  isRecoveryMode: boolean;
+  clearRecoveryMode: () => void;
+  signInWithEmail: (email: string, password: string) => Promise<{ error: any }>;
+  signUpWithEmail: (email: string, password: string) => Promise<{ error: any; needsConfirmation?: boolean }>;
+  sendPasswordReset: (email: string) => Promise<{ error: any }>;
+  sendEmailOtp: (email: string) => Promise<{ error: any }>;
+  verifyEmailCodeOrLink: (email: string, codeOrLink: string) => Promise<{ error: any; recovery?: boolean }>;
+  updatePassword: (newPassword: string) => Promise<{ error: any }>;
+  refreshAdminStatus: () => Promise<boolean>;
   logout: () => Promise<void>;
   token: string | null;
   isAdmin: boolean;
@@ -18,134 +31,358 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(isSupabaseConfigured);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isRecoveryMode, setIsRecoveryMode] = useState(false);
 
-useEffect(() => {
-    let mounted = true;
+  const verifyAdminRow = useCallback(async (userId: string | undefined, userEmail?: string | null): Promise<boolean> => {
+    if (!userId || !isSupabaseConfigured) return false;
+    try {
+      const checkPromise = supabase
+        .from('admins')
+        .select('user_id')
+        .eq('user_id', userId)
+        .maybeSingle();
 
-    const checkAdmin = async (userId: string | undefined) => {
-      if (!userId) {
-        if (mounted) {
-          setIsAdmin(false);
-          setLoading(false);
-        }
-        return;
-      }
+      const timeoutPromise = new Promise<{ data: null; error: Error }>((resolve) =>
+        window.setTimeout(() => resolve({ data: null, error: new Error('Admin check timeout') }), 6000)
+      );
 
-      try {
-        const { data, error } = await supabase
+      const { data } = await Promise.race([checkPromise, timeoutPromise]);
+      if (data) return true;
+
+      // Attempt self-bootstrap only if RLS allows first-admin registration
+      if (userEmail) {
+        const { error: insertErr } = await supabase
           .from('admins')
-          .select('user_id')
-          .eq('user_id', userId)
-          .single();
-
-        if (mounted) {
-          setIsAdmin(!!data);
-          setLoading(false);
-        }
-      } catch (error) {
-        console.error("Error checking admin status:", error);
-        if (mounted) {
-          setIsAdmin(false);
-          setLoading(false);
+          .insert({ user_id: userId, email: userEmail });
+        if (!insertErr) {
+          const { data: recheck } = await supabase
+            .from('admins')
+            .select('user_id')
+            .eq('user_id', userId)
+            .maybeSingle();
+          return Boolean(recheck);
         }
       }
-    };
+
+      return false;
+    } catch (error) {
+      console.error('Error checking admin status:', error);
+      return false;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) {
+      setLoading(false);
+      return;
+    }
+
+    let mounted = true;
+    const safetyTimer = window.setTimeout(() => {
+      if (mounted) setLoading(false);
+    }, 6500);
+
+    // Check URL hash/search for recovery links
+    if (typeof window !== 'undefined') {
+      const hash = window.location.hash || '';
+      const search = window.location.search || '';
+      if (hash.includes('type=recovery') || search.includes('type=recovery')) {
+        setIsRecoveryMode(true);
+      }
+    }
 
     const initializeAuth = async () => {
-      const { data: { session }, error } = await supabase.auth.getSession();
-      
-      if (mounted) {
-        setSession(session);
-        setUser(session?.user ?? null);
-        
-        if (session?.user) {
-          await checkAdmin(session.user.id);
+      try {
+        const { data: { session: initialSession } } = await supabase.auth.getSession();
+        if (!mounted) return;
+        setSession(initialSession);
+        setUser(initialSession?.user ?? null);
+
+        if (initialSession?.user) {
+          const adminOk = await verifyAdminRow(initialSession.user.id, initialSession.user.email);
+          if (mounted) {
+            setIsAdmin(adminOk);
+            setLoading(false);
+          }
         } else {
           setIsAdmin(false);
           setLoading(false);
         }
+      } catch {
+        if (mounted) setLoading(false);
       }
     };
 
     initializeAuth();
 
+    // IMPORTANT: Never await supabase.from(...) synchronously inside onAuthStateChange
+    // to prevent internal GoTrue auth lock deadlocks. Defer DB checks with setTimeout(..., 0).
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (mounted) {
-        setSession(session);
-        setUser(session?.user ?? null);
-        
-        if (session?.user) {
-          // If login happens or state changes, we might briefly be loading again
-          // but let's just do a check without showing a loading spinner to avoid flashing
-          // Actually, we probably should show a loader or just check silently
-          setLoading(true);
-          await checkAdmin(session.user.id);
-        } else {
-          setIsAdmin(false);
-          setLoading(false);
-        }
+    } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (!mounted) return;
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsRecoveryMode(true);
+      }
+      setSession(nextSession);
+      setUser(nextSession?.user ?? null);
+
+      if (nextSession?.user) {
+        const uid = nextSession.user.id;
+        const uemail = nextSession.user.email;
+        window.setTimeout(async () => {
+          const adminOk = await verifyAdminRow(uid, uemail);
+          if (mounted) {
+            setIsAdmin(adminOk);
+            setLoading(false);
+          }
+        }, 0);
+      } else {
+        setIsAdmin(false);
+        setLoading(false);
       }
     });
 
     return () => {
       mounted = false;
+      window.clearTimeout(safetyTimer);
       subscription.unsubscribe();
     };
+  }, [verifyAdminRow]);
+
+  const signInWithEmail = useCallback(async (email: string, password: string) => {
+    try {
+      const cleanEmail = normalizeEmailInput(email);
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: cleanEmail,
+        password,
+      });
+      if (!error && data?.user) {
+        setSession(data.session);
+        setUser(data.user);
+        const adminOk = await verifyAdminRow(data.user.id, data.user.email);
+        setIsAdmin(adminOk);
+        setLoading(false);
+      }
+      return { error };
+    } catch (error) {
+      console.error('Error signing in', error);
+      return { error };
+    }
+  }, [verifyAdminRow]);
+
+  const signUpWithEmail = useCallback(async (email: string, password: string) => {
+    try {
+      const cleanEmail = normalizeEmailInput(email);
+      const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}/dashboard` : undefined;
+      const { data, error } = await supabase.auth.signUp({
+        email: cleanEmail,
+        password,
+        options: redirectTo ? { emailRedirectTo: redirectTo } : undefined,
+      });
+      if (!error && data?.session && data?.user) {
+        setSession(data.session);
+        setUser(data.user);
+        const adminOk = await verifyAdminRow(data.user.id, data.user.email);
+        setIsAdmin(adminOk);
+      }
+      return { error, needsConfirmation: Boolean(!error && data?.user && !data?.session) };
+    } catch (error) {
+      console.error('Error signing up', error);
+      return { error };
+    }
+  }, [verifyAdminRow]);
+
+  const sendPasswordReset = useCallback(async (email: string) => {
+    try {
+      const cleanEmail = normalizeEmailInput(email);
+      const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}/dashboard` : undefined;
+      const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, redirectTo ? { redirectTo } : undefined);
+      return { error };
+    } catch (error) {
+      return { error };
+    }
   }, []);
 
-const signInWithEmail = async (email: string, password: string) => {
+  const sendEmailOtp = useCallback(async (email: string) => {
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
+      const cleanEmail = normalizeEmailInput(email);
+      const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}/dashboard` : undefined;
+      const { error } = await supabase.auth.signInWithOtp({
+        email: cleanEmail,
+        options: {
+          shouldCreateUser: false,
+          ...(redirectTo ? { emailRedirectTo: redirectTo } : {}),
+        },
       });
       return { error };
     } catch (error) {
-      console.error("Error signing in", error);
       return { error };
     }
-  };
+  }, []);
 
-  const signUpWithEmail = async (email: string, password: string) => {
+  const verifyEmailCodeOrLink = useCallback(async (email: string, codeOrLink: string) => {
     try {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
+      const trimmed = codeOrLink.trim();
+      const cleanEmail = normalizeEmailInput(email);
+
+      // Case 1: User pasted a full URL from email (e.g. redirect URL with #access_token=... or ?token_hash=...)
+      if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.includes('access_token=') || trimmed.includes('token_hash=') || trimmed.includes('token=')) {
+        const hashPart = trimmed.includes('#') ? trimmed.split('#')[1] : trimmed;
+        const hashParams = new URLSearchParams(hashPart);
+        const accessToken = hashParams.get('access_token');
+        const refreshToken = hashParams.get('refresh_token');
+        const hashType = hashParams.get('type');
+
+        if (accessToken && refreshToken) {
+          const { data, error } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+          if (!error && data?.user) {
+            setSession(data.session);
+            setUser(data.user);
+            const isRec = hashType === 'recovery';
+            if (isRec) setIsRecoveryMode(true);
+            const adminOk = await verifyAdminRow(data.user.id, data.user.email);
+            setIsAdmin(adminOk);
+            return { error: null, recovery: isRec };
+          }
+          return { error };
+        }
+
+        try {
+          const parsedUrl = new URL(trimmed);
+          const tokenHash = parsedUrl.searchParams.get('token_hash') || parsedUrl.searchParams.get('token');
+          const linkType = (parsedUrl.searchParams.get('type') || 'email') as 'recovery' | 'email' | 'magiclink' | 'signup';
+          if (tokenHash) {
+            const { data, error } = await supabase.auth.verifyOtp({
+              token_hash: tokenHash,
+              type: linkType,
+            });
+            if (!error && data?.user) {
+              setSession(data.session);
+              setUser(data.user);
+              const isRec = linkType === 'recovery';
+              if (isRec) setIsRecoveryMode(true);
+              const adminOk = await verifyAdminRow(data.user.id, data.user.email);
+              setIsAdmin(adminOk);
+              return { error: null, recovery: isRec };
+            }
+            return { error };
+          }
+        } catch {}
+      }
+
+      // Case 2: 6-digit OTP token
+      const cleanToken = trimmed.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\s+/g, '');
+      let res = await supabase.auth.verifyOtp({
+        email: cleanEmail,
+        token: cleanToken,
+        type: 'email',
       });
-      return { error };
+
+      if (res.error) {
+        const recRes = await supabase.auth.verifyOtp({
+          email: cleanEmail,
+          token: cleanToken,
+          type: 'recovery',
+        });
+        if (!recRes.error) {
+          res = recRes;
+          setIsRecoveryMode(true);
+        }
+      }
+
+      if (!res.error && res.data?.user) {
+        setSession(res.data.session);
+        setUser(res.data.user);
+        const adminOk = await verifyAdminRow(res.data.user.id, res.data.user.email);
+        setIsAdmin(adminOk);
+      }
+
+      return { error: res.error };
     } catch (error) {
-      console.error("Error signing up", error);
       return { error };
     }
-  };
+  }, [verifyAdminRow]);
 
-  const logout = async () => {
+  const updatePassword = useCallback(async (newPassword: string) => {
     try {
-      const { error } = await supabase.auth.signOut();
-      if (error) throw error;
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (!error) {
+        setIsRecoveryMode(false);
+      }
+      return { error };
     } catch (error) {
-      console.error("Error signing out", error);
+      return { error };
     }
-  };
+  }, []);
 
-  return (
-    <AuthContext.Provider value={{ 
-      user, 
+  const refreshAdminStatus = useCallback(async () => {
+    if (!user?.id) return false;
+    setLoading(true);
+    const ok = await verifyAdminRow(user.id, user.email);
+    setIsAdmin(ok);
+    setLoading(false);
+    return ok;
+  }, [user, verifyAdminRow]);
+
+  const clearRecoveryMode = useCallback(() => {
+    setIsRecoveryMode(false);
+  }, []);
+
+  const logout = useCallback(async () => {
+    try {
+      setIsRecoveryMode(false);
+      await supabase.auth.signOut();
+      setSession(null);
+      setUser(null);
+      setIsAdmin(false);
+    } catch (error) {
+      console.error('Error signing out', error);
+    }
+  }, []);
+
+  const value = useMemo(
+    () => ({
+      user,
       session,
-      loading, 
+      loading,
+      isRecoveryMode,
+      clearRecoveryMode,
       signInWithEmail,
-       signUpWithEmail, 
-      logout, 
-      token: session?.access_token || null, 
-      isAdmin 
-    }}>
-      {children}
-    </AuthContext.Provider>
+      signUpWithEmail,
+      sendPasswordReset,
+      sendEmailOtp,
+      verifyEmailCodeOrLink,
+      updatePassword,
+      refreshAdminStatus,
+      logout,
+      token: session?.access_token || null,
+      isAdmin,
+    }),
+    [
+      user,
+      session,
+      loading,
+      isRecoveryMode,
+      clearRecoveryMode,
+      signInWithEmail,
+      signUpWithEmail,
+      sendPasswordReset,
+      sendEmailOtp,
+      verifyEmailCodeOrLink,
+      updatePassword,
+      refreshAdminStatus,
+      logout,
+      isAdmin,
+    ]
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
@@ -155,4 +392,3 @@ export function useAuth() {
   }
   return context;
 }
-

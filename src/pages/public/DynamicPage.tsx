@@ -71,7 +71,7 @@ export default function DynamicPage() {
     return (
       <>
         <Navbar />
-        <main className="min-h-screen pt-32 flex items-center justify-center">
+        <main className="min-h-screen pt-32 flex items-center justify-center bg-gray-50">
           <div className="w-12 h-12 border-4 border-[#0284C7] border-t-transparent rounded-full animate-spin"></div>
         </main>
         <Footer />
@@ -84,11 +84,13 @@ export default function DynamicPage() {
       <>
         <SEO title="الصفحة غير موجودة | 404" />
         <Navbar />
-        <main className="min-h-screen pt-32 pb-12 px-4 flex flex-col items-center justify-center text-center">
-          <div className="text-9xl font-bold text-[#0284C7] mb-4">404</div>
-          <h2 className="text-3xl font-bold text-gray-900 mb-6">عذراً، الصفحة غير موجودة</h2>
-          <p className="text-gray-600 mb-8 max-w-md">يبدو أن الصفحة التي تبحث عنها قد تم نقلها أو حذفها، أو أن الرابط غير صحيح.</p>
-          <Link to="/" className="bg-[#0284C7] text-white px-8 py-3 rounded-md hover:bg-[#0369A1] transition-colors font-medium">العودة للرئيسية</Link>
+        <main className="min-h-screen pt-32 pb-16 px-4 flex flex-col items-center justify-center text-center bg-gray-50">
+          <div className="bg-white border border-gray-100 shadow-xl rounded-3xl px-8 py-12 sm:px-14 sm:py-16 max-w-lg w-full">
+            <div className="text-8xl sm:text-9xl font-extrabold text-[#0284C7] mb-4">404</div>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A] mb-4">عذراً، الصفحة غير موجودة</h2>
+            <p className="text-gray-600 mb-8">يبدو أن الصفحة التي تبحث عنها قد تم نقلها أو حذفها، أو أن الرابط غير صحيح.</p>
+            <Link to="/" className="bg-[#0284C7] hover:bg-[#0369A1] text-white inline-flex items-center justify-center px-8 py-3.5 rounded-full font-bold shadow-lg shadow-sky-600/20 transition-all">العودة للرئيسية</Link>
+          </div>
         </main>
         <Footer />
       </>
@@ -97,9 +99,9 @@ export default function DynamicPage() {
 
   return (
     <>
-      
-      <SEO 
-        title={`${pageData.seo?.title || pageData.title} | شركة زجاج الرياض`} 
+
+      <SEO
+        title={`${pageData.seo?.title || pageData.title} | شركة زجاج الرياض`}
         description={pageData.seo?.description}
         keywords={pageData.seo?.keywords}
         canonical={pageData.seo?.canonical}
@@ -108,35 +110,35 @@ export default function DynamicPage() {
       />
 
       <Navbar />
-      <main className="min-h-screen pt-20">
-        
+      <main className="min-h-screen pt-20 bg-white">
+
         {pageData.featuredImage && (
             <div className="w-full h-[40vh] md:h-[50vh] relative">
                 <img loading="lazy" decoding="async" src={pageData.featuredImage} alt={pageData.title || 'صورة'} className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                <div className="absolute inset-0 bg-[#0F172A]/50 flex items-center justify-center">
                     <h1 className="text-4xl md:text-5xl font-bold text-white px-4 text-center">{pageData.title}</h1>
                 </div>
             </div>
         )}
-        
+
         {!pageData.featuredImage && (
-            <div className="bg-gray-50 py-12 border-b border-gray-100">
+            <div className="bg-[#0F172A] py-16">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <h1 className="text-4xl font-bold text-gray-900">{pageData.title}</h1>
+                    <h1 className="text-4xl font-bold text-white">{pageData.title}</h1>
                 </div>
             </div>
         )}
-        
+
         {pageData.content && (
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 prose prose-lg max-w-none">
-                <div dangerouslySetInnerHTML={{ __html: pageData.content }} />
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div className="bg-white border border-gray-100 shadow-sm rounded-3xl p-8 md:p-12 prose prose-lg max-w-none text-gray-600" dangerouslySetInnerHTML={{ __html: pageData.content }} />
             </div>
         )}
 
         {pageData.sections && pageData.sections.map((sectionName: string, index: number) => {
             if (sectionName === 'CustomHTML') {
                 return (
-                    <div key={`custom-${index}`} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center text-gray-500 border border-dashed border-gray-300 my-8 rounded">
+                    <div key={`custom-${index}`} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center text-gray-500 border border-dashed border-gray-300 my-8 rounded-2xl">
                         Custom HTML block (not implemented yet)
                     </div>
                 );

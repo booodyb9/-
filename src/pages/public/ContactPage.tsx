@@ -23,12 +23,12 @@ export default function ContactPage() {
         }}
       />
       <Navbar />
-      <main>
+      <main className="bg-[#0F172A]">
 
-      <div className="bg-[#0F172A] text-white pt-32 pb-16 text-center px-4">
+      <div className="bg-[#0F172A] text-white pt-32 pb-10 text-center px-4 border-b border-white/10">
         <div className="max-w-4xl mx-auto">
           <h1 className="text-4xl md:text-5xl font-extrabold mb-4">اتصل بنا</h1>
-          <p className="text-lg text-gray-300">نحن هنا لخدمتك والرد على استفساراتك</p>
+          <p className="text-lg text-slate-300">نحن هنا لخدمتك والرد على استفساراتك</p>
         </div>
       </div>
 

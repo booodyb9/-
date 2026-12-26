@@ -21,11 +21,11 @@ export default function LazyImage({
   const [isLoaded, setIsLoaded] = useState(false);
 
   return (
-    <div className={`relative overflow-hidden bg-gray-100 w-full h-full ${className || ''}`}>
+    <div className={`relative overflow-hidden bg-white/[0.04] w-full h-full ${className || ''}`}>
       <img
         src={src}
         alt={alt}
-        loading={loading}
+        loading={loading} fetchPriority={loading === "eager" ? "high" : "auto"}
         decoding={decoding}
         className={`w-full h-full object-cover transition-opacity duration-300 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
         onLoad={(event) => {

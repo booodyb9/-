@@ -61,6 +61,18 @@ export interface MediaFile {
   created_at?: string;
 }
 
+export interface GalleryImageMeta {
+  url: string;
+  alt?: string;
+  title?: string;
+  description?: string;
+}
+
+export interface FAQItem {
+  question: string;
+  answer: string;
+}
+
 export interface PortfolioProject {
   id: string;
   slug: string;
@@ -73,7 +85,13 @@ export interface PortfolioProject {
   completionDate: string;
   materialsUsed: string;
   coverImage: string;
+  imageAlt?: string;
+  imageTitle?: string;
+  imageDescription?: string;
   galleryImages: string[];
+  galleryMeta?: GalleryImageMeta[];
+  relatedServices?: string[];
+  relatedBlogs?: string[];
   isFeatured: boolean;
   isHidden: boolean;
   order: number;
@@ -82,6 +100,11 @@ export interface PortfolioProject {
   seoKeywords?: string;
   seoCanonical?: string;
   seoImage?: string;
+  seoImageAlt?: string;
+  focusTopic?: string;
+  searchIntent?: 'transactional' | 'commercial' | 'informational';
+  summaryForAI?: string;
+  faqs?: FAQItem[];
   seoNoIndex?: boolean;
   beforeImage?: string;
   afterImage?: string;

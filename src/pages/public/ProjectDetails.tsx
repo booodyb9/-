@@ -1,15 +1,26 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import SEO from '../../components/SEO';
-import Navbar from '../../components/Navbar';
-import Footer from '../../components/Footer';
-import WhatsAppInlineCTA from '../../components/WhatsAppInlineCTA';
-import { useContent } from '../../contexts/ContentContext';
-import { PortfolioProject } from '../dashboard/types';
-import { ArrowRight, Calendar, MapPin, Briefcase, User, Wrench, Phone, MessageCircle, X, ChevronLeft, ChevronRight, Share2 } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowLeft,
+  Calendar,
+  MapPin,
+  Briefcase,
+  User,
+  Wrench,
+  Phone,
+  MessageCircle,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Sparkles,
+  BookOpen,
+  Layers,
+  ChevronDown,
+} from 'lucide-react';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { Navigation, Pagination, Thumbs, FreeMode, Autoplay } from 'swiper/modules';
+import { Navigation, Thumbs, FreeMode } from 'swiper/modules';
 
 import 'swiper/css';
 import 'swiper/css/navigation';
@@ -17,38 +28,162 @@ import 'swiper/css/pagination';
 import 'swiper/css/thumbs';
 import 'swiper/css/free-mode';
 
+import SEO from '../../components/SEO';
+import Navbar from '../../components/Navbar';
+import Footer from '../../components/Footer';
+import { useContent } from '../../contexts/ContentContext';
+import { getSiteSettings, normalizeWhatsAppNumber } from '../../lib/settings';
+import {
+  SITE_URL,
+  mergePortfolioList,
+  mergeServicesList,
+  mergeBlogList,
+  normalizeSlug,
+  normalizeGalleryImages,
+  parseStringArray,
+  GalleryImageMeta,
+  FAQItem,
+} from '../../data/seoCatalog';
+
 export default function ProjectDetails() {
   const { slug } = useParams();
-  const { getContent } = useContent();
-  const [project, setProject] = useState<PortfolioProject | null>(null);
-  const [relatedProjects, setRelatedProjects] = useState<PortfolioProject[]>([]);
+  const { getContent, contents } = useContent();
+  const settings = getSiteSettings(contents);
+  const phoneDisplay = String(settings.phoneNumber || '0510233706');
+  const phoneHref = `tel:${phoneDisplay.replace(/\s+/g, '')}`;
+  const whatsappNumber = normalizeWhatsAppNumber(settings.whatsappNumber || phoneDisplay);
+
   const [thumbsSwiper, setThumbsSwiper] = useState<any>(null);
-  
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   // Before/After state
   const [sliderPosition, setSliderPosition] = useState(50);
   const sliderRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
 
-  useEffect(() => {
-    const portfolioContent = getContent('premium_portfolio_projects');
-    if (portfolioContent && portfolioContent.body) {
-      try {
-        const projects: PortfolioProject[] = JSON.parse(portfolioContent.body);
-        const found = projects.find(p => p.slug === slug || p.id === slug);
-        setProject(found || null);
-        
-        if (found) {
-          const related = projects
-            .filter(p => p.id !== found.id && p.category === found.category && !p.isHidden)
-            .slice(0, 3);
-          setRelatedProjects(related);
-        }
-      } catch (e) {}
+  const cmsProjects = useMemo(() => {
+    const raw = getContent('premium_portfolio_projects')?.body;
+    if (!raw) return [];
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
     }
-  }, [slug, getContent]);
+  }, [getContent]);
+
+  const cmsServices = useMemo(() => {
+    const raw = getContent('services_items')?.body;
+    if (!raw) return [];
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }, [getContent]);
+
+  const cmsBlogs = useMemo(() => {
+    const raw = getContent('blog_items')?.body;
+    if (!raw) return [];
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }, [getContent]);
+
+  const allProjects = useMemo(() => mergePortfolioList(cmsProjects), [cmsProjects]);
+  const allServices = useMemo(() => mergeServicesList(cmsServices), [cmsServices]);
+  const allBlogs = useMemo(() => mergeBlogList(cmsBlogs), [cmsBlogs]);
+
+  const project = useMemo(() => {
+    const decoded = decodeURIComponent(slug || '').trim();
+    const targetNorm = normalizeSlug(decoded);
+    return (
+      allProjects.find(
+        (p: any) =>
+          p.slug === decoded ||
+          p.legacySlug === decoded ||
+          p.id === decoded ||
+          normalizeSlug(p.slug || '') === targetNorm ||
+          normalizeSlug(p.legacySlug || '') === targetNorm ||
+          normalizeSlug(p.title || '') === targetNorm
+      ) || null
+    );
+  }, [slug, allProjects]);
+
+  const relatedProjects = useMemo(() => {
+    if (!project) return [];
+    const sameCat = allProjects.filter(
+      (p: any) => p.id !== project.id && p.slug !== project.slug && p.category === project.category && !p.isHidden
+    );
+    if (sameCat.length >= 3) return sameCat.slice(0, 3);
+    const others = allProjects.filter(
+      (p: any) => p.id !== project.id && p.slug !== project.slug && !p.isHidden && !sameCat.includes(p)
+    );
+    return [...sameCat, ...others].slice(0, 3);
+  }, [project, allProjects]);
+
+  const linkedServices = useMemo(() => {
+    if (!project) return [];
+    const refs = parseStringArray(project.relatedServices).map((r) => normalizeSlug(r));
+    const explicit = allServices.filter((s: any) =>
+      refs.some(
+        (ref) =>
+          normalizeSlug(s.slug || '') === ref ||
+          normalizeSlug(s.title || '') === ref ||
+          normalizeSlug(s.id || '') === ref
+      )
+    );
+    if (explicit.length > 0) return explicit;
+    const catNorm = normalizeSlug(project.serviceType || project.category || '');
+    return allServices.filter((s: any) => normalizeSlug(s.title || '').includes(catNorm) || catNorm.includes(normalizeSlug(s.title || ''))).slice(0, 3);
+  }, [project, allServices]);
+
+  const linkedBlogs = useMemo(() => {
+    if (!project) return [];
+    const refs = parseStringArray(project.relatedBlogs).map((r) => normalizeSlug(r));
+    return allBlogs.filter((b: any) =>
+      refs.some(
+        (ref) =>
+          normalizeSlug(b.slug || '') === ref ||
+          normalizeSlug(b.legacySlug || '') === ref ||
+          normalizeSlug(b.id || '') === ref ||
+          normalizeSlug(b.title || '') === ref
+      )
+    );
+  }, [project, allBlogs]);
+
+  const allImages: GalleryImageMeta[] = useMemo(() => {
+    if (!project) return [];
+    const coverUrl = project.coverImage || project.image;
+    const metaList = normalizeGalleryImages(
+      project.galleryMeta && project.galleryMeta.length > 0
+        ? project.galleryMeta
+        : project.galleryImages || [],
+      project.galleryMeta,
+      project.title
+    );
+    const result: GalleryImageMeta[] = [];
+    if (coverUrl) {
+      result.push({
+        url: coverUrl,
+        alt: project.imageAlt || `${project.title} - ${project.category} في ${project.location || 'الرياض'}`,
+        title: project.imageTitle || project.title,
+        description: project.imageDescription || project.description,
+      });
+    }
+    metaList.forEach((m) => {
+      if (!result.some((existing) => existing.url === m.url)) {
+        result.push(m);
+      }
+    });
+    return result;
+  }, [project]);
 
   const handleMove = (clientX: number) => {
     if (!sliderRef.current || !isDragging) return;
@@ -58,9 +193,8 @@ export default function ProjectDetails() {
     setSliderPosition(percent);
   };
 
-  const handleMouseUp = () => setIsDragging(false);
-
   useEffect(() => {
+    const handleMouseUp = () => setIsDragging(false);
     window.addEventListener('mouseup', handleMouseUp);
     window.addEventListener('touchend', handleMouseUp);
     return () => {
@@ -69,35 +203,78 @@ export default function ProjectDetails() {
     };
   }, []);
 
-
-  const projectSchema = project ? {
-    "@type": "CreativeWork",
-    "name": project.title,
-    "description": project.description,
-    "image": project.coverImage,
-    "dateCreated": project.date,
-    "author": {
-      "@type": "HomeAndConstructionBusiness",
-      "name": "شركة زجاج الرياض"
-    }
-  } : undefined;
+  useEffect(() => {
+    setLightboxOpen(false);
+    setLightboxIndex(0);
+    setOpenFaq(0);
+  }, [slug]);
 
   if (!project) {
     return (
       <>
         <Navbar />
-        <main className="min-h-screen pt-32 pb-12 px-4 flex flex-col items-center justify-center bg-gray-50">
-          <div className="w-16 h-16 border-4 border-[#0284C7] border-t-transparent rounded-full animate-spin mb-6"></div>
-          <div className="text-2xl font-bold text-gray-600 mb-4">جاري التحميل...</div>
-          <Link to="/portfolio" className="text-[#0284C7] hover:underline font-bold">العودة لمعرض الأعمال</Link>
+        <main className="min-h-screen pt-32 pb-16 px-4 flex flex-col items-center justify-center bg-gradient-to-b from-[#FBF9F5] to-[#EFE9DE]">
+          <div className="rg-glass-card rounded-3xl px-10 py-12 text-center max-w-md">
+            <h1 className="text-2xl font-extrabold text-[#1A1D24] mb-4">المشروع غير موجود</h1>
+            <p className="text-[#524E46] mb-6 text-sm leading-relaxed">
+              عذراً، لم يتم العثور على تفاصيل هذا المشروع. يمكنك تصفح جميع مشاريعنا المنفذة بالرياض.
+            </p>
+            <Link to="/portfolio" className="rg-gold-btn inline-flex items-center gap-2 px-7 py-3 rounded-full font-bold text-sm">
+              <ArrowRight className="w-4 h-4" />
+              العودة لمعرض الأعمال
+            </Link>
+          </div>
         </main>
         <Footer />
       </>
     );
   }
 
-  const allImages = [
-    ...(project.image && !project.coverImage ? [project.image] : []),project.coverImage, ...(project.galleryImages || [])].filter(Boolean);
+  const baseUrl = String(settings.siteUrl || SITE_URL).replace(/\/$/, '');
+  const projectSlug = project.slug || project.id;
+  const projectUrl = `${baseUrl}/portfolio/${encodeURIComponent(projectSlug)}`;
+  const faqs: FAQItem[] = Array.isArray(project.faqs) ? project.faqs.filter((f: any) => f?.question && f?.answer) : [];
+
+  const structuredData: any[] = [
+    {
+      '@type': 'CreativeWork',
+      '@id': `${projectUrl}#project`,
+      name: project.title,
+      description: project.seoDescription || project.description,
+      url: projectUrl,
+      image: allImages.map((img) => img.url),
+      dateCreated: project.completionDate || project.date || undefined,
+      locationCreated: {
+        '@type': 'Place',
+        name: project.location || 'الرياض، المملكة العربية السعودية',
+      },
+      material: project.materialsUsed || undefined,
+      genre: project.category || project.serviceType || 'زجاج معماري',
+      author: {
+        '@type': 'HomeAndConstructionBusiness',
+        '@id': `${baseUrl}/#organization`,
+        name: settings.companyName || 'شركة زجاج الرياض',
+      },
+    },
+    ...allImages.slice(0, 6).map((img) => ({
+      '@type': 'ImageObject',
+      contentUrl: img.url.startsWith('http') ? img.url : `${baseUrl}${img.url}`,
+      name: img.title || project.title,
+      caption: img.alt || img.description || project.title,
+      description: img.description || img.alt || project.description,
+    })),
+  ];
+
+  if (faqs.length > 0) {
+    structuredData.push({
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+      })),
+    });
+  }
 
   const openLightbox = (index: number) => {
     setLightboxIndex(index);
@@ -110,66 +287,84 @@ export default function ProjectDetails() {
     document.body.style.overflow = 'auto';
   };
 
-  const prevLightboxImage = () => setLightboxIndex((prev) => (prev > 0 ? prev - 1 : allImages.length - 1));
-  const nextLightboxImage = () => setLightboxIndex((prev) => (prev < allImages.length - 1 ? prev + 1 : 0));
+  const prevLightboxImage = () =>
+    setLightboxIndex((prev) => (prev > 0 ? prev - 1 : allImages.length - 1));
+  const nextLightboxImage = () =>
+    setLightboxIndex((prev) => (prev < allImages.length - 1 ? prev + 1 : 0));
 
   return (
     <>
-      
-      <SEO 
-        title={`${project.seoTitle || project.title} | زجاج الرياض`} 
+      <SEO
+        title={project.seoTitle || `${project.title} | مشاريع شركة زجاج الرياض`}
         description={project.seoDescription || project.description}
         keywords={project.seoKeywords}
-        canonical={project.seoCanonical}
-        image={project.seoImage || project.coverImage}
+        canonical={project.seoCanonical || projectUrl}
+        image={project.seoImage || project.coverImage || project.image}
+        imageAlt={
+          project.seoImageAlt ||
+          project.imageAlt ||
+          `${project.title} - ${project.category} في الرياض`
+        }
         noindex={project.seoNoIndex}
+        structuredData={structuredData}
       />
 
       <Navbar />
 
       {/* Hero Banner with Cover Image */}
-      <section className="relative pt-20 lg:pt-24 min-h-[60vh] flex flex-col justify-end">
+      <section className="relative pt-24 lg:pt-28 min-h-[58vh] flex flex-col justify-end overflow-hidden">
         <div className="absolute inset-0 z-0">
-          <img loading="lazy" decoding="async" src={project.coverImage} alt={project.title || 'صورة'} className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/60 to-black/30" />
+          <img
+            loading="eager"
+            src={project.coverImage || project.image}
+            alt={project.imageAlt || `${project.title} - مشروع زجاج الرياض`}
+            title={project.imageTitle || project.title}
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#1A1D24]/90 via-[#1A1D24]/50 to-[#1A1D24]/25" />
         </div>
-        
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-          <Link to="/portfolio" className="inline-flex items-center gap-2 text-white/80 hover:text-white mb-6 transition-colors">
-            <ArrowRight className="w-5 h-5" />
-            <span>العودة للمعرض</span>
-          </Link>
-          
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16">
+          <Link
+            to="/portfolio"
+            className="inline-flex items-center gap-2 text-white/85 hover:text-[#D4AF37] mb-5 text-sm font-semibold transition-colors"
           >
-            <div className="flex flex-wrap items-center gap-4 mb-4">
-              <span className="bg-[#0284C7] text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-sm">
-                {project.category}
-              </span>
-              {project.serviceType && (
-                <span className="bg-white/20 backdrop-blur-md text-white px-4 py-1.5 rounded-full text-sm font-bold border border-white/30">
+            <ArrowRight className="w-4 h-4" />
+            <span>العودة لمعرض الأعمال</span>
+          </Link>
+
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55 }}
+          >
+            <div className="flex flex-wrap items-center gap-3 mb-4">
+              {project.category && (
+                <span className="rg-gold-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold">
+                  {project.category}
+                </span>
+              )}
+              {project.serviceType && project.serviceType !== project.category && (
+                <span className="bg-white/15 backdrop-blur-md text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-[#D4AF37]/40">
                   {project.serviceType}
                 </span>
               )}
             </div>
-            
-            <h1 className="text-4xl md:text-6xl font-extrabold text-white leading-tight mb-6">
+
+            <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold text-white leading-tight mb-5">
               {project.title}
             </h1>
-            
-            <div className="flex flex-wrap gap-6 text-white/90 font-medium">
+
+            <div className="flex flex-wrap gap-6 text-[#EFE9DE] text-sm sm:text-base font-medium">
               {project.location && (
                 <div className="flex items-center gap-2">
-                  <MapPin className="w-5 h-5 text-[#0284C7]" />
+                  <MapPin className="w-5 h-5 text-[#D4AF37]" />
                   <span>{project.location}</span>
                 </div>
               )}
               {project.completionDate && (
                 <div className="flex items-center gap-2">
-                  <Calendar className="w-5 h-5 text-[#0284C7]" />
+                  <Calendar className="w-5 h-5 text-[#D4AF37]" />
                   <span dir="ltr">{project.completionDate}</span>
                 </div>
               )}
@@ -178,114 +373,171 @@ export default function ProjectDetails() {
         </div>
       </section>
 
-      <main className="py-16 bg-white">
+      <main className="py-14 bg-gradient-to-b from-[#FBF9F5] via-[#F7F3EC] to-[#EFE9DE]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-16">
-            
-            {/* Left Column: Details & Details List */}
-            <div className="lg:col-span-1 order-2 lg:order-1 space-y-12">
-              <div className="bg-gray-50 rounded-2xl p-8 border border-gray-100 shadow-sm">
-                <h3 className="text-xl font-bold text-[#0F172A] mb-6 border-b border-gray-200 pb-4">تفاصيل المشروع</h3>
-                <ul className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
+            {/* Details Sidebar */}
+            <div className="lg:col-span-1 order-2 lg:order-1 space-y-6">
+              <div className="rg-glass-card rounded-3xl p-6 sm:p-8 lg:sticky lg:top-24">
+                <h2 className="text-xl font-extrabold text-[#1A1D24] mb-5 border-b border-[#C5A059]/25 pb-4">
+                  بطاقة المشروع
+                </h2>
+                <ul className="space-y-5">
                   {project.client && (
-                    <li className="flex gap-4">
-                      <div className="bg-white p-3 rounded-xl shadow-sm h-fit text-[#0284C7]">
-                        <User className="w-6 h-6" />
+                    <li className="flex gap-3.5">
+                      <div className="bg-[#EFE9DE] border border-[#C5A059]/35 p-2.5 rounded-xl h-fit text-[#8C6D2E]">
+                        <User className="w-5 h-5" />
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-gray-500 mb-1">العميل</p>
-                        <p className="font-bold text-[#0F172A]">{project.client}</p>
+                        <p className="text-xs font-semibold text-[#8C6D2E] mb-0.5">العميل</p>
+                        <p className="font-bold text-sm text-[#1A1D24]">{project.client}</p>
                       </div>
                     </li>
                   )}
                   {project.materialsUsed && (
-                    <li className="flex gap-4">
-                      <div className="bg-white p-3 rounded-xl shadow-sm h-fit text-[#0284C7]">
-                        <Wrench className="w-6 h-6" />
+                    <li className="flex gap-3.5">
+                      <div className="bg-[#EFE9DE] border border-[#C5A059]/35 p-2.5 rounded-xl h-fit text-[#8C6D2E]">
+                        <Wrench className="w-5 h-5" />
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-gray-500 mb-1">المواد المستخدمة</p>
-                        <p className="font-bold text-[#0F172A]">{project.materialsUsed}</p>
+                        <p className="text-xs font-semibold text-[#8C6D2E] mb-0.5">المواد والمواصفات</p>
+                        <p className="font-bold text-sm text-[#1A1D24] leading-relaxed">{project.materialsUsed}</p>
                       </div>
                     </li>
                   )}
                   {project.serviceType && (
-                    <li className="flex gap-4">
-                      <div className="bg-white p-3 rounded-xl shadow-sm h-fit text-[#0284C7]">
-                        <Briefcase className="w-6 h-6" />
+                    <li className="flex gap-3.5">
+                      <div className="bg-[#EFE9DE] border border-[#C5A059]/35 p-2.5 rounded-xl h-fit text-[#8C6D2E]">
+                        <Briefcase className="w-5 h-5" />
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-gray-500 mb-1">نوع الخدمة</p>
-                        <p className="font-bold text-[#0F172A]">{project.serviceType}</p>
+                        <p className="text-xs font-semibold text-[#8C6D2E] mb-0.5">نوع الخدمة</p>
+                        <p className="font-bold text-sm text-[#1A1D24]">{project.serviceType}</p>
+                      </div>
+                    </li>
+                  )}
+                  {project.location && (
+                    <li className="flex gap-3.5">
+                      <div className="bg-[#EFE9DE] border border-[#C5A059]/35 p-2.5 rounded-xl h-fit text-[#8C6D2E]">
+                        <MapPin className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold text-[#8C6D2E] mb-0.5">الموقع</p>
+                        <p className="font-bold text-sm text-[#1A1D24]">{project.location}</p>
                       </div>
                     </li>
                   )}
                 </ul>
-                
-                <div className="mt-8 pt-6 border-t border-gray-200 space-y-3">
-                  <a href={`https://wa.me/966510233706?text=مرحباً، أود الاستفسار عن مشروع ${project.title}`} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full bg-[#25D366] text-white py-3 px-4 rounded-xl font-bold hover:bg-[#1EBE57] transition-all shadow-sm hover:shadow-md ripple btn-base">
-                    <MessageCircle className="w-5 h-5" />
+
+                <div className="mt-7 pt-6 border-t border-[#C5A059]/25 space-y-3">
+                  <a
+                    href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`مرحباً، أود الاستفسار عن مشروع مشابه لـ: ${project.title}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-2 w-full bg-[#25D366] hover:bg-[#1fb85a] text-white py-3 px-4 rounded-full font-bold text-sm transition-all shadow-sm"
+                  >
+                    <MessageCircle className="w-4 h-4" />
                     تواصل عبر واتساب
                   </a>
-                  <a href="tel:0510233706" className="flex items-center justify-center gap-2 w-full bg-white text-[#0F172A] border-2 border-gray-200 py-3 px-4 rounded-xl font-bold hover:border-[#0284C7] hover:text-[#0284C7] transition-all ripple btn-base">
-                    <Phone className="w-5 h-5" />
-                    اتصل بنا
+                  <a
+                    href={phoneHref}
+                    className="bg-white/85 hover:bg-white border border-[#C5A059]/45 text-[#1A1D24] flex items-center justify-center gap-2 w-full py-3 px-4 rounded-full font-bold text-sm transition-all"
+                  >
+                    <Phone className="w-4 h-4 text-[#8C6D2E]" />
+                    <span dir="ltr">{phoneDisplay}</span>
                   </a>
-                  <Link to="/request-quote" className="flex items-center justify-center gap-2 w-full bg-[#0F172A] text-white py-3 px-4 rounded-xl font-bold hover:bg-gray-800 transition-all shadow-sm ripple btn-base">
-                    طلب تسعيرة مشابهة
+                  <Link
+                    to="/request-quote"
+                    className="rg-gold-btn flex items-center justify-center gap-2 w-full py-3 px-4 rounded-full font-bold text-sm"
+                  >
+                    طلب تسعيرة لمشروع مشابه
                   </Link>
                 </div>
               </div>
             </div>
 
-            {/* Right Column: Content & Gallery */}
-            <div className="lg:col-span-2 order-1 lg:order-2">
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }}
+            {/* Content & Gallery */}
+            <div className="lg:col-span-2 order-1 lg:order-2 space-y-10">
+              {project.summaryForAI && (
+                <div
+                  data-ai-summary="true"
+                  className="rg-glass-panel rounded-2xl p-5 border border-[#C5A059]/40 bg-white/75"
+                >
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#8C6D2E] mb-1.5">
+                    <Sparkles className="w-4 h-4" />
+                    ملخص المشروع السريع
+                  </div>
+                  <p className="text-sm sm:text-base text-[#1A1D24] leading-relaxed">
+                    {project.summaryForAI}
+                  </p>
+                </div>
+              )}
+
+              <motion.div
+                initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
-                className="mb-12"
+                transition={{ duration: 0.5 }}
+                className="rg-glass-card rounded-3xl p-6 sm:p-10"
               >
-                <h2 className="text-3xl font-bold text-[#0F172A] mb-6">عن المشروع</h2>
-                <div className="prose prose-lg text-gray-600 max-w-none leading-relaxed whitespace-pre-line">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1A1D24] mb-5">عن المشروع</h2>
+                <div className="prose prose-lg text-[#3D3A34] max-w-none leading-relaxed whitespace-pre-line">
                   {project.description}
                 </div>
               </motion.div>
 
               {/* Before/After Slider */}
               {project.beforeImage && project.afterImage && (
-                <div className="mb-16">
-                  <h3 className="text-2xl font-bold text-[#0F172A] mb-6">قبل وبعد التنفيذ</h3>
-                  <div 
+                <div>
+                  <h2 className="text-2xl font-extrabold text-[#1A1D24] mb-5">قبل وبعد التنفيذ</h2>
+                  <div
                     ref={sliderRef}
-                    className="relative w-full h-96 md:h-[500px] rounded-2xl overflow-hidden cursor-ew-resize select-none shadow-lg border border-gray-100"
+                    className="relative w-full h-80 md:h-[460px] rounded-3xl overflow-hidden cursor-ew-resize select-none shadow-xl border border-[#C5A059]/45"
                     onMouseMove={(e) => isDragging && handleMove(e.clientX)}
                     onTouchMove={(e) => isDragging && handleMove(e.touches[0].clientX)}
-                    onMouseDown={(e) => { setIsDragging(true); handleMove(e.clientX); }}
-                    onTouchStart={(e) => { setIsDragging(true); handleMove(e.touches[0].clientX); }}
+                    onMouseDown={(e) => {
+                      setIsDragging(true);
+                      handleMove(e.clientX);
+                    }}
+                    onTouchStart={(e) => {
+                      setIsDragging(true);
+                      handleMove(e.touches[0].clientX);
+                    }}
                   >
-                    <img loading="lazy" decoding="async" src={project.afterImage} alt="بعد التنفيذ" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
-                    <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm text-gray-900 font-bold px-4 py-1.5 rounded-full shadow-sm z-10 text-sm">بعد</div>
-                    
-                    <div 
+                    <img
+                      loading="lazy"
+                      decoding="async"
+                      src={project.afterImage}
+                      alt={`${project.title} - بعد التنفيذ`}
+                      className="absolute inset-0 w-full h-full object-cover"
+                      draggable={false}
+                    />
+                    <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm text-[#1A1D24] font-bold px-4 py-1.5 rounded-full shadow-sm z-10 text-xs">
+                      بعد التنفيذ
+                    </div>
+
+                    <div
                       className="absolute inset-y-0 right-0 overflow-hidden"
                       style={{ width: `${100 - sliderPosition}%` }}
                     >
-                      <img loading="lazy" decoding="async" 
+                      <img
+                        loading="lazy"
+                        decoding="async"
                         src={project.beforeImage}
-                        alt="قبل التنفيذ" 
-                        className="absolute inset-y-0 right-0 h-full object-cover max-w-none" 
+                        alt={`${project.title} - قبل التنفيذ`}
+                        className="absolute inset-y-0 right-0 h-full object-cover max-w-none"
                         style={{ width: `${sliderRef.current?.offsetWidth || 0}px` }}
                         draggable={false}
                       />
-                      <div className="absolute top-4 right-4 bg-gray-900/80 backdrop-blur-sm text-white font-bold px-4 py-1.5 rounded-full shadow-sm z-10 text-sm">قبل</div>
+                      <div className="absolute top-4 right-4 bg-[#1A1D24]/85 backdrop-blur-sm text-white font-bold px-4 py-1.5 rounded-full shadow-sm z-10 text-xs">
+                        قبل التنفيذ
+                      </div>
                     </div>
-                    
-                    <div 
-                      className="absolute inset-y-0 w-1 bg-white shadow-[0_0_10px_rgba(0,0,0,0.5)] z-20 flex items-center justify-center transform -translate-x-1/2"
+
+                    <div
+                      className="absolute inset-y-0 w-1 bg-[#D4AF37] shadow-[0_0_10px_rgba(0,0,0,0.4)] z-20 flex items-center justify-center transform -translate-x-1/2"
                       style={{ right: `${100 - sliderPosition}%` }}
                     >
-                      <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-lg text-[#0F172A]">
+                      <div className="w-10 h-10 bg-white border border-[#C5A059] rounded-full flex items-center justify-center shadow-lg text-[#8C6D2E]">
                         <ChevronLeft className="w-4 h-4" />
                         <ChevronRight className="w-4 h-4" />
                       </div>
@@ -296,48 +548,157 @@ export default function ProjectDetails() {
 
               {/* Image Gallery */}
               {allImages.length > 0 && (
-                <div className="mb-12">
-                  <h3 className="text-2xl font-bold text-[#0F172A] mb-6">معرض صور المشروع</h3>
-                  
+                <div>
+                  <h2 className="text-2xl font-extrabold text-[#1A1D24] mb-5">معرض صور المشروع</h2>
+
                   <Swiper
-                    style={{ '--swiper-navigation-color': '#fff', '--swiper-pagination-color': '#fff' } as any}
-                    spaceBetween={10}
+                    style={{ '--swiper-navigation-color': '#D4AF37', '--swiper-pagination-color': '#D4AF37' } as any}
+                    spaceBetween={12}
                     navigation={true}
+                    loop={false}
                     thumbs={{ swiper: thumbsSwiper && !thumbsSwiper.destroyed ? thumbsSwiper : null }}
                     modules={[FreeMode, Navigation, Thumbs]}
-                    className="rounded-2xl overflow-hidden shadow-md mb-4 group aspect-[16/9]"
+                    className="rounded-2xl overflow-hidden shadow-lg mb-4 group aspect-[16/10] border border-[#C5A059]/35"
                   >
-                    {allImages.map((src, index) => (
-                      <SwiperSlide key={index} className="cursor-pointer" onClick={() => openLightbox(index)}>
-                        <img loading="lazy" decoding="async" src={src} className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" alt={`صورة ${index + 1}`} />
-                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                          <span className="opacity-0 group-hover:opacity-100 text-white font-bold bg-black/50 px-4 py-2 rounded-lg backdrop-blur-sm transition-all transform scale-90 group-hover:scale-100">
-                            تكبير الصورة
-                          </span>
+                    {allImages.map((img, index) => (
+                      <SwiperSlide key={`${img.url}-${index}`} className="cursor-pointer relative" onClick={() => openLightbox(index)}>
+                        <img
+                          loading="lazy"
+                          decoding="async"
+                          src={img.url}
+                          title={img.title || project.title}
+                          className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                          alt={img.alt || `${project.title} - صورة تنفيذ ${index + 1}`}
+                        />
+                        {(img.title || img.description) && (
+                          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1A1D24]/85 via-[#1A1D24]/40 to-transparent px-5 py-4 text-white text-start">
+                            {img.title && <div className="font-bold text-sm sm:text-base">{img.title}</div>}
+                            {img.description && <div className="text-xs text-white/80 mt-0.5 line-clamp-2">{img.description}</div>}
+                          </div>
+                        )}
+                      </SwiperSlide>
+                    ))}
+                  </Swiper>
+
+                  {allImages.length > 1 && (
+                    <Swiper
+                      onSwiper={setThumbsSwiper}
+                      spaceBetween={10}
+                      slidesPerView={4}
+                      freeMode={true}
+                      loop={false}
+                      watchSlidesProgress={true}
+                      modules={[FreeMode, Navigation, Thumbs]}
+                      className="thumbs-swiper"
+                      breakpoints={{
+                        640: { slidesPerView: 5 },
+                        768: { slidesPerView: 6 },
+                      }}
+                    >
+                      {allImages.map((img, index) => (
+                        <SwiperSlide
+                          key={`thumb-${img.url}-${index}`}
+                          className="rounded-xl overflow-hidden cursor-pointer opacity-60 hover:opacity-100 [&.swiper-slide-thumb-active]:opacity-100 [&.swiper-slide-thumb-active]:border-2 [&.swiper-slide-thumb-active]:border-[#C5A059] transition-all h-20"
+                        >
+                          <img
+                            loading="lazy"
+                            decoding="async"
+                            src={img.url}
+                            className="w-full h-full object-cover"
+                            alt={img.alt || `${project.title} - معاينة ${index + 1}`}
+                          />
+                        </SwiperSlide>
+                      ))}
+                    </Swiper>
+                  )}
+                </div>
+              )}
+
+              {/* Linked Services */}
+              {linkedServices.length > 0 && (
+                <div className="rg-glass-panel rounded-3xl p-6 sm:p-8">
+                  <h2 className="text-xl font-extrabold text-[#1A1D24] mb-4 flex items-center gap-2">
+                    <Layers className="w-5 h-5 text-[#B59044]" />
+                    الخدمات المرتبطة بهذا المشروع
+                  </h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    {linkedServices.map((srv: any) => (
+                      <Link
+                        key={srv.slug || srv.title}
+                        to={`/services/${encodeURIComponent(srv.slug || normalizeSlug(srv.title))}`}
+                        className="group bg-white/80 hover:bg-white border border-[#C5A059]/30 hover:border-[#C5A059] rounded-2xl p-3 flex items-center gap-3.5 transition-all"
+                      >
+                        <img
+                          loading="lazy"
+                          src={srv.image}
+                          alt={srv.imageAlt || srv.title}
+                          className="w-16 h-16 rounded-xl object-cover shrink-0 border border-[#C5A059]/30"
+                        />
+                        <div className="min-w-0">
+                          <div className="font-bold text-sm text-[#1A1D24] group-hover:text-[#8C6D2E]">
+                            {srv.title}
+                          </div>
+                          <p className="text-xs text-[#524E46] line-clamp-2 mt-0.5">{srv.description}</p>
                         </div>
-                      </SwiperSlide>
+                      </Link>
                     ))}
-                  </Swiper>
-                  
-                  <Swiper
-                    onSwiper={setThumbsSwiper}
-                    spaceBetween={10}
-                    slidesPerView={4}
-                    freeMode={true}
-                    watchSlidesProgress={true}
-                    modules={[FreeMode, Navigation, Thumbs]}
-                    className="thumbs-swiper"
-                    breakpoints={{
-                      640: { slidesPerView: 5 },
-                      768: { slidesPerView: 6 },
-                    }}
-                  >
-                    {allImages.map((src, index) => (
-                      <SwiperSlide key={index} className="rounded-xl overflow-hidden cursor-pointer opacity-60 hover:opacity-100 [&.swiper-slide-thumb-active]:opacity-100 [&.swiper-slide-thumb-active]:border-2 [&.swiper-slide-thumb-active]:border-[#0284C7] transition-all h-20 md:h-24">
-                        <img loading="lazy" decoding="async" src={src} className="w-full h-full object-cover" alt={`مصغرة ${index + 1}`} />
-                      </SwiperSlide>
+                  </div>
+                </div>
+              )}
+
+              {/* Linked Blog Guides */}
+              {linkedBlogs.length > 0 && (
+                <div className="rg-glass-panel rounded-3xl p-6 sm:p-8">
+                  <h2 className="text-xl font-extrabold text-[#1A1D24] mb-4 flex items-center gap-2">
+                    <BookOpen className="w-5 h-5 text-[#B59044]" />
+                    مقالات وأدلة مرتبطة
+                  </h2>
+                  <div className="space-y-3">
+                    {linkedBlogs.map((b: any) => (
+                      <Link
+                        key={b.slug || b.id}
+                        to={`/blog/${encodeURIComponent(b.slug || normalizeSlug(b.title))}`}
+                        className="group flex items-center justify-between gap-4 bg-white/80 hover:bg-white border border-[#C5A059]/25 hover:border-[#C5A059] rounded-2xl px-4 py-3.5 transition-all"
+                      >
+                        <div>
+                          <div className="text-xs font-bold text-[#8C6D2E]">{b.category}</div>
+                          <div className="font-bold text-sm text-[#1A1D24] group-hover:text-[#8C6D2E] mt-0.5">
+                            {b.title}
+                          </div>
+                        </div>
+                        <ArrowLeft className="w-4 h-4 text-[#8C6D2E] shrink-0 group-hover:-translate-x-1 transition-transform" />
+                      </Link>
                     ))}
-                  </Swiper>
+                  </div>
+                </div>
+              )}
+
+              {/* Project FAQs */}
+              {faqs.length > 0 && (
+                <div className="rg-glass-card rounded-3xl p-6 sm:p-8">
+                  <h2 className="text-xl font-extrabold text-[#1A1D24] mb-4">أسئلة شائعة عن المشروع</h2>
+                  <div className="space-y-3">
+                    {faqs.map((faq, idx) => {
+                      const isOpen = openFaq === idx;
+                      return (
+                        <div key={idx} className="rounded-2xl border border-[#C5A059]/30 bg-white/80 overflow-hidden">
+                          <button
+                            type="button"
+                            onClick={() => setOpenFaq(isOpen ? null : idx)}
+                            className="w-full px-5 py-3.5 text-start flex items-center justify-between gap-3 font-bold text-sm text-[#1A1D24]"
+                          >
+                            <span>{faq.question}</span>
+                            <ChevronDown className={`w-4 h-4 text-[#B59044] transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                          </button>
+                          {isOpen && (
+                            <div className="px-5 pb-4 text-sm text-[#524E46] leading-relaxed border-t border-[#C5A059]/15 pt-3">
+                              {faq.answer}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
             </div>
@@ -347,19 +708,34 @@ export default function ProjectDetails() {
 
       {/* Related Projects */}
       {relatedProjects.length > 0 && (
-        <section className="py-20 bg-gray-50 border-t border-gray-100">
+        <section className="py-16 bg-[#FBF9F5] border-t border-[#C5A059]/25">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h3 className="text-2xl font-bold text-[#0F172A] mb-10 text-center">مشاريع ذات صلة</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {relatedProjects.map((relProject) => (
-                <Link to={`/portfolio/${relProject.slug}`} key={relProject.id} className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 block">
-                  <div className="h-60 relative overflow-hidden">
-                    <img loading="lazy" decoding="async" src={relProject.coverImage} alt={relProject.title || 'صورة'} className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700 ease-out" />
-                    <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-300"></div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1A1D24] mb-8 text-center">
+              مشاريع أخرى ذات صلة
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {relatedProjects.map((relProject: any) => (
+                <Link
+                  to={`/portfolio/${encodeURIComponent(relProject.slug || relProject.id)}`}
+                  key={relProject.id || relProject.slug}
+                  className="group rg-glass-card rounded-3xl overflow-hidden p-3 flex flex-col"
+                >
+                  <div className="rg-gold-frame rounded-2xl h-56 overflow-hidden bg-[#EFE9DE]">
+                    <img
+                      loading="lazy"
+                      decoding="async"
+                      src={relProject.coverImage || relProject.image}
+                      alt={relProject.imageAlt || `${relProject.title} - مشروع زجاج بالرياض`}
+                      title={relProject.imageTitle || relProject.title}
+                      className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
+                    />
                   </div>
-                  <div className="p-6">
-                    <h4 className="font-bold text-xl text-[#0F172A] mb-2 group-hover:text-[#0284C7] transition-colors">{relProject.title}</h4>
-                    <p className="text-gray-500 text-sm line-clamp-2">{relProject.description}</p>
+                  <div className="p-3 pt-4">
+                    <span className="text-xs font-bold text-[#8C6D2E]">{relProject.category}</span>
+                    <h3 className="font-bold text-lg text-[#1A1D24] mt-1 mb-1.5 group-hover:text-[#8C6D2E] transition-colors">
+                      {relProject.title}
+                    </h3>
+                    <p className="text-[#524E46] text-xs sm:text-sm line-clamp-2">{relProject.description}</p>
                   </div>
                 </Link>
               ))}
@@ -370,50 +746,64 @@ export default function ProjectDetails() {
 
       {/* Fullscreen Lightbox */}
       <AnimatePresence>
-        {lightboxOpen && (
-          <motion.div 
+        {lightboxOpen && allImages[lightboxIndex] && (
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center backdrop-blur-md"
+            className="fixed inset-0 z-[1050] bg-[#1A1D24]/95 flex items-center justify-center backdrop-blur-md p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) closeLightbox();
+            }}
           >
-            <button 
+            <button
               onClick={closeLightbox}
-              className="absolute top-6 right-6 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-full transition-colors z-[110]"
+              aria-label="إغلاق"
+              className="absolute top-6 right-6 text-white/80 hover:text-white bg-white/10 hover:bg-[#C5A059]/30 border border-[#C5A059]/40 p-2.5 rounded-full transition-colors z-[110]"
             >
-              <X className="w-8 h-8" />
+              <X className="w-7 h-7" />
             </button>
 
-            <button 
+            <button
               onClick={prevLightboxImage}
-              className="absolute left-4 md:left-10 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-3 rounded-full transition-colors z-[110]"
+              aria-label="السابق"
+              className="absolute left-4 md:left-10 text-white/80 hover:text-white bg-white/10 hover:bg-[#C5A059]/30 border border-[#C5A059]/40 p-3 rounded-full transition-colors z-[110]"
             >
-              <ChevronLeft className="w-8 h-8" />
+              <ChevronLeft className="w-7 h-7" />
             </button>
-            <button 
+            <button
               onClick={nextLightboxImage}
-              className="absolute right-4 md:right-10 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-3 rounded-full transition-colors z-[110]"
+              aria-label="التالي"
+              className="absolute right-4 md:right-10 text-white/80 hover:text-white bg-white/10 hover:bg-[#C5A059]/30 border border-[#C5A059]/40 p-3 rounded-full transition-colors z-[110]"
             >
-              <ChevronRight className="w-8 h-8" />
+              <ChevronRight className="w-7 h-7" />
             </button>
 
-            <div className="absolute top-6 left-6 text-white font-bold bg-white/10 px-4 py-2 rounded-full z-[110]">
-              {lightboxIndex + 1} / {allImages.length}
+            <div className="flex flex-col items-center gap-4 max-w-5xl w-full">
+              <motion.img
+                key={lightboxIndex}
+                initial={{ opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.94 }}
+                transition={{ duration: 0.25 }}
+                src={allImages[lightboxIndex].url}
+                className="max-w-full max-h-[78vh] object-contain select-none rounded-2xl border border-[#C5A059]/40"
+                alt={allImages[lightboxIndex].alt || `${project.title} - صورة ${lightboxIndex + 1}`}
+              />
+              <div className="text-center text-white">
+                <div className="font-bold text-sm">{allImages[lightboxIndex].title || project.title}</div>
+                {allImages[lightboxIndex].description && (
+                  <p className="text-xs text-white/75 mt-1 max-w-xl">{allImages[lightboxIndex].description}</p>
+                )}
+                <div className="text-xs text-[#D4AF37] mt-1.5">
+                  {lightboxIndex + 1} / {allImages.length}
+                </div>
+              </div>
             </div>
-
-            <motion.img 
-              key={lightboxIndex}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.3 }}
-              src={allImages[lightboxIndex]}
-              className="max-w-[95vw] max-h-[90vh] object-contain select-none"
-              alt={`صورة ${lightboxIndex + 1}`}
-            />
           </motion.div>
         )}
       </AnimatePresence>
+
       <Footer />
     </>
   );

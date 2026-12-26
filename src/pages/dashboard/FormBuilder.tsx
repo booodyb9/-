@@ -4,6 +4,7 @@ import { saveContent } from '../../lib/supabase';
 import { Plus, Trash2, Edit2, FileText, Settings, GripVertical } from 'lucide-react';
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
 import { safeParseJson } from '../../lib/safeJson';
+import { cmsConfirm, cmsToast } from '../../lib/cmsNotify';
 
 const DraggableAny = Draggable as any;
 
@@ -39,10 +40,11 @@ export default function FormBuilder() {
       setForms(newForms);
       updateContent('custom_forms', bodyStr);
       await refreshContent();
+      cmsToast('تم حفظ النماذج بنجاح.', 'success');
       return true;
     } catch (e) {
       console.error('Failed to save forms', e);
-      alert('حدث خطأ أثناء الحفظ');
+      cmsToast('حدث خطأ أثناء الحفظ.', 'error');
       return false;
     } finally {
       setSaving(false);
@@ -101,6 +103,6 @@ export default function FormBuilder() {
 
   return <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-6">
     <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-6"><h2 className="text-xl font-bold flex items-center gap-2"><FileText className="w-6 h-6 text-[#0284C7]" /> منشئ النماذج</h2><button onClick={() => setEditingForm({ id: `form_${Date.now()}`, title: 'نموذج جديد', isHidden: false, fields: [] })} className="flex items-center gap-2 bg-[#0284C7] text-white px-4 py-2 rounded font-bold"><Plus className="w-5 h-5" /> إنشاء نموذج</button></div>
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{forms.map((form) => <div key={form.id} className="border rounded-lg p-4 flex justify-between items-center bg-gray-50"><div><h3 className="font-bold">{form.title}</h3><p className="text-sm text-gray-500">{(form.fields || []).length} حقول · {form.isHidden ? 'مخفي' : 'ظاهر'}</p></div><div className="flex gap-2"><button onClick={() => setEditingForm({ ...form, fields: (form.fields || []).map((f: any) => ({ ...f })) })} className="p-2 text-[#0284C7] hover:bg-blue-50 rounded"><Edit2 className="w-5 h-5" /></button><button disabled={saving} onClick={async () => { if (!confirm('هل تريد حذف النموذج؟')) return; await saveFormsToDb(forms.filter((f) => f.id !== form.id)); }} className="p-2 text-red-600 hover:bg-red-50 rounded"><Trash2 className="w-5 h-5" /></button></div></div>)}</div>
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{forms.map((form) => <div key={form.id} className="border rounded-lg p-4 flex justify-between items-center bg-gray-50"><div><h3 className="font-bold">{form.title}</h3><p className="text-sm text-gray-500">{(form.fields || []).length} حقول · {form.isHidden ? 'مخفي' : 'ظاهر'}</p></div><div className="flex gap-2"><button onClick={() => setEditingForm({ ...form, fields: (form.fields || []).map((f: any) => ({ ...f })) })} className="p-2 text-[#0284C7] hover:bg-blue-50 rounded"><Edit2 className="w-5 h-5" /></button><button disabled={saving} onClick={async () => { const ok = await cmsConfirm('هل تريد حذف النموذج؟', { confirmText: 'حذف النموذج', danger: true }); if (!ok) return; await saveFormsToDb(forms.filter((f) => f.id !== form.id)); }} className="p-2 text-red-600 hover:bg-red-50 rounded"><Trash2 className="w-5 h-5" /></button></div></div>)}</div>
   </div>;
 }
