@@ -316,6 +316,8 @@ export default function ProjectDetails() {
         <div className="absolute inset-0 z-0">
           <img
             loading="eager"
+            decoding="async"
+            fetchPriority="high"
             src={project.coverImage || project.image}
             alt={project.imageAlt || `${project.title} - مشروع زجاج الرياض`}
             title={project.imageTitle || project.title}
