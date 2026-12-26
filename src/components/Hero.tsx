@@ -232,9 +232,9 @@ export default function Hero() {
         >
             <img width={1200} height={800}
               key={`${activeSlide.url}-${safeIndex}`}
-              src={optimizeImageUrl(activeSlide.url, 828, 62)}
-              srcSet={imageSrcSet(activeSlide.url, [640, 828, 1080, 1600], 62) || localImageSrcSet(activeSlide.url)}
-              sizes="(max-width: 1024px) 100vw, 68vw"
+              src={optimizeImageUrl(activeSlide.url, 640, 60)}
+              srcSet={imageSrcSet(activeSlide.url, [480, 640, 828, 1080, 1600], 60) || localImageSrcSet(activeSlide.url)}
+              sizes="(max-width: 640px) 78vw, (max-width: 1024px) 100vw, 68vw"
               alt={activeSlide.alt}
               title={activeSlide.title}
               loading="eager"

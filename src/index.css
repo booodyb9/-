@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@source not "./pages/dashboard";
+@source not "./pages/Dashboard.tsx";
 @import "./new-theme.css";
 
 @theme {

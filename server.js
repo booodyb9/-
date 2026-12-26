@@ -16,6 +16,35 @@ const app = express();
 const PORT = 3000;
 app.disable('x-powered-by');
 app.use(compression());
+// Security headers (best-practices): CSP allows the site's real sources only —
+// Supabase (REST/realtime/storage), Unsplash/Wikimedia/CMS images, Google Fonts,
+// and the inline loader/schema already in index.html. No design/content impact.
+app.use((req, res, next) => {
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(self)');
+  res.setHeader(
+    'Content-Security-Policy',
+    [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' data: https://fonts.gstatic.com",
+      "img-src 'self' data: blob: https:",
+      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://images.unsplash.com https://fonts.googleapis.com https://fonts.gstatic.com",
+      "frame-ancestors 'self'",
+      "base-uri 'self'",
+      "form-action 'self' https://wa.me",
+      "object-src 'none'",
+      "manifest-src 'self'",
+      "worker-src 'self' blob:",
+    ].join('; ')
+  );
+  next();
+});
 app.use(express.json({ limit: '8mb' }));
 
 function resolveBaseUrl() {
@@ -1044,9 +1073,9 @@ async function resolveHeroPreloadTag() {
           }
         }
         if (firstUrl && /^https?:\/\//i.test(firstUrl)) {
-          const widths = [640, 828, 1080, 1600];
+          const widths = [480, 640, 828, 1080, 1600];
           const srcset = widths.map((w) => `${heroImageTransform(firstUrl, w)} ${w}w`).join(', ');
-          tag = `<link rel="preload" as="image" fetchpriority="high" href="${escapeHtml(heroImageTransform(firstUrl, 828))}" imagesrcset="${escapeHtml(srcset)}" imagesizes="(max-width: 1024px) 100vw, 68vw" />`;
+          tag = `<link rel="preload" as="image" fetchpriority="high" href="${escapeHtml(heroImageTransform(firstUrl, 828))}" imagesrcset="${escapeHtml(srcset)}" imagesizes="(max-width: 640px) 78vw, (max-width: 1024px) 100vw, 68vw" />`;
         }
       }
     }

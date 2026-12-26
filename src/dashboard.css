@@ -1,0 +1,5 @@
+/* Dashboard-only Tailwind utilities: kept out of the public render-blocking
+   stylesheet and loaded with the lazy Dashboard chunk instead. */
+@import "tailwindcss" source(none);
+@source "./pages/dashboard";
+@source "./pages/Dashboard.tsx";

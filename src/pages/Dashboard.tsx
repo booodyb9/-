@@ -25,6 +25,7 @@ import { AdminUsersView, RolesView, ActivityView } from './dashboard/SystemAdmin
 import { Message } from './dashboard/types';
 import { supabase } from '../lib/supabase';
 import { cmsToast } from '../lib/cmsNotify';
+import '../dashboard.css';
 
 function translateAuthError(rawMessage?: string): string {
   const msg = String(rawMessage || '');
