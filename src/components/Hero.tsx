@@ -411,7 +411,7 @@ export default function Hero() {
             </a>
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-[#B59044]" strokeWidth={1.8} />
-              <span>{isAr ? 'ضمان معتمد على الزجاج والتركيب' : 'Certified Warranty'}</span>
+              <span>{isAr ? 'ضمان سنتان على التركيب والإكسسوارات' : 'Two-Year Installation & Accessories Warranty'}</span>
             </span>
           </div>
         </motion.div>

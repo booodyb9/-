@@ -215,8 +215,8 @@ export default function Home() {
         }
         description={
           isAr
-            ? 'شركة زجاج الرياض الرائدة في تصميم وتنفيذ الواجهات الزجاجية، زجاج سيكوريت، قواطع مكتبية، كبائن شاور، درابزين زجاج ومرايا ديكورية بالرياض بأعلى جودة وضمان شامل.'
-            : 'Riyadh Glass is the premier architectural glass company in Riyadh specializing in curtain walls, tempered glass doors, office partitions, shower enclosures, and custom mirrors.'
+            ? 'شركة زجاج الرياض لتصميم وتنفيذ الواجهات الزجاجية، زجاج سيكوريت، قواطع مكتبية، كبائن شاور، درابزين زجاج ومرايا ديكورية بالرياض، بخبرة 10 سنوات ومعاينة مجانية في كل أحياء الرياض وتنفيذ خلال 1–3 أيام تقريبًا وضمان سنتان على التركيب والإكسسوارات.'
+            : 'Riyadh Glass specializes in curtain walls, tempered glass doors, office partitions, shower enclosures, and custom mirrors in Riyadh, with 10 years of experience, free inspection across all Riyadh districts, installation in about 1–3 days, and a two-year warranty on installation and accessories.'
         }
         keywords={
           isAr

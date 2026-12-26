@@ -24,7 +24,13 @@ export default function SiteSettings({ contents, fetchContents }: Props) {
       ...resolved,
       defaultMetaTitle: resolved.defaultMetaTitle || defaultSeo.title,
       defaultMetaDescription: resolved.defaultMetaDescription || defaultSeo.description,
-      logoUrl: resolved.logoUrl || '/rg-logo-gold.png',
+      // /rg-logo-gold.png does not exist in public/ and apple-touch-icon.png
+      // is a 1x1 placeholder; favicon.ico is the real 512x512 site icon.
+      // Also replace the broken path if it was saved previously.
+      logoUrl:
+        resolved.logoUrl && resolved.logoUrl !== '/rg-logo-gold.png'
+          ? resolved.logoUrl
+          : '/favicon.ico',
       faviconUrl: resolved.faviconUrl || '/favicon.ico',
       twitterUrl: resolved.twitterUrl || resolved.socialLinks?.twitter || '',
       instagramUrl: resolved.instagramUrl || resolved.socialLinks?.instagram || '',

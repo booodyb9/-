@@ -35,8 +35,8 @@ export default function Process() {
     {
       title: isAr ? 'التسليم والضمان' : 'Delivery & Warranty',
       description: isAr
-        ? 'يتم تنظيف الموقع وتسليم العمل مع تقديم شهادة الضمان الشامل على جودة الزجاج والتركيب.'
-        : 'The site is cleaned and the work is delivered along with a comprehensive warranty certificate on glass quality and installation.',
+        ? 'يتم تنظيف الموقع وتسليم العمل مع ضمان سنتان على التركيب والإكسسوارات.'
+        : 'The site is cleaned and the work is delivered with a two-year warranty on installation and accessories.',
     },
   ];
 

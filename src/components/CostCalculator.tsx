@@ -3,13 +3,13 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Calculator, ArrowLeft, Ruler, ChevronDown, Info } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 
-const glassTypes = [
-  { id: 'clear-10', name: 'زجاج شفاف سيكوريت 10 ملم', minPrice: 150, maxPrice: 250, description: 'زجاج معالج حرارياً مقاوم للصدمات، مثالي للواجهات والأبواب الداخلية.' },
-  { id: 'clear-12', name: 'زجاج شفاف سيكوريت 12 ملم', minPrice: 200, maxPrice: 300, description: 'أكثر سماكة وأماناً، يستخدم للواجهات الخارجية والأبواب الكبيرة.' },
-  { id: 'frosted-10', name: 'زجاج مثلج سيكوريت 10 ملم', minPrice: 180, maxPrice: 280, description: 'يوفر الخصوصية مع السماح بمرور الضوء، مناسب لقواطع المكاتب ودورات المياه.' },
-  { id: 'double', name: 'زجاج مزدوج (عازل حراري وصوتي)', minPrice: 300, maxPrice: 450, description: 'لوحين من الزجاج بينهما غاز عازل لتقليل انتقال الحرارة والصوت بشكل كبير.' },
-  { id: 'tinted', name: 'زجاج سيكوريت ملون', minPrice: 250, maxPrice: 350, description: 'زجاج مصبوغ يقلل من وهج الشمس ويضفي لمسة جمالية، متوفر بعدة ألوان.' },
-  { id: 'mirror', name: 'مرايا جدارية ديكورية', minPrice: 120, maxPrice: 200, description: 'مرايا نقية وعالية الجودة تعكس الإضاءة وتعطي اتساعاً للمكان.' },
+const glassTypes: { id: string; name: string; startPrice: number | null; description: string }[] = [
+  { id: 'clear-10', name: 'زجاج شفاف سيكوريت 10 ملم', startPrice: 170, description: 'يبدأ من 170 ر.س/م² تقريبًا. زجاج معالج حرارياً مقاوم للصدمات، مثالي للواجهات والأبواب الداخلية.' },
+  { id: 'clear-12', name: 'زجاج شفاف سيكوريت 12 ملم', startPrice: 170, description: 'يبدأ من 170 ر.س/م² تقريبًا. أكثر سماكة وأماناً، يستخدم للواجهات الخارجية والأبواب الكبيرة.' },
+  { id: 'frosted-10', name: 'زجاج مثلج سيكوريت 10 ملم', startPrice: null, description: 'يُحدد بعد المعاينة المجانية. يوفر الخصوصية مع السماح بمرور الضوء، مناسب لقواطع المكاتب ودورات المياه.' },
+  { id: 'double', name: 'زجاج مزدوج (عازل حراري وصوتي)', startPrice: 170, description: 'واجهات زجاجية تبدأ من 170 ر.س/م² تقريبًا. لوحين من الزجاج بينهما غاز عازل لتقليل انتقال الحرارة والصوت بشكل كبير.' },
+  { id: 'tinted', name: 'زجاج سيكوريت ملون', startPrice: 170, description: 'يبدأ من 170 ر.س/م² تقريبًا. زجاج مصبوغ يقلل من وهج الشمس ويضفي لمسة جمالية، متوفر بعدة ألوان.' },
+  { id: 'mirror', name: 'مرايا جدارية ديكورية', startPrice: 250, description: 'يبدأ من 250 ر.س/م² تقريبًا، والمرايا المضيئة تبدأ من 450 ر.س/م² تقريبًا. مرايا نقية وعالية الجودة تعكس الإضاءة وتعطي اتساعاً للمكان.' },
 ];
 
 export default function CostCalculator() {
@@ -26,8 +26,8 @@ export default function CostCalculator() {
   const widthNum = parseFloat(width) || 0;
   const heightNum = parseFloat(height) || 0;
   const area = widthNum * heightNum;
-  const estimatedMin = Math.round(area * selectedType.minPrice);
-  const estimatedMax = Math.round(area * selectedType.maxPrice);
+  const estimatedStart =
+    selectedType.startPrice !== null ? Math.round(area * selectedType.startPrice) : null;
   const isCalculated = area > 0;
 
   useEffect(() => {
@@ -59,8 +59,8 @@ export default function CostCalculator() {
           </h3>
           <p className="text-[#E6DFD2]/85 mb-8 leading-relaxed text-sm relative z-10">
             {isAr
-              ? 'احصل على تقدير مبدئي لتكلفة مشروعك. أدخل الأبعاد ونوع الزجاج المطلوب للحصول على النتيجة فوراً. السعر النهائي يعتمد على المعاينة الميدانية والإكسسوارات المستخدمة.'
-              : 'Get an initial estimate for your project. Enter dimensions and glass type for instant results. Final price depends on site inspection and accessories used.'}
+              ? 'احصل على تقدير مبدئي يبدأ من سعر المتر التقريبي. أدخل الأبعاد ونوع الزجاج المطلوب، والسعر النهائي يُحدد بعد المعاينة المجانية في كل أحياء الرياض وحسب الإكسسوارات المستخدمة.'
+              : 'Get an initial estimate based on approximate starting prices per m². The final price is confirmed after a free inspection across all Riyadh districts, depending on accessories used.'}
           </p>
 
           <AnimatePresence mode="wait">
@@ -73,13 +73,20 @@ export default function CostCalculator() {
                 className="bg-white/10 border border-[#C5A059]/40 p-6 rounded-2xl relative z-10"
               >
                 <div className="text-xs text-[#E8CF8A] font-semibold mb-2">
-                  {isAr ? 'التكلفة التقديرية (ريال سعودي)' : 'Estimated Cost (SAR)'}
+                  {isAr ? 'التكلفة تبدأ من تقريبًا (ريال سعودي)' : 'Estimated Cost Starts From Approx. (SAR)'}
                 </div>
-                <div className="text-3xl sm:text-4xl font-extrabold text-[#E8CF8A] tabular-nums mb-2 flex items-baseline gap-2">
-                  <span>{estimatedMin.toLocaleString()}</span>
-                  <span className="text-lg text-white/50 font-normal">-</span>
-                  <span>{estimatedMax.toLocaleString()}</span>
-                </div>
+                {estimatedStart !== null ? (
+                  <div className="text-3xl sm:text-4xl font-extrabold text-[#E8CF8A] tabular-nums mb-2 flex items-baseline gap-2">
+                    <span>{estimatedStart.toLocaleString()}</span>
+                    <span className="text-lg text-white/50 font-normal">
+                      {isAr ? `(${selectedType.startPrice} ر.س/م² تقريبًا)` : `(${selectedType.startPrice} SAR/m² approx.)`}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="text-2xl sm:text-3xl font-extrabold text-[#E8CF8A] mb-2">
+                    {isAr ? 'يُحدد بعد المعاينة المجانية' : 'Priced After Free Inspection'}
+                  </div>
+                )}
                 <div className="text-sm text-[#E6DFD2]/85 flex justify-between">
                   <span>{isAr ? 'المساحة الإجمالية:' : 'Total Area:'}</span>
                   <span className="font-bold text-white tabular-nums">
@@ -204,7 +211,7 @@ export default function CostCalculator() {
                 <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
               </a>
               <p className="text-xs text-[#524E46] text-center mt-3">
-                {isAr ? '* هذه الحاسبة تعطي سعراً تقريبياً ولا تعتبر عرض سعر نهائي.' : '* Approximate estimate only; not a final quotation.'}
+                {isAr ? '* الأسعار تقريبية وتبدأ من سعر المتر المذكور، ولا تعتبر عرض سعر نهائي؛ السعر النهائي بعد المعاينة المجانية.' : '* Approximate starting prices only; not a final quotation. Final price is confirmed after a free inspection.'}
               </p>
             </div>
           </div>

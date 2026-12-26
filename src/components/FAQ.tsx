@@ -19,8 +19,8 @@ export default function FAQ() {
     {
       question: isAr ? 'كم تستغرق عملية التركيب؟' : 'How long does installation take?',
       answer: isAr
-        ? 'تعتمد مدة التركيب على حجم المشروع وتفاصيله. المشاريع الصغيرة مثل كبائن الشاور قد تستغرق يوماً واحداً بعد التصنيع، بينما المشاريع التجارية والواجهات قد تستغرق من عدة أيام إلى أسابيع. نقوم بتحديد جدول زمني دقيق بعد المعاينة وأخذ المقاسات.'
-        : 'Installation time depends on the project size. Small projects like shower cabins may take a day after manufacturing, while large facades may take weeks. We provide a precise timeline after inspection.',
+        ? 'التنفيذ عادة خلال 1–3 أيام تقريبًا حسب حجم المشروع وتفاصيله، والمشاريع الكبيرة جدًا قد تحتاج مدة أطول تُحدد بعد المعاينة المجانية وأخذ المقاسات في أي حي بالرياض.'
+        : 'Installation usually takes about 1–3 days depending on project size and details; very large projects may need longer, confirmed after a free on-site inspection anywhere in Riyadh.',
     },
     {
       question: isAr ? 'كيف يمكنني الحفاظ على نظافة ولمعان الزجاج؟' : 'How can I keep the glass clean and shiny?',
@@ -31,8 +31,14 @@ export default function FAQ() {
     {
       question: isAr ? 'هل تقدمون ضماناً على أعمالكم؟' : 'Do you offer a warranty on your work?',
       answer: isAr
-        ? 'نعم، نقدم ضماناً شاملاً يصل إلى 10 سنوات على جودة الزجاج المستخدم، وضماناً على جودة التركيب والإكسسوارات المستخدمة لضمان راحة بال عملائنا واستدامة المشروع.'
-        : 'Yes, we offer a comprehensive warranty up to 10 years on glass quality, and a warranty on installation and accessories.',
+        ? 'نعم، نقدم ضمان سنتان على التركيب والإكسسوارات، مع معاينة مجانية في كل أحياء الرياض قبل بدء التنفيذ.'
+        : 'Yes, we offer a two-year warranty on installation and accessories, with a free inspection across all Riyadh districts before work begins.',
+    },
+    {
+      question: isAr ? 'كم أسعار الزجاج السيكوريت والواجهات والأبواب والمرايا بالرياض؟' : 'What are the starting prices for tempered glass, facades, doors and mirrors in Riyadh?',
+      answer: isAr
+        ? 'الأسعار تقريبية وتبدأ من: زجاج سيكوريت وواجهات 170 ر.س/م² تقريبًا، أبواب سيكوريت 450 ر.س/م² تقريبًا، مرايا 250 ر.س/م² تقريبًا ومرايا مضيئة 450 ر.س/م² تقريبًا، ودرابزين مسبح 450 ر.س/م² تقريبًا. أما كبائن الشاور وقواطع المكاتب والتصاميم الخاصة فيُحدد سعرها بعد المعاينة المجانية حسب المقاسات والإكسسوارات.'
+        : 'Approximate starting prices: tempered glass and facades from SAR 170/m², tempered glass doors from SAR 450/m², mirrors from SAR 250/m² and backlit mirrors from SAR 450/m², and pool railings from SAR 450/m². Shower cabins, office partitions and bespoke designs are priced after a free inspection based on measurements and accessories.',
     },
     {
       question: isAr ? 'هل توفرون خدمة الصيانة الدورية؟' : 'Do you provide maintenance services?',

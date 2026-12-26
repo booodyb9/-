@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, Copy, Check, ArrowRight, Eye, EyeOff, Mail, KeyRound, RefreshCw } from 'lucide-react';
+import { ShieldCheck, Copy, Check, ArrowRight, Eye, EyeOff, KeyRound, RefreshCw } from 'lucide-react';
 import ErrorBoundary from '../components/ErrorBoundary';
 import CmsNotificationHost from '../components/CmsNotificationHost';
 import DashboardLayout from './dashboard/DashboardLayout';
@@ -29,22 +29,22 @@ import { cmsToast } from '../lib/cmsNotify';
 function translateAuthError(rawMessage?: string): string {
   const msg = String(rawMessage || '');
   if (/invalid login credentials/i.test(msg)) {
-    return 'البريد الإلكتروني أو كلمة المرور غير صحيحة. تأكد من البريد المسجل سابقاً في الإدارة، أو اضغط على (نسيت كلمة المرور / دخول عبر البريد).';
+    return 'البريد الإلكتروني أو كلمة المرور غير صحيحة. تأكد من البريد المسجل سابقاً في الإدارة، أو اضغط على (نسيت كلمة المرور؟).';
   }
   if (/email not confirmed/i.test(msg)) {
     return 'هذا البريد غير مؤكد بعد. افتح رسالة التفعيل في بريدك الإلكتروني أولاً ثم أعد تسجيل الدخول.';
   }
   if (/user already registered/i.test(msg)) {
-    return 'هذا البريد مسجل بالفعل. انتقل إلى تبويب (تسجيل الدخول) أو استعد كلمة المرور.';
+    return 'هذا البريد مسجل بالفعل. سجّل الدخول أو استعد كلمة المرور.';
   }
   if (/signups not allowed|user not found/i.test(msg)) {
-    return 'هذا البريد غير مسجل مسبقاً. تأكد من كتابة بريد الإدارة الصحيح أو أنشئ حساب مدير جديد.';
+    return 'هذا البريد غير مسجل مسبقاً. تأكد من كتابة بريد الإدارة الصحيح.';
   }
   if (/rate limit|for security purposes/i.test(msg)) {
     return 'تم إرسال طلب تحقق مؤخراً. يرجى الانتظار 60 ثانية قبل المحاولة مرة أخرى.';
   }
   if (/token has expired|otp_expired|invalid/i.test(msg)) {
-    return 'انتهت صلاحية الرمز أو الرابط أو أنه غير صحيح. اطلب رمزاً جديداً وحاول مرة أخرى.';
+    return 'انتهت صلاحية الرابط أو أنه غير صحيح. اطلب رابط استعادة جديداً وحاول مرة أخرى.';
   }
   if (/password should be at least/i.test(msg)) {
     return 'يجب ألا تقل كلمة المرور عن 6 أحرف.';
@@ -89,10 +89,7 @@ export default function Dashboard() {
     isRecoveryMode,
     clearRecoveryMode,
     signInWithEmail,
-    signUpWithEmail,
     sendPasswordReset,
-    sendEmailOtp,
-    verifyEmailCodeOrLink,
     updatePassword,
     refreshAdminStatus,
     logout,
@@ -100,12 +97,10 @@ export default function Dashboard() {
     isAdmin,
   } = useAuth();
 
-  const [authMode, setAuthMode] = useState<'signin' | 'magic' | 'signup'>('signin');
+  const [authMode, setAuthMode] = useState<'signin' | 'reset'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
-  const [otpOrLink, setOtpOrLink] = useState('');
-  const [emailSentStep, setEmailSentStep] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState('');
@@ -128,41 +123,9 @@ export default function Dashboard() {
     resetFeedback();
     setAuthBusy(true);
     try {
-      if (authMode === 'signin') {
-        const result = await signInWithEmail(email, password);
-        if (result.error) {
-          setAuthError(translateAuthError(result.error.message));
-        }
-      } else if (authMode === 'signup') {
-        const result = await signUpWithEmail(email, password);
-        if (result.error) {
-          setAuthError(translateAuthError(result.error.message));
-        } else if (result.needsConfirmation) {
-          setAuthInfo('تم إنشاء الحساب بنجاح! افتح بريدك الإلكتروني واضغط على رابط التفعيل، ثم عد لتسجيل الدخول.');
-          setAuthMode('signin');
-        } else {
-          setAuthInfo('تم إنشاء الحساب وتسجيل الدخول بنجاح.');
-        }
-      }
-    } finally {
-      setAuthBusy(false);
-    }
-  };
-
-  const handleSendOtpEmail = async () => {
-    if (!email.trim()) {
-      setAuthError('يرجى إدخال البريد الإلكتروني أولاً.');
-      return;
-    }
-    resetFeedback();
-    setAuthBusy(true);
-    try {
-      const result = await sendEmailOtp(email);
+      const result = await signInWithEmail(email, password);
       if (result.error) {
         setAuthError(translateAuthError(result.error.message));
-      } else {
-        setEmailSentStep(true);
-        setAuthInfo('تم إرسال رسالة الدخول إلى بريدك الإلكتروني! افتح البريد واضغط على الرابط، أو الصق الرمز / الرابط في الخانة بالأسفل للدخول فوراً.');
       }
     } finally {
       setAuthBusy(false);
@@ -181,29 +144,7 @@ export default function Dashboard() {
       if (result.error) {
         setAuthError(translateAuthError(result.error.message));
       } else {
-        setEmailSentStep(true);
-        setAuthInfo('تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني! افتح الرابط من البريد أو الصقه بالأسفل لتعيين كلمة مرور جديدة.');
-      }
-    } finally {
-      setAuthBusy(false);
-    }
-  };
-
-  const handleVerifyCodeOrLink = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!otpOrLink.trim()) {
-      setAuthError('يرجى إدخال الرمز أو لصق رابط التفعيل المرسل إلى بريدك.');
-      return;
-    }
-    resetFeedback();
-    setAuthBusy(true);
-    try {
-      const result = await verifyEmailCodeOrLink(email, otpOrLink);
-      if (result.error) {
-        setAuthError(translateAuthError(result.error.message));
-      } else {
-        setOtpOrLink('');
-        cmsToast('تم التحقق وتسجيل الدخول بنجاح.', 'success');
+        setAuthInfo('تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني! افتح الرابط من البريد لتعيين كلمة مرور جديدة.');
       }
     } finally {
       setAuthBusy(false);
@@ -372,12 +313,11 @@ export default function Dashboard() {
 
           {!user ? (
             <>
-              <div className="grid grid-cols-3 gap-1.5 p-1.5 bg-slate-100 border border-slate-200 rounded-2xl mb-6">
+              <div className="grid grid-cols-2 gap-1.5 p-1.5 bg-slate-100 border border-slate-200 rounded-2xl mb-6">
                 <button
                   type="button"
                   onClick={() => {
                     setAuthMode('signin');
-                    setEmailSentStep(false);
                     resetFeedback();
                   }}
                   className={`py-2.5 text-xs sm:text-sm font-semibold rounded-xl transition-all whitespace-nowrap ${
@@ -391,31 +331,16 @@ export default function Dashboard() {
                 <button
                   type="button"
                   onClick={() => {
-                    setAuthMode('magic');
+                    setAuthMode('reset');
                     resetFeedback();
                   }}
                   className={`py-2.5 text-xs sm:text-sm font-semibold rounded-xl transition-all whitespace-nowrap ${
-                    authMode === 'magic'
+                    authMode === 'reset'
                       ? 'bg-[#0284C7] text-white shadow-sm'
                       : 'text-slate-600 hover:text-[#0F172A]'
                   }`}
                 >
-                  استعادة / بريد
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthMode('signup');
-                    setEmailSentStep(false);
-                    resetFeedback();
-                  }}
-                  className={`py-2.5 text-xs sm:text-sm font-semibold rounded-xl transition-all whitespace-nowrap ${
-                    authMode === 'signup'
-                      ? 'bg-[#0284C7] text-white shadow-sm'
-                      : 'text-slate-600 hover:text-[#0F172A]'
-                  }`}
-                >
-                  حساب جديد
+                  استعادة كلمة المرور
                 </button>
               </div>
 
@@ -430,7 +355,7 @@ export default function Dashboard() {
                 </div>
               )}
 
-              {authMode === 'magic' ? (
+              {authMode === 'reset' ? (
                 <div className="space-y-4">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1.5">
@@ -447,51 +372,15 @@ export default function Dashboard() {
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <button
-                      type="button"
-                      disabled={authBusy}
-                      onClick={handleSendOtpEmail}
-                      className="inline-flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold transition-colors disabled:opacity-60"
-                    >
-                      <Mail className="w-4 h-4 shrink-0" />
-                      <span>إرسال رابط / رمز دخول</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={authBusy}
-                      onClick={handleSendPasswordReset}
-                      className="inline-flex items-center justify-center gap-2 py-3 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors disabled:opacity-60"
-                    >
-                      <KeyRound className="w-4 h-4 shrink-0 text-[#0284C7]" />
-                      <span>استعادة كلمة المرور</span>
-                    </button>
-                  </div>
-
-                  <form onSubmit={handleVerifyCodeOrLink} className="pt-4 border-t border-slate-200 space-y-3">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                        {emailSentStep
-                          ? 'أدخل الرمز المرسل أو الصق رابط التفعيل من البريد للدخول المباشر:'
-                          : 'لديك رمز تحقق أو رابط تفعيل من البريد؟ الصقه هنا:'}
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="رمز من 6 أرقام أو رابط التفعيل الكامل"
-                        value={otpOrLink}
-                        onChange={(e) => setOtpOrLink(e.target.value)}
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0284C7] focus:bg-white focus:ring-2 focus:ring-[#0284C7]/20 text-left text-xs transition-all"
-                        dir="ltr"
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      disabled={authBusy || !otpOrLink.trim()}
-                      className="w-full py-3 px-4 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-bold transition-colors disabled:opacity-50"
-                    >
-                      {authBusy ? 'جاري التحقق...' : 'تحقق ودخول فوري للوحة التحكم'}
-                    </button>
-                  </form>
+                  <button
+                    type="button"
+                    disabled={authBusy}
+                    onClick={handleSendPasswordReset}
+                    className="w-full inline-flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold transition-colors disabled:opacity-60"
+                  >
+                    <KeyRound className="w-4 h-4 shrink-0" />
+                    <span>{authBusy ? 'جاري الإرسال...' : 'إرسال رابط استعادة كلمة المرور'}</span>
+                  </button>
                 </div>
               ) : (
                 <form onSubmit={handleAuth} className="space-y-4">
@@ -516,7 +405,7 @@ export default function Dashboard() {
                         <button
                           type="button"
                           onClick={() => {
-                            setAuthMode('magic');
+                            setAuthMode('reset');
                             resetFeedback();
                           }}
                           className="text-xs font-semibold text-[#0284C7] hover:text-[#0369A1]"
@@ -533,7 +422,7 @@ export default function Dashboard() {
                         onChange={(e) => setPassword(e.target.value)}
                         className="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0284C7] focus:bg-white focus:ring-2 focus:ring-[#0284C7]/20 text-left text-sm transition-all"
                         dir="ltr"
-                        autoComplete={authMode === 'signin' ? 'current-password' : 'new-password'}
+                        autoComplete="current-password"
                         minLength={6}
                         required
                       />
@@ -553,11 +442,7 @@ export default function Dashboard() {
                     disabled={authBusy}
                     className="w-full py-3.5 px-4 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-bold shadow-sm transition-colors disabled:opacity-60"
                   >
-                    {authBusy
-                      ? 'جاري التنفيذ...'
-                      : authMode === 'signin'
-                      ? 'دخول لوحة التحكم'
-                      : 'إنشاء حساب المدير'}
+                    {authBusy ? 'جاري التنفيذ...' : 'دخول لوحة التحكم'}
                   </button>
                 </form>
               )}

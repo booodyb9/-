@@ -41,7 +41,7 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://glass-alriyad.com/sitemap.xml
+Sitemap: https://riyadh-glass.ai.studio/sitemap.xml
 # AI-readable entity and service guides:
-# https://glass-alriyad.com/llms.txt
-# https://glass-alriyad.com/llms-full.txt
+# https://riyadh-glass.ai.studio/llms.txt
+# https://riyadh-glass.ai.studio/llms-full.txt

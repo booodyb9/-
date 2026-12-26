@@ -1,6 +1,7 @@
 import express from 'express';
 import http from 'http';
 import compression from 'compression';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
@@ -17,13 +18,14 @@ app.disable('x-powered-by');
 app.use(compression());
 app.use(express.json({ limit: '8mb' }));
 
-function resolveBaseUrl(req) {
-  if (process.env.PUBLIC_SITE_URL || process.env.APP_URL) {
-    return String(process.env.PUBLIC_SITE_URL || process.env.APP_URL).replace(/\/$/, '');
-  }
-  const proto = req.headers['x-forwarded-proto']?.toString().split(',')[0].trim() || req.protocol || 'https';
-  const host = req.headers['x-forwarded-host']?.toString().split(',')[0].trim() || req.get('host');
-  return host ? `${proto}://${host}` : 'https://glass-alriyad.com';
+function resolveBaseUrl() {
+  // This deployment's public, indexed origin is riyadh-glass.ai.studio.
+  // Never derive it from the request Host / forwarded host: behind the
+  // hosting proxy that leaks the internal *.run.app origin into canonicals,
+  // the sitemap, robots.txt and llms.txt. An explicit env override still wins.
+  const override = String(process.env.PUBLIC_SITE_URL || process.env.APP_URL || '').trim();
+  if (override) return override.replace(/\/+$/, '');
+  return 'https://riyadh-glass.ai.studio';
 }
 
 const rateBuckets = new Map();
@@ -274,6 +276,32 @@ async function loadDynamicSiteIndex(baseUrl) {
     entries.set(loc, { loc, lastmod, changefreq, priority, images: [...images] });
   };
 
+  // CMS visibility flags (services / projects / articles): a hidden, deleted
+  // or seoNoIndex item must not be advertised in the sitemap (or llms lists).
+  // Slugs are tracked per kind so that, after merging, a flagged CMS override
+  // also suppresses its seeded DEFAULT_SEO_* twin -- unless a visible CMS
+  // item with the same slug exists, in which case the link is kept as-is.
+  // Unflagged links (including UUID and "-copy" slugs) are never removed.
+  const isCmsItemExcluded = (item) => Boolean(item && (item.isHidden || item.isDeleted || item.seoNoIndex));
+  const excludedCmsSlugs = { services: new Set(), projects: new Set(), blogs: new Set() };
+  const visibleCmsSlugs = { services: new Set(), projects: new Set(), blogs: new Set() };
+  const pruneExcludedCmsEntries = () => {
+    const kinds = [
+      { key: 'services', prefix: '/services/', list: servicesList },
+      { key: 'projects', prefix: '/portfolio/', list: projectsList },
+      { key: 'blogs', prefix: '/blog/', list: blogsList },
+    ];
+    for (const { key, prefix, list } of kinds) {
+      for (const slug of excludedCmsSlugs[key]) {
+        if (visibleCmsSlugs[key].has(slug)) continue;
+        entries.delete(`${baseUrl}${prefix}${encodeURIComponent(slug)}`);
+        for (let i = list.length - 1; i >= 0; i -= 1) {
+          if (normalizeSeoSlug(list[i].slug) === slug) list.splice(i, 1);
+        }
+      }
+    }
+  };
+
   // Core static routes
   [
     { path: '/', priority: '1.0', changefreq: 'daily' },
@@ -331,9 +359,11 @@ async function loadDynamicSiteIndex(baseUrl) {
           const items = safeJsonParse(row.body, []);
           if (Array.isArray(items)) {
             for (const service of items) {
-              if (!service || service.seoNoIndex || service.isHidden) continue;
+              if (!service) continue;
               const slug = normalizeSeoSlug(service.slug || service.title);
               if (!slug) continue;
+              if (isCmsItemExcluded(service)) { excludedCmsSlugs.services.add(slug); continue; }
+              visibleCmsSlugs.services.add(slug);
               const images = extractImagesFromItem(baseUrl, service, service.title);
               upsertEntry(`${baseUrl}/services/${encodeURIComponent(slug)}`, {
                 lastmod: rowDate,
@@ -355,9 +385,11 @@ async function loadDynamicSiteIndex(baseUrl) {
           const items = safeJsonParse(row.body, []);
           if (Array.isArray(items)) {
             for (const project of items) {
-              if (!project || project.seoNoIndex || project.isHidden) continue;
+              if (!project) continue;
               const slug = normalizeSeoSlug(project.slug || project.id || project.title);
               if (!slug) continue;
+              if (isCmsItemExcluded(project)) { excludedCmsSlugs.projects.add(slug); continue; }
+              visibleCmsSlugs.projects.add(slug);
               const images = extractImagesFromItem(baseUrl, project, project.title);
               upsertEntry(`${baseUrl}/portfolio/${encodeURIComponent(slug)}`, {
                 lastmod: rowDate,
@@ -380,9 +412,11 @@ async function loadDynamicSiteIndex(baseUrl) {
           const items = safeJsonParse(row.body, []);
           if (Array.isArray(items)) {
             for (const post of items) {
-              if (!post || post.seoNoIndex || post.isHidden) continue;
+              if (!post) continue;
               const slug = normalizeSeoSlug(post.slug || post.title);
               if (!slug) continue;
+              if (isCmsItemExcluded(post)) { excludedCmsSlugs.blogs.add(slug); continue; }
+              visibleCmsSlugs.blogs.add(slug);
               const images = extractImagesFromItem(baseUrl, post, post.title);
               const postDate = post.lastModified || post.date || rowDate;
               upsertEntry(`${baseUrl}/blog/${encodeURIComponent(slug)}`, {
@@ -418,6 +452,8 @@ async function loadDynamicSiteIndex(baseUrl) {
           }
         }
       }
+
+      pruneExcludedCmsEntries();
 
       if (Array.isArray(mediaRows)) {
         for (const m of mediaRows) {
@@ -669,6 +705,344 @@ ${(faqsList.length > 0
 
 
 
+// ---------------------------------------------------------------------------
+// Raw crawler-visible shell (production only)
+//
+// The SPA shell used to be served empty (just the loader), so a crawler that
+// does not execute JS saw no title specific to the page, a canonical pointing
+// at another domain, and no body content or internal links at all. Below we
+// read dist/index.html (cached, re-read when the file changes on disk) and
+// inject per-route <title> / description / canonical / og:url plus a real
+// content block inside #root (H1 + description paragraph + internal links to
+// the core services with Arabic search-keyword anchor text). React's
+// createRoot().render() replaces the #root children on boot, so visitors get
+// the normal app; crawlers get indexable content for the exact same URLs.
+// No existing route, slug or title is changed: static titles/descriptions are
+// copied from the current React pages, and DEFAULT_SEO_* items keep their
+// existing titles/descriptions verbatim.
+// ---------------------------------------------------------------------------
+
+const STATIC_PAGE_SEO = {
+  '/': {
+    title: 'شركة زجاج الرياض | تركيب واجهات زجاجية، سيكوريت، كبائن شاور ومرايا',
+    description: 'شركة زجاج الرياض الرائدة في تصميم وتنفيذ الواجهات الزجاجية، زجاج سيكوريت، قواطع مكتبية، كبائن شاور، درابزين زجاج ومرايا ديكورية بالرياض بأعلى جودة وضمان شامل.',
+    h1: 'تفصيل وتركيب الزجاج المعماري والسيكوريت',
+  },
+  '/services': {
+    title: 'خدمات الزجاج بالرياض | واجهات، سيكوريت، شاور ومرايا',
+    description: 'اكتشف خدمات شركة زجاج الرياض: واجهات زجاجية استركشر، قواطع مكتبية، كبائن شاور 10 ملم، أبواب سيكوريت، درابزين كريستال ومرايا مضيئة مع قائمة الأسعار والسماكات.',
+    h1: 'خدماتنا الزجاجية',
+  },
+  '/portfolio': {
+    title: 'معرض أعمال زجاج الرياض | مشاريع واجهات ودرابزين وسيكوريت',
+    description: 'تصفح أحدث مشاريع شركة زجاج الرياض المنفذة في حطين والسليمانية والنخيل وطريق الملك فهد: واجهات هيكلية، زجاج ذكي، درابزين كريستال وقواطع مكتبية.',
+    h1: 'معرض الأعمال',
+  },
+  '/blog': {
+    title: 'مدونة زجاج الرياض | أدلة الأسعار والسماكات والتركيب',
+    description: 'اقرأ أدلة زجاج الرياض الشاملة حول أسعار وسماكات الزجاج السيكوريت، طريقة التركيب، أنواع واستخدامات الزجاج، كبائن الشاور، الأبواب الزجاجية وقواطع المكاتب.',
+    h1: 'المدونة والأدلة التقنية',
+  },
+  '/about': {
+    title: 'من نحن | شركة زجاج الرياض للزجاج المعماري والسيكوريت',
+    description: 'تعرف على شركة زجاج الرياض: خبرة هندسية متخصصة في توريد وتفصيل وتركيب الواجهات الزجاجية، زجاج السيكوريت، كبائن الشاور، القواطع المكتبية والمرايا في جميع أحياء الرياض.',
+    h1: 'عن شركة زجاج الرياض',
+  },
+  '/faq': {
+    title: 'الأسئلة الشائعة | شركة زجاج الرياض',
+    description: 'إجابات وافية حول أسعار وتركيب زجاج السيكوريت، كبائن الشاور، الواجهات الزجاجية، قواطع المكاتب، مدة التنفيذ والضمان في مدينة الرياض.',
+    h1: 'الأسئلة الشائعة',
+  },
+  '/testimonials': {
+    title: 'آراء العملاء | شركة زجاج الرياض',
+    description: 'صفحة آراء العملاء لموقع شركة زجاج الرياض',
+    h1: 'آراء العملاء',
+  },
+  '/contact': {
+    title: 'اتصل بنا | شركة زجاج الرياض',
+    description: 'تواصل معنا للاستفسار وطلب الخدمات.',
+    h1: 'اتصل بنا',
+  },
+  '/request-quote': {
+    title: 'طلب عرض سعر | شركة زجاج الرياض',
+    description: 'اطلب تسعيرة لخدمات تركيب الزجاج',
+    h1: 'طلب عرض سعر',
+  },
+  '/sitemap': {
+    title: 'خريطة الموقع الديناميكية | شركة زجاج الرياض',
+    description: 'تصفح خريطة موقع شركة زجاج الرياض التلقائية للوصول السريع لجميع الخدمات، المشاريع، المقالات، الأدلة التقنية، وملفات الفهرسة XML وAI.',
+    h1: 'خريطة الموقع الديناميكية',
+  },
+  '/privacy-policy': {
+    title: 'سياسة الخصوصية | شركة زجاج الرياض',
+    description: 'سياسة الخصوصية الخاصة بشركة زجاج الرياض',
+    h1: 'سياسة الخصوصية',
+  },
+  '/terms': {
+    title: 'الشروط والأحكام | شركة زجاج الرياض',
+    description: 'الشروط والأحكام الخاصة بشركة زجاج الرياض',
+    h1: 'الشروط والأحكام',
+  },
+  '/search': {
+    title: 'البحث الذكي | شركة زجاج الرياض',
+    description: 'ابحث في خدمات ومقالات شركة زجاج الرياض باستخدام الذكاء الاصطناعي',
+    h1: 'البحث الذكي',
+  },
+};
+
+// Internal-link anchor text per core service slug (hrefs are the existing
+// /services/<slug> URLs from DEFAULT_SEO_SERVICES, unchanged).
+const CORE_SERVICE_ANCHORS = {
+  'واجهات-زجاجية': 'تركيب واجهات زجاج سيكوريت بالرياض',
+  'قواطع-مكتبية': 'تركيب قواطع مكتبية زجاجية بالرياض',
+  'كبائن-شاور': 'تركيب كبائن شاور زجاج سيكوريت بالرياض',
+  'أبواب-زجاجية': 'تركيب أبواب زجاج سيكوريت بالرياض',
+  'درابزين-زجاجي': 'تركيب درابزين زجاجي بالرياض',
+  'مرايا-ديكورية': 'تفصيل وتركيب مرايا ديكورية بالرياض',
+  'زجاج-سيكوريت': 'تركيب زجاج سيكوريت بالرياض',
+  'تصاميم-خاصة': 'تصاميم زجاج خاصة بالرياض',
+};
+
+const ADMIN_ROUTE_SEGMENTS = new Set(['dashboard', 'admin', 'cms', 'login']);
+const INDEX_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+
+function escapeHtml(value) {
+  return escapeXml(value);
+}
+
+function safeDecodeSegment(segment) {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
+function humanizeSlug(slug) {
+  const clean = String(slug || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
+  // Keep UUID slugs intact as identifiers instead of shredding them into words.
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clean)) return clean;
+  return clean.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) || clean.slice(0, 160);
+}
+
+function resolveShellRoute(req, { forceNotFound = false } = {}) {
+  const segments = String(req.path || '/').split('/').filter(Boolean).map(safeDecodeSegment);
+  const normalizedPath = segments.length ? `/${segments.join('/')}` : '/';
+  const encodedPath = segments.length ? `/${segments.map((s) => encodeURIComponent(s)).join('/')}` : '/';
+
+  const notFound = {
+    status: 404,
+    title: 'الصفحة غير موجودة | 404',
+    description: 'شركة زجاج الرياض لتفصيل وتركيب الواجهات الزجاجية، زجاج سيكوريت، قواطع مكتبية، كبائن شاور، أبواب زجاج، درابزين ومرايا ديكورية بالرياض.',
+    h1: 'الصفحة غير موجودة',
+    canonicalPath: encodedPath,
+    robots: 'noindex',
+  };
+  if (forceNotFound) return notFound;
+
+  // Admin / CMS / login areas: still serve the shell so the app can boot,
+  // but keep them out of the index.
+  if (segments.length >= 1 && ADMIN_ROUTE_SEGMENTS.has(segments[0].toLowerCase())) {
+    const isLogin = segments[0].toLowerCase() === 'login';
+    return {
+      status: 200,
+      title: isLogin ? 'تسجيل الدخول | شركة زجاج الرياض' : 'لوحة التحكم | شركة زجاج الرياض',
+      description: 'منطقة إدارة موقع شركة زجاج الرياض.',
+      h1: isLogin ? 'تسجيل الدخول' : 'لوحة التحكم',
+      canonicalPath: encodedPath,
+      robots: 'noindex,nofollow',
+    };
+  }
+
+  // Home + known static pages (exact React titles/descriptions).
+  // /index.html is the home shell file, canonicalised to '/'.
+  const lowerPath = normalizedPath.toLowerCase();
+  const staticPage = lowerPath === '/index.html' ? STATIC_PAGE_SEO['/'] : STATIC_PAGE_SEO[lowerPath];
+  if (staticPage) {
+    return {
+      status: 200,
+      ...staticPage,
+      canonicalPath: lowerPath === '/index.html' ? '/' : lowerPath,
+      robots: INDEX_ROBOTS,
+    };
+  }
+
+  // Known DEFAULT_SEO_* detail pages, then unknown dynamic slugs under the
+  // same prefixes. An unknown slug is a legitimate CMS/dynamic URL, so it
+  // stays 200 with a canonical to itself -- never redirected or merged.
+  if (segments.length === 2 && ['services', 'portfolio', 'blog'].includes(segments[0].toLowerCase())) {
+    const prefix = segments[0].toLowerCase();
+    const slug = segments[1];
+    const detailCanonicalPath = `/${prefix}/${encodeURIComponent(slug)}`;
+    const catalog = prefix === 'services' ? DEFAULT_SEO_SERVICES : prefix === 'portfolio' ? DEFAULT_SEO_PROJECTS : DEFAULT_SEO_BLOGS;
+    const item = catalog.find((entry) => entry.slug === slug || normalizeSeoSlug(entry.slug) === normalizeSeoSlug(slug));
+    if (item) {
+      const canonicalPath = `/${prefix}/${encodeURIComponent(item.slug)}`;
+      if (prefix === 'services') {
+        return { status: 200, title: item.title, description: item.desc, h1: item.title, canonicalPath, robots: INDEX_ROBOTS };
+      }
+      if (prefix === 'portfolio') {
+        return {
+          status: 200,
+          title: item.title,
+          description: `${item.title} — ${item.category} في ${item.location}. من مشاريع شركة زجاج الرياض لتركيب زجاج سيكوريت بالرياض.`,
+          h1: item.title,
+          canonicalPath,
+          robots: INDEX_ROBOTS,
+        };
+      }
+      return {
+        status: 200,
+        title: item.title,
+        description: `${item.title} — دليل من مدونة شركة زجاج الرياض حول تركيب زجاج سيكوريت بالرياض.`,
+        h1: item.title,
+        canonicalPath,
+        robots: INDEX_ROBOTS,
+      };
+    }
+
+    const label = humanizeSlug(slug);
+    if (prefix === 'services') {
+      const title = /بالرياض$/.test(label) ? `${label} | شركة زجاج الرياض` : `${label} بالرياض | شركة زجاج الرياض`;
+      return {
+        status: 200,
+        title,
+        description: `${label} بالرياض لدى شركة زجاج الرياض: تركيب زجاج سيكوريت بالرياض للفلل والمحلات والمكاتب، مع معاينة وتوريد وتركيب.`,
+        h1: label,
+        canonicalPath: detailCanonicalPath,
+        robots: INDEX_ROBOTS,
+      };
+    }
+    if (prefix === 'portfolio') {
+      return {
+        status: 200,
+        title: `${label} | مشاريع شركة زجاج الرياض`,
+        description: `مشروع ${label} من مشاريع شركة زجاج الرياض لتركيب زجاج سيكوريت بالرياض.`,
+        h1: label,
+        canonicalPath: detailCanonicalPath,
+        robots: INDEX_ROBOTS,
+      };
+    }
+    return {
+      status: 200,
+      title: `${label} | مدونة زجاج الرياض`,
+      description: `${label} — مقال من مدونة شركة زجاج الرياض حول تركيب زجاج سيكوريت بالرياض.`,
+      h1: label,
+      canonicalPath: detailCanonicalPath,
+      robots: INDEX_ROBOTS,
+    };
+  }
+
+  // A single-segment /:slug is a legitimate dynamic page route.
+  if (segments.length === 1) {
+    const [slug] = segments;
+    // File-like names and reserved namespaces are not dynamic pages: a
+    // missing file must be a real 404, not a soft-404 page.
+    if (slug.includes('.') || slug.toLowerCase() === 'api' || slug.toLowerCase() === 'assets') return notFound;
+    const label = humanizeSlug(slug);
+    return {
+      status: 200,
+      title: `${label} | شركة زجاج الرياض`,
+      description: `${label} لدى شركة زجاج الرياض: تركيب زجاج سيكوريت بالرياض، واجهات زجاجية، كبائن شاور، قواطع مكتبية ومرايا ديكورية.`,
+      h1: label,
+      canonicalPath: encodedPath,
+      robots: INDEX_ROBOTS,
+    };
+  }
+
+  // Any other multi-segment path matches no known route pattern.
+  return notFound;
+}
+
+let cachedIndexHtml = { mtimeMs: -1, size: -1, html: '' };
+function readDistIndexHtml() {
+  const filePath = path.join(__dirname, 'dist', 'index.html');
+  const stat = fs.statSync(filePath);
+  if (cachedIndexHtml.mtimeMs !== stat.mtimeMs || cachedIndexHtml.size !== stat.size) {
+    cachedIndexHtml = { mtimeMs: stat.mtimeMs, size: stat.size, html: fs.readFileSync(filePath, 'utf8') };
+  }
+  return cachedIndexHtml.html;
+}
+
+function renderShellHtml(req, options = {}) {
+  const baseUrl = resolveBaseUrl();
+  const route = resolveShellRoute(req, options);
+  const canonical = `${baseUrl}${route.canonicalPath}`;
+
+  let html;
+  try {
+    html = readDistIndexHtml();
+  } catch (error) {
+    console.warn('dist/index.html unavailable, serving minimal shell:', error instanceof Error ? error.message : 'Unknown error');
+    html = '<!doctype html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="UTF-8" />\n<title></title>\n</head>\n<body>\n<div id="root"></div>\n</body>\n</html>';
+  }
+
+  // Self-referential URLs baked into the built shell (og:image, JSON-LD
+  // url/@id, ...) must name this deployment's origin, not the other site.
+  html = html.replace(/https?:\/\/(?:www\.)?glass-alriyad\.com/gi, () => baseUrl);
+
+  const insertIntoHead = (tag) => {
+    html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, () => `${tag}\n</head>`) : `${tag}\n${html}`;
+  };
+  const setTitle = (value) => {
+    const tag = `<title>${escapeHtml(value)}</title>`;
+    if (/<title>[\s\S]*?<\/title>/i.test(html)) html = html.replace(/<title>[\s\S]*?<\/title>/i, () => tag);
+    else insertIntoHead(tag);
+  };
+  const setMeta = (attr, key, value) => {
+    const tag = `<meta ${attr}="${key}" content="${escapeHtml(value)}" />`;
+    const pattern = new RegExp(`<meta\\s+[^>]*${attr}=["']${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["'][^>]*>`, 'i');
+    if (pattern.test(html)) html = html.replace(pattern, () => tag);
+    else insertIntoHead(tag);
+  };
+  const setCanonical = (value) => {
+    const tag = `<link rel="canonical" href="${escapeHtml(value)}" />`;
+    const pattern = /<link\s+[^>]*rel=["']canonical["'][^>]*>/i;
+    if (pattern.test(html)) html = html.replace(pattern, () => tag);
+    else insertIntoHead(tag);
+  };
+
+  setTitle(route.title);
+  setMeta('name', 'description', route.description);
+  setMeta('name', 'robots', route.robots);
+  setMeta('property', 'og:title', route.title);
+  setMeta('property', 'og:description', route.description);
+  setMeta('property', 'og:url', canonical);
+  setMeta('name', 'twitter:title', route.title);
+  setMeta('name', 'twitter:description', route.description);
+  setCanonical(canonical);
+
+  const coreServiceLinks = DEFAULT_SEO_SERVICES.map((service) => {
+    const href = `/services/${encodeURIComponent(service.slug)}`;
+    const anchor = CORE_SERVICE_ANCHORS[service.slug] || `${service.title} بالرياض`;
+    return `        <li><a href="${escapeHtml(href)}">${escapeHtml(anchor)}</a></li>`;
+  }).join('\n');
+  const contentBlock = [
+    '      <main>',
+    `        <h1>${escapeHtml(route.h1)}</h1>`,
+    `        <p>${escapeHtml(route.description)}</p>`,
+    '        <nav aria-label="خدمات شركة زجاج الرياض">',
+    '          <ul>',
+    coreServiceLinks,
+    '          </ul>',
+    '        </nav>',
+    '      </main>',
+  ].join('\n');
+
+  const rootOpen = html.match(/<div\s+id=["']root["']\s*>/i);
+  const bodyCloseIndex = html.toLowerCase().lastIndexOf('</body>');
+  if (rootOpen && bodyCloseIndex > rootOpen.index) {
+    const rootContentStart = rootOpen.index + rootOpen[0].length;
+    html = `${html.slice(0, rootContentStart)}\n${contentBlock}\n    </div>\n  ${html.slice(bodyCloseIndex)}`;
+  } else if (bodyCloseIndex >= 0) {
+    html = `${html.slice(0, bodyCloseIndex)}<div id="root">\n${contentBlock}\n</div>\n${html.slice(bodyCloseIndex)}`;
+  } else {
+    html = `${html}\n<div id="root">\n${contentBlock}\n</div>`;
+  }
+
+  return { status: route.status, html };
+}
+
 async function startServer() {
   const server = http.createServer(app);
   const setNoCacheHeaders = (res) => {
@@ -697,6 +1071,26 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
+    const sendShell = (req, res) => {
+      setNoCacheHeaders(res);
+      // Unmatched API paths stay API-shaped; defined /api routes above are
+      // registered first and never reach this fallback.
+      if (req.path === '/api' || req.path.startsWith('/api/')) {
+        return res.status(404).json({ error: 'غير موجود.' });
+      }
+      const { status, html } = renderShellHtml(req, {
+        forceNotFound: req.method !== 'GET' && req.method !== 'HEAD',
+      });
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.status(status).send(html);
+    };
+    // /index.html is the home shell, not a separate indexable URL: serve it
+    // through the same injection so its canonical is the home canonical
+    // instead of the raw built file.
+    app.use((req, res, next) => {
+      if ((req.method === 'GET' || req.method === 'HEAD') && req.path === '/index.html') return sendShell(req, res);
+      return next();
+    });
     // Hashed Vite assets can be cached forever safely because filenames change on every build.
     app.use('/assets', express.static(path.join(__dirname, 'dist', 'assets'), { maxAge: '1y', immutable: true }));
     // Never let express.static serve dist/index.html with maxAge=1h; validate non-hashed files every time.
@@ -712,10 +1106,10 @@ async function startServer() {
         }
       },
     }));
-    app.use((req, res) => {
-      setNoCacheHeaders(res);
-      res.sendFile(path.join(__dirname, 'dist', 'index.html'));
-    });
+    // SPA fallback with crawler-visible content: known/static/dynamic routes
+    // are 200 with their own canonical, unknown multi-segment paths and
+    // missing files are a real 404 (noindex), admin areas are noindex,nofollow.
+    app.use(sendShell);
   }
   server.listen(PORT, '0.0.0.0', () => console.log(`Server running on port ${PORT}`));
 }

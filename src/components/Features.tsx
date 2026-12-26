@@ -31,15 +31,15 @@ export default function Features() {
     const defaults: HighlightItem[] = [
       {
         icon: 'award',
-        label: isAr ? '+15 عاماً من التميز' : '+15 Years of Excellence',
+        label: isAr ? 'تميز في أعمال الزجاج المعماري' : 'Excellence in Architectural Glass',
       },
       {
         icon: 'calendar',
-        label: isAr ? '+250 مشروعاً فاخراً في الرياض' : '+250 Luxury Projects in Riyadh',
+        label: isAr ? 'تنفيذ في كل أحياء الرياض' : 'Installation Across All Riyadh Districts',
       },
       {
         icon: 'badge',
-        label: isAr ? 'ضمان وجودة معتمدة' : 'Certified Quality & Warranty',
+        label: isAr ? 'ضمان سنتان على التركيب والإكسسوارات' : 'Two-Year Installation & Accessories Warranty',
       },
     ];
 

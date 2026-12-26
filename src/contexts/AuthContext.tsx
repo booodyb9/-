@@ -35,7 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [isRecoveryMode, setIsRecoveryMode] = useState(false);
 
-  const verifyAdminRow = useCallback(async (userId: string | undefined, userEmail?: string | null): Promise<boolean> => {
+  const verifyAdminRow = useCallback(async (userId: string | undefined): Promise<boolean> => {
     if (!userId || !isSupabaseConfigured) return false;
     try {
       const checkPromise = supabase
@@ -49,24 +49,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       );
 
       const { data } = await Promise.race([checkPromise, timeoutPromise]);
-      if (data) return true;
-
-      // Attempt self-bootstrap only if RLS allows first-admin registration
-      if (userEmail) {
-        const { error: insertErr } = await supabase
-          .from('admins')
-          .insert({ user_id: userId, email: userEmail });
-        if (!insertErr) {
-          const { data: recheck } = await supabase
-            .from('admins')
-            .select('user_id')
-            .eq('user_id', userId)
-            .maybeSingle();
-          return Boolean(recheck);
-        }
-      }
-
-      return false;
+      // Admin membership is granted only by an existing row in `admins`
+      // (added by the owner in Supabase). Never self-bootstrap: a signed-in
+      // user must not be able to insert themselves as admin.
+      return Boolean(data);
     } catch (error) {
       console.error('Error checking admin status:', error);
       return false;
@@ -101,7 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(initialSession?.user ?? null);
 
         if (initialSession?.user) {
-          const adminOk = await verifyAdminRow(initialSession.user.id, initialSession.user.email);
+          const adminOk = await verifyAdminRow(initialSession.user.id);
           if (mounted) {
             setIsAdmin(adminOk);
             setLoading(false);
@@ -131,9 +117,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (nextSession?.user) {
         const uid = nextSession.user.id;
-        const uemail = nextSession.user.email;
         window.setTimeout(async () => {
-          const adminOk = await verifyAdminRow(uid, uemail);
+          const adminOk = await verifyAdminRow(uid);
           if (mounted) {
             setIsAdmin(adminOk);
             setLoading(false);
@@ -162,7 +147,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!error && data?.user) {
         setSession(data.session);
         setUser(data.user);
-        const adminOk = await verifyAdminRow(data.user.id, data.user.email);
+        const adminOk = await verifyAdminRow(data.user.id);
         setIsAdmin(adminOk);
         setLoading(false);
       }
@@ -185,7 +170,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!error && data?.session && data?.user) {
         setSession(data.session);
         setUser(data.user);
-        const adminOk = await verifyAdminRow(data.user.id, data.user.email);
+        const adminOk = await verifyAdminRow(data.user.id);
         setIsAdmin(adminOk);
       }
       return { error, needsConfirmation: Boolean(!error && data?.user && !data?.session) };
@@ -246,7 +231,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setUser(data.user);
             const isRec = hashType === 'recovery';
             if (isRec) setIsRecoveryMode(true);
-            const adminOk = await verifyAdminRow(data.user.id, data.user.email);
+            const adminOk = await verifyAdminRow(data.user.id);
             setIsAdmin(adminOk);
             return { error: null, recovery: isRec };
           }
@@ -267,7 +252,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               setUser(data.user);
               const isRec = linkType === 'recovery';
               if (isRec) setIsRecoveryMode(true);
-              const adminOk = await verifyAdminRow(data.user.id, data.user.email);
+              const adminOk = await verifyAdminRow(data.user.id);
               setIsAdmin(adminOk);
               return { error: null, recovery: isRec };
             }
@@ -299,7 +284,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!res.error && res.data?.user) {
         setSession(res.data.session);
         setUser(res.data.user);
-        const adminOk = await verifyAdminRow(res.data.user.id, res.data.user.email);
+        const adminOk = await verifyAdminRow(res.data.user.id);
         setIsAdmin(adminOk);
       }
 
@@ -324,7 +309,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshAdminStatus = useCallback(async () => {
     if (!user?.id) return false;
     setLoading(true);
-    const ok = await verifyAdminRow(user.id, user.email);
+    const ok = await verifyAdminRow(user.id);
     setIsAdmin(ok);
     setLoading(false);
     return ok;

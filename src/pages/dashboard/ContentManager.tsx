@@ -223,6 +223,7 @@ export const SECTIONS: Section[] = [
       { key: 'seoCanonical', label: 'SEO Canonical URL', type: 'text' },
       { key: 'seoImage', label: 'SEO OG Image', type: 'image' },
       { key: 'seoImageAlt', label: 'وصف صورة المشاركة (OG Image Alt)', type: 'text' },
+      { key: 'isHidden', label: 'إخفاء المقال مؤقتاً', type: 'boolean' },
       { key: 'seoNoIndex', label: 'منع الأرشفة (NoIndex)', type: 'boolean' },
     ],
   },
@@ -292,6 +293,62 @@ const modules = {
     ['link', 'clean'],
   ],
 };
+
+// seo_settings / social_links are edited as one-row / platform rows in the
+// array editor, but stored as plain objects — the shape src/lib/settings.ts
+// reads (defaultMetaTitle/defaultMetaDescription/defaultKeywords/ogImage and
+// {platform: url}). settings.ts also accepts the legacy array shape, and
+// objectToEditorBody below converts stored objects back to rows so the
+// editor reopens with the saved values instead of the defaults.
+function editorBodyToStoredBody(key: string, cleaned: any[]): string {
+  if (key === 'seo_settings') {
+    const row = cleaned.find((item) => item && typeof item === 'object') || {};
+    return JSON.stringify({
+      ...(row.id ? { id: row.id } : {}),
+      defaultMetaTitle: row.title ?? row.defaultMetaTitle ?? '',
+      defaultMetaDescription: row.description ?? row.defaultMetaDescription ?? '',
+      defaultKeywords: row.keywords ?? row.defaultKeywords ?? '',
+      ogImage: row.ogImage ?? '',
+    });
+  }
+  if (key === 'social_links') {
+    const links: Record<string, unknown> = {};
+    for (const item of cleaned) {
+      if (!item || typeof item !== 'object') continue;
+      const platform = String(item.platform || '').trim().toLowerCase();
+      const url = String(item.url || '').trim();
+      if (!platform || !url) continue;
+      links[platform] = item.icon ? { url, icon: item.icon } : url;
+    }
+    return JSON.stringify(links);
+  }
+  return JSON.stringify(cleaned);
+}
+
+function objectToEditorBody(key: string, body: string): string {
+  if (key !== 'seo_settings' && key !== 'social_links') return body;
+  const parsed = safeParseJson<unknown>(body, null);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return body;
+  const obj = parsed as Record<string, any>;
+  if (key === 'seo_settings') {
+    return JSON.stringify([
+      {
+        ...(obj.id ? { id: obj.id } : {}),
+        title: obj.defaultMetaTitle ?? obj.title ?? '',
+        description: obj.defaultMetaDescription ?? obj.description ?? '',
+        keywords: obj.defaultKeywords ?? obj.keywords ?? '',
+        ogImage: obj.ogImage ?? '',
+      },
+    ]);
+  }
+  return JSON.stringify(
+    Object.entries(obj).map(([platform, entry]) =>
+      entry && typeof entry === 'object'
+        ? { platform, url: entry.url ?? '', icon: entry.icon ?? '' }
+        : { platform, url: entry ?? '', icon: '' }
+    )
+  );
+}
 
 export default function ContentManager({ contents, fetchContents, token, filterKeys }: ContentManagerProps) {
   const { updateContent } = useContent();
@@ -363,7 +420,7 @@ export default function ContentManager({ contents, fetchContents, token, filterK
             const { _isDefault, ...rest } = item;
             return rest;
           });
-          bodyToSave = JSON.stringify(cleaned);
+          bodyToSave = editorBodyToStoredBody(editingContent.key, cleaned);
         }
       }
       await saveContent(editingContent.key, editingContent.title, editingContent.type, bodyToSave);
@@ -403,7 +460,17 @@ export default function ContentManager({ contents, fetchContents, token, filterK
   const handleEdit = useCallback(
     (key: string, title: string, type: SectionType) => {
       const existing = contents.find((c) => c.key === key);
-      const mergedBody = getMergedSectionBody(key, type, existing?.body);
+      // Stored seo_settings/social_links objects must reopen as editor rows;
+      // getMergedSectionBody only understands arrays and would otherwise
+      // fall back to the defaults, hiding the saved values.
+      const storedObjectBody =
+        existing?.body && (key === 'seo_settings' || key === 'social_links')
+          ? objectToEditorBody(key, existing.body)
+          : null;
+      const mergedBody =
+        storedObjectBody && storedObjectBody !== existing?.body
+          ? storedObjectBody
+          : getMergedSectionBody(key, type, existing?.body);
       setEditingKey(key);
       setEditingContent(
         existing

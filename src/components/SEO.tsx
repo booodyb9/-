@@ -49,11 +49,7 @@ export default function SEO({
   const location = useLocation();
   const settings = getSiteSettings(contents);
 
-  const origin =
-    typeof window !== 'undefined' && window.location.origin
-      ? window.location.origin
-      : String(settings.siteUrl || SITE_URL);
-  const baseUrl = String(settings.siteUrl || origin || SITE_URL).replace(/\/$/, '');
+  const baseUrl = String(settings.siteUrl || SITE_URL).replace(/\/$/, '');
   const cleanPath = location.pathname === '/' ? '' : location.pathname.replace(/\/$/, '');
   const url = `${baseUrl}${cleanPath || '/'}`;
 
