@@ -132,9 +132,9 @@ export function getSiteSettings(contents: Content[]): SiteSettings {
     ...site,
     // Empty strings saved in one place must not wipe values saved in the
     // other (site_settings vs seo_settings); site_settings wins when set.
-    defaultMetaTitle: firstNonEmpty(site.defaultMetaTitle, seo.defaultMetaTitle),
-    defaultMetaDescription: firstNonEmpty(site.defaultMetaDescription, seo.defaultMetaDescription),
-    defaultKeywords: firstNonEmpty(site.defaultKeywords, seo.defaultKeywords),
+    defaultMetaTitle: firstNonEmpty(site.defaultMetaTitle, seo.defaultMetaTitle, 'شركة زجاج الرياض | تركيب زجاج سيكوريت وواجهات بالرياض'),
+    defaultMetaDescription: firstNonEmpty(site.defaultMetaDescription, seo.defaultMetaDescription, 'تركيب زجاج سيكوريت بالرياض وواجهات زجاج سيكوريت وأبواب وكبائن شاور وقواطع مكتبية ودرابزين ومرايا، معاينة مجانية وضمان سنتان على التركيب والإكسسوارات. للتواصل 0510233706.'),
+    defaultKeywords: firstNonEmpty(site.defaultKeywords, seo.defaultKeywords, 'تركيب زجاج سيكوريت بالرياض, زجاج سيكوريت بالرياض, واجهات زجاج سيكوريت, أبواب زجاج سيكوريت, كبائن شاور, قواطع مكتبية زجاجية, درابزين زجاجي, مرايا ديكورية الرياض'),
     ogImage: firstNonEmpty(site.ogImage, seo.ogImage),
     twitterUrl: firstNonEmpty(site.twitterUrl, socialLinks.twitter),
     instagramUrl: firstNonEmpty(site.instagramUrl, socialLinks.instagram),
