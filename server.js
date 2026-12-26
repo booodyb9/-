@@ -23,8 +23,10 @@ function resolveBaseUrl() {
   // Never derive it from the request Host / forwarded host: behind the
   // hosting proxy that leaks the internal *.run.app origin into canonicals,
   // the sitemap, robots.txt and llms.txt. An explicit env override still wins.
-  const override = String(process.env.PUBLIC_SITE_URL || process.env.APP_URL || '').trim();
-  if (override) return override.replace(/\/+$/, '');
+  const override = String(process.env.PUBLIC_SITE_URL || process.env.APP_URL || '').trim().replace(/\/+$/, '');
+  // The hosting platform injects APP_URL with the internal *.run.app origin;
+  // never let that leak into canonicals/sitemap. Only a non-run.app override wins.
+  if (override && !/\.run\.app$/i.test(new URL(override).hostname)) return override;
   return 'https://riyadh-glass.ai.studio';
 }
 
