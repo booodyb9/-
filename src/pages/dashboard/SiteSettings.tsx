@@ -4,6 +4,8 @@ import { Save } from 'lucide-react';
 import { saveContent } from '../../lib/supabase';
 import { useContent } from '../../contexts/ContentContext';
 import { cmsToast } from '../../lib/cmsNotify';
+import { getSiteSettings } from '../../lib/settings';
+import { DEFAULT_SEO_SETTINGS } from '../../data/cmsDefaults';
 
 interface Props {
   contents: Content[];
@@ -16,12 +18,17 @@ export default function SiteSettings({ contents, fetchContents }: Props) {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const siteSettings = contents.find(c => c.key === 'site_settings');
-    if (siteSettings?.body) {
-      try {
-        setSettings(JSON.parse(siteSettings.body));
-      } catch (e) {}
-    }
+    const resolved = getSiteSettings(contents);
+    const defaultSeo = DEFAULT_SEO_SETTINGS[0];
+    setSettings({
+      ...resolved,
+      defaultMetaTitle: resolved.defaultMetaTitle || defaultSeo.title,
+      defaultMetaDescription: resolved.defaultMetaDescription || defaultSeo.description,
+      logoUrl: resolved.logoUrl || '/rg-logo-gold.png',
+      faviconUrl: resolved.faviconUrl || '/favicon.ico',
+      twitterUrl: resolved.twitterUrl || resolved.socialLinks?.twitter || '',
+      instagramUrl: resolved.instagramUrl || resolved.socialLinks?.instagram || '',
+    });
   }, [contents]);
 
   const handleSave = async () => {

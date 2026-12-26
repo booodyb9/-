@@ -85,24 +85,24 @@ export default function SmartLeadPrompt() {
   };
 
   return <div className="fixed bottom-24 left-4 sm:left-20 z-[87] max-w-[calc(100vw-2rem)]" dir="rtl">
-    <div className="w-[330px] max-w-full bg-white border border-gray-200 shadow-2xl rounded-2xl overflow-hidden text-gray-900">
+    <div className="w-[330px] max-w-full bg-[#FBF9F5] border border-[#C5A059]/35 shadow-2xl rounded-2xl overflow-hidden text-[#1A1D24]">
       <div className="p-4 flex gap-3 items-start">
-        <div className="w-10 h-10 rounded-full bg-sky-50 border border-sky-200 text-[#0284C7] flex items-center justify-center shrink-0"><MessageCircle className="w-5 h-5" /></div>
+        <div className="w-10 h-10 rounded-full bg-[#EFE9DE] border border-[#C5A059]/40 text-[#8C6D2E] flex items-center justify-center shrink-0"><MessageCircle className="w-5 h-5" /></div>
         <div className="flex-1 min-w-0">
-          <div className="font-bold text-[#0F172A] text-sm leading-snug">{ctx.text}</div>
-          {!expanded && !done && <button onClick={() => setExpanded(true)} className="text-[#0284C7] hover:text-[#0369A1] font-bold text-sm mt-2 transition-colors">نعم، تواصلوا معي</button>}
+          <div className="font-bold text-[#1A1D24] text-sm leading-snug">{ctx.text}</div>
+          {!expanded && !done && <button onClick={() => setExpanded(true)} className="text-[#8C6D2E] hover:text-[#6E5422] font-bold text-sm mt-2 transition-colors">نعم، تواصلوا معي</button>}
         </div>
-        <button onClick={() => setVisible(false)} aria-label="إغلاق" className="text-gray-400 hover:text-gray-700 transition-colors"><X className="w-4 h-4" /></button>
+        <button onClick={() => setVisible(false)} aria-label="إغلاق" className="text-[#524E46]/70 hover:text-[#1A1D24] transition-colors"><X className="w-4 h-4" /></button>
       </div>
-      {expanded && !done && <div className="border-t border-gray-100 p-4 space-y-2.5 bg-gray-50">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="الاسم (اختياري)" className="w-full rounded-xl px-3.5 py-2.5 text-sm bg-white border border-gray-200 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#0284C7]/20 focus:border-[#0284C7]" />
-        <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="رقم الجوال" dir="ltr" className="w-full rounded-xl px-3.5 py-2.5 text-sm text-right bg-white border border-gray-200 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#0284C7]/20 focus:border-[#0284C7]" />
+      {expanded && !done && <div className="border-t border-[#C5A059]/20 p-4 space-y-2.5 bg-[#F6F2EA]">
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="الاسم (اختياري)" className="w-full rounded-xl px-3.5 py-2.5 text-sm bg-white border border-[#C5A059]/30 text-[#1A1D24] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/25 focus:border-[#C5A059]" />
+        <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="رقم الجوال" dir="ltr" className="w-full rounded-xl px-3.5 py-2.5 text-sm text-right bg-white border border-[#C5A059]/30 text-[#1A1D24] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/25 focus:border-[#C5A059]" />
         {error && <div className="text-xs text-rose-600">{error}</div>}
         <div className="grid grid-cols-2 gap-2">
-          <button disabled={busy} onClick={() => submit(false)} className="bg-[#0284C7] hover:bg-[#0369A1] text-white rounded-xl py-2.5 text-sm font-bold disabled:opacity-50 transition-colors">طلب تواصل</button>
+          <button disabled={busy} onClick={() => submit(false)} className="rg-gold-btn rounded-xl py-2.5 text-sm font-bold disabled:opacity-50 transition-colors">طلب تواصل</button>
           <button disabled={busy} onClick={() => submit(true)} className="bg-[#25D366] hover:bg-[#1fb85a] text-white rounded-xl py-2.5 text-sm font-bold disabled:opacity-50 transition-colors">واتساب</button>
         </div>
-        <p className="text-[10px] text-gray-500">بالإرسال أنت تطلب من فريق الشركة التواصل معك بخصوص استفسارك.</p>
+        <p className="text-[10px] text-[#524E46]">بالإرسال أنت تطلب من فريق الشركة التواصل معك بخصوص استفسارك.</p>
       </div>}
       {done && <div className="border-t border-emerald-200 p-4 bg-emerald-50 text-emerald-700 text-sm font-bold">تم تسجيل طلبك بنجاح.</div>}
     </div>

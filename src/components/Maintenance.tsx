@@ -21,7 +21,7 @@ const tips = [
 
 export default function Maintenance() {
   return (
-    <section id="maintenance" className="py-24 bg-[#0F172A] text-white relative overflow-hidden">
+    <section id="maintenance" className="py-24 bg-[#1A1D24] text-white relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="flex flex-col lg:flex-row gap-14 items-center">
           <div className="lg:w-1/3">
@@ -31,18 +31,18 @@ export default function Maintenance() {
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-[#38bdf8] text-xs font-bold tracking-widest uppercase mb-4">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
+              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-[#C5A059]/40 text-[#E8CF8A] text-xs font-bold tracking-widest uppercase mb-4">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]" />
                 دليل العناية
               </span>
               <h3 className="text-3xl md:text-5xl font-extrabold mb-6 leading-tight text-white">
                 كيف تحافظ على لمعان الزجاج؟
               </h3>
-              <p className="text-slate-300 mb-8 leading-relaxed">
+              <p className="text-[#E6DFD2]/80 mb-8 leading-relaxed">
                 الزجاج النظيف والمشرق يضفي جمالاً على المساحة. اتبع هذه النصائح البسيطة للحفاظ على واجهات ونوافذ منزلك ومكتبك بأفضل حالة لأطول فترة ممكنة.
               </p>
 
-              <button className="bg-[#0284C7] hover:bg-[#0369A1] text-white flex items-center gap-3 px-8 py-4 rounded-2xl font-bold w-full sm:w-auto justify-center shadow-lg shadow-sky-600/20 transition-all">
+              <button className="rg-gold-btn flex items-center gap-3 px-8 py-4 rounded-2xl font-bold w-full sm:w-auto justify-center transition-all">
                 <Download className="h-5 w-5" />
                 <span>تحميل دليل العناية الشامل (PDF)</span>
               </button>
@@ -58,13 +58,13 @@ export default function Maintenance() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className={`bg-slate-800/70 border border-white/10 rounded-3xl p-7 ${index === 2 ? 'md:col-span-2' : ''}`}
+                  className={`bg-white/5 border border-[#C5A059]/25 rounded-3xl p-7 ${index === 2 ? 'md:col-span-2' : ''}`}
                 >
-                  <div className="w-12 h-12 rounded-xl bg-[#0284C7]/20 border border-[#38bdf8]/30 text-[#38bdf8] flex items-center justify-center mb-5">
+                  <div className="w-12 h-12 rounded-xl bg-[#C5A059]/20 border border-[#D4AF37]/40 text-[#E8CF8A] flex items-center justify-center mb-5">
                     {tip.icon}
                   </div>
                   <h4 className="text-xl font-bold mb-2.5 text-white">{tip.title}</h4>
-                  <p className="text-slate-300 leading-relaxed text-sm">
+                  <p className="text-[#E6DFD2]/75 leading-relaxed text-sm">
                     {tip.content}
                   </p>
                 </motion.div>
@@ -75,11 +75,11 @@ export default function Maintenance() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: 0.3 }}
-                className="bg-slate-800/70 border border-white/10 rounded-3xl p-7 flex-col justify-center items-center text-center md:col-span-2 lg:col-span-1 hidden md:flex lg:hidden"
+                className="bg-white/5 border border-[#C5A059]/25 rounded-3xl p-7 flex-col justify-center items-center text-center md:col-span-2 lg:col-span-1 hidden md:flex lg:hidden"
               >
-                <FileText className="h-10 w-10 mb-4 text-[#38bdf8]" />
+                <FileText className="h-10 w-10 mb-4 text-[#E8CF8A]" />
                 <h4 className="text-xl font-bold mb-2 text-white">استشارات مجانية</h4>
-                <p className="text-sm text-slate-300">فريقنا جاهز للإجابة على جميع استفساراتك حول الصيانة والعناية بالزجاج.</p>
+                <p className="text-sm text-[#E6DFD2]/75">فريقنا جاهز للإجابة على جميع استفساراتك حول الصيانة والعناية بالزجاج.</p>
               </motion.div>
             </div>
           </div>

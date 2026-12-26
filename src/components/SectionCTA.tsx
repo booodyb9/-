@@ -33,7 +33,7 @@ export default function SectionCTA() {
       </a>
       <a
         href={`tel:${phone}`}
-        className="flex items-center justify-center gap-2 bg-[#0284C7] hover:bg-[#0369A1] text-white px-8 py-4 font-bold text-base rounded-full shadow-lg shadow-sky-600/20 transition-all duration-300 transform hover:-translate-y-0.5"
+        className="rg-gold-btn flex items-center justify-center gap-2 px-8 py-4 font-bold text-base rounded-full transition-all duration-300 transform hover:-translate-y-0.5"
       >
         <Phone className="w-5 h-5" />
         {isAr ? 'اتصال' : 'Call Now'}

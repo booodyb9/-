@@ -19,7 +19,7 @@ export default function SafeQuill({ value = '', onChange, className = '', style,
         onChange={(event) => onChange?.(event.target.value)}
         placeholder={placeholder || 'اكتب المحتوى هنا...'}
         readOnly={readOnly}
-        className="w-full min-h-64 rounded-xl border border-slate-200 bg-white p-4 text-right leading-7 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 resize-y"
+        className="w-full min-h-64 rounded-xl border border-[#C5A059]/30 bg-white p-4 text-right leading-7 outline-none focus:border-[#C5A059] focus:ring-2 focus:ring-[#C5A059]/20 resize-y"
       />
       <p className="mt-2 text-xs text-slate-500">محرر متوافق مع React 19 والجوال. يدعم حفظ النص وHTML الموجود بدون تعطل لوحة التحكم.</p>
     </div>

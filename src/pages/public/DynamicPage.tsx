@@ -71,8 +71,8 @@ export default function DynamicPage() {
     return (
       <>
         <Navbar />
-        <main className="min-h-screen pt-32 flex items-center justify-center bg-gray-50">
-          <div className="w-12 h-12 border-4 border-[#0284C7] border-t-transparent rounded-full animate-spin"></div>
+        <main className="min-h-screen pt-32 flex items-center justify-center bg-[#FBF9F5]">
+          <div className="w-12 h-12 border-4 border-[#EFE9DE] border-t-[#C5A059] rounded-full animate-spin"></div>
         </main>
         <Footer />
       </>
@@ -84,12 +84,12 @@ export default function DynamicPage() {
       <>
         <SEO title="الصفحة غير موجودة | 404" />
         <Navbar />
-        <main className="min-h-screen pt-32 pb-16 px-4 flex flex-col items-center justify-center text-center bg-gray-50">
-          <div className="bg-white border border-gray-100 shadow-xl rounded-3xl px-8 py-12 sm:px-14 sm:py-16 max-w-lg w-full">
-            <div className="text-8xl sm:text-9xl font-extrabold text-[#0284C7] mb-4">404</div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A] mb-4">عذراً، الصفحة غير موجودة</h2>
-            <p className="text-gray-600 mb-8">يبدو أن الصفحة التي تبحث عنها قد تم نقلها أو حذفها، أو أن الرابط غير صحيح.</p>
-            <Link to="/" className="bg-[#0284C7] hover:bg-[#0369A1] text-white inline-flex items-center justify-center px-8 py-3.5 rounded-full font-bold shadow-lg shadow-sky-600/20 transition-all">العودة للرئيسية</Link>
+        <main className="min-h-screen pt-32 pb-16 px-4 flex flex-col items-center justify-center text-center bg-[#FBF9F5]">
+          <div className="bg-white border border-[#C5A059]/25 shadow-xl rounded-3xl px-8 py-12 sm:px-14 sm:py-16 max-w-lg w-full">
+            <div className="text-8xl sm:text-9xl font-extrabold rg-gold-text mb-4">404</div>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#1A1D24] mb-4">عذراً، الصفحة غير موجودة</h2>
+            <p className="text-[#524E46] mb-8">يبدو أن الصفحة التي تبحث عنها قد تم نقلها أو حذفها، أو أن الرابط غير صحيح.</p>
+            <Link to="/" className="rg-gold-btn inline-flex items-center justify-center px-8 py-3.5 rounded-full font-bold transition-all">العودة للرئيسية</Link>
           </div>
         </main>
         <Footer />
@@ -115,14 +115,14 @@ export default function DynamicPage() {
         {pageData.featuredImage && (
             <div className="w-full h-[40vh] md:h-[50vh] relative">
                 <img loading="lazy" decoding="async" src={pageData.featuredImage} alt={pageData.title || 'صورة'} className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-[#0F172A]/50 flex items-center justify-center">
+                <div className="absolute inset-0 bg-[#1A1D24]/55 flex items-center justify-center">
                     <h1 className="text-4xl md:text-5xl font-bold text-white px-4 text-center">{pageData.title}</h1>
                 </div>
             </div>
         )}
 
         {!pageData.featuredImage && (
-            <div className="bg-[#0F172A] py-16">
+            <div className="bg-[#1A1D24] py-16">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <h1 className="text-4xl font-bold text-white">{pageData.title}</h1>
                 </div>

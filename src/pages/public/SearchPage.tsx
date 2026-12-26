@@ -97,14 +97,14 @@ export default function SearchPage() {
     <>
       <SEO title="البحث الذكي | شركة زجاج الرياض" description="ابحث في خدمات ومقالات شركة زجاج الرياض باستخدام الذكاء الاصطناعي" />
       <Navbar />
-      <main className="min-h-screen pt-32 pb-20 bg-gray-50">
+      <main className="min-h-screen pt-32 pb-20 bg-[#FBF9F5]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8">
-            <h1 className="text-4xl font-extrabold text-[#0F172A] flex items-center justify-center gap-3">
+            <h1 className="text-4xl font-extrabold text-[#1A1D24] flex items-center justify-center gap-3">
               البحث الذكي
-              <Sparkles className="w-8 h-8 text-[#0284C7]" />
+              <Sparkles className="w-8 h-8 text-[#8C6D2E]" />
             </h1>
-            <p className="text-gray-600 mt-2">يفهم العبارات والمعاني للوصول لأفضل نتيجة</p>
+            <p className="text-[#524E46] mt-2">يفهم العبارات والمعاني للوصول لأفضل نتيجة</p>
           </div>
 
           <div className="relative mb-10">
@@ -113,36 +113,36 @@ export default function SearchPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="ابحث عن الخدمات، المشاريع، أو اسألنا..."
-              className="w-full pl-12 pr-6 py-4 rounded-2xl text-lg bg-white border border-gray-200 text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0284C7]/20 focus:border-[#0284C7]"
+              className="w-full pl-12 pr-6 py-4 rounded-2xl text-lg bg-white border border-[#C5A059]/30 text-[#1A1D24] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#C5A059]/25 focus:border-[#C5A059]"
             />
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-6 h-6" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#938978] w-6 h-6" />
             {isSearching && (
-              <Loader2 className="absolute right-4 top-1/2 -translate-y-1/2 text-[#0284C7] w-5 h-5 animate-spin" />
+              <Loader2 className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8C6D2E] w-5 h-5 animate-spin" />
             )}
           </div>
 
-          <div className="bg-white border border-gray-100 shadow-sm rounded-3xl p-6 sm:p-8">
+          <div className="bg-white border border-[#C5A059]/25 shadow-sm rounded-3xl p-6 sm:p-8">
             {query.length > 0 ? (
               resultsToDisplay.length > 0 ? (
                 <div>
                   {exactMatches.length === 0 && smartResults && smartResults.length > 0 && (
-                    <div className="mb-6 p-4 bg-sky-50 border border-sky-200 text-[#0284C7] rounded-2xl flex items-center gap-2 font-bold text-sm">
-                      <Sparkles className="w-4 h-4 text-[#0284C7]" />
+                    <div className="mb-6 p-4 bg-[#EFE9DE] border border-[#C5A059]/35 text-[#8C6D2E] rounded-2xl flex items-center gap-2 font-bold text-sm">
+                      <Sparkles className="w-4 h-4 text-[#8C6D2E]" />
                       لم نجد تطابقاً حرفياً، لكن هذه أقرب النتائج لما تقصده:
                     </div>
                   )}
                   <div className="space-y-3 text-right">
                     {resultsToDisplay.map((result: any, idx: number) => (
                       <Link key={idx} to={result.category === 'الأسئلة الشائعة' ? '/faq' : result.href} className="block group">
-                        <div className="bg-gray-50 hover:bg-sky-50/50 border border-gray-100 hover:border-sky-200 p-5 rounded-2xl transition-colors">
+                        <div className="bg-[#FBF9F5] hover:bg-[#EFE9DE]/70 border border-[#C5A059]/15 hover:border-[#C5A059]/45 p-5 rounded-2xl transition-colors">
                           <div className="flex items-center gap-3 mb-2">
-                            <span className="text-xs font-bold px-2.5 py-1 bg-sky-100 text-[#0284C7] rounded-full">
+                            <span className="text-xs font-bold px-2.5 py-1 bg-[#EFE9DE] text-[#8C6D2E] rounded-full">
                               {result.category}
                             </span>
-                            <h3 className="text-xl font-bold text-[#0F172A] group-hover:text-[#0284C7] transition-colors">{result.title}</h3>
+                            <h3 className="text-xl font-bold text-[#1A1D24] group-hover:text-[#8C6D2E] transition-colors">{result.title}</h3>
                           </div>
                           {result.description && (
-                            <p className="text-gray-600 line-clamp-2">{result.description}</p>
+                            <p className="text-[#524E46] line-clamp-2">{result.description}</p>
                           )}
                         </div>
                       </Link>
@@ -153,13 +153,13 @@ export default function SearchPage() {
                 <div className="text-center py-12">
                   {isSearching ? (
                     <div className="flex flex-col items-center gap-3">
-                      <Loader2 className="w-8 h-8 text-[#0284C7] animate-spin" />
-                      <p className="text-gray-600">الذكاء الاصطناعي يحلل طلبك...</p>
+                      <Loader2 className="w-8 h-8 text-[#8C6D2E] animate-spin" />
+                      <p className="text-[#524E46]">الذكاء الاصطناعي يحلل طلبك...</p>
                     </div>
                   ) : (
                     <div className="flex flex-col items-center gap-4">
-                      <p className="text-gray-600 text-lg">لم نتمكن من العثور على خدمات تطابق "{query}"</p>
-                      <button onClick={() => navigate('/contact')} className="bg-[#0284C7] hover:bg-[#0369A1] text-white inline-flex items-center gap-2 px-6 py-3 rounded-full font-bold transition-colors">
+                      <p className="text-[#524E46] text-lg">لم نتمكن من العثور على خدمات تطابق "{query}"</p>
+                      <button onClick={() => navigate('/contact')} className="rg-gold-btn inline-flex items-center gap-2 px-6 py-3 rounded-full font-bold transition-colors">
                         <MessageSquare className="w-5 h-5" />
                         لم تجد ما تبحث عنه؟ أرسل لنا طلبك
                       </button>
@@ -169,7 +169,7 @@ export default function SearchPage() {
               )
             ) : (
               <div className="text-center py-6">
-                <p className="text-gray-500">أدخل كلمة البحث في المربع أعلاه للبدء</p>
+                <p className="text-[#6B6357]">أدخل كلمة البحث في المربع أعلاه للبدء</p>
               </div>
             )}
           </div>

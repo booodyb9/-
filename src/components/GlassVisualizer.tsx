@@ -63,7 +63,7 @@ export default function GlassVisualizer() {
   const currentStyle = glassStyles.find(s => s.id === activeStyle)?.style || glassStyles[0].style;
 
   return (
-    <section className="py-24 bg-gray-50 relative overflow-hidden">
+    <section className="py-24 bg-[#F6F2EA] relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -73,16 +73,16 @@ export default function GlassVisualizer() {
           className="text-center max-w-3xl mx-auto mb-16"
         >
           {visualizerContent?.body ? (
-            <div className="prose prose-lg mx-auto text-gray-600" dangerouslySetInnerHTML={{ __html: visualizerContent.body }} />
+            <div className="prose prose-lg mx-auto text-[#524E46]" dangerouslySetInnerHTML={{ __html: visualizerContent.body }} />
           ) : (
             <>
-              <h2 className="text-[#0284C7] text-sm font-bold tracking-widest uppercase mb-4">
+              <h2 className="text-[#8C6D2E] text-sm font-bold tracking-widest uppercase mb-4">
                 {language === 'ar' ? 'المحاكي البصري' : 'Visualizer'}
               </h2>
-              <h3 className="text-3xl md:text-5xl font-extrabold text-[#0F172A] leading-tight">
+              <h3 className="text-3xl md:text-5xl font-extrabold text-[#1A1D24] leading-tight">
                 {language === 'ar' ? 'اكتشف أنواع الزجاج' : 'Explore Glass Types'}
               </h3>
-              <p className="text-gray-600 mt-6 leading-relaxed">
+              <p className="text-[#524E46] mt-6 leading-relaxed">
                 {language === 'ar'
                   ? 'شاهد الفرق بين أنواع الزجاج المختلفة وكيف تؤثر على الرؤية والإضاءة لتختار ما يناسب مساحتك.'
                   : 'See the difference between various glass types and how they affect visibility and lighting to choose what suits your space.'}
@@ -100,13 +100,13 @@ export default function GlassVisualizer() {
                 onClick={() => setActiveStyle(style.id)}
                 className={`p-4 rounded-2xl border transition-all flex items-center justify-between font-bold ${
                   activeStyle === style.id
-                    ? 'border-[#0284C7] bg-sky-50 text-[#0284C7] shadow-sm'
-                    : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:border-gray-300'
+                    ? 'border-[#C5A059] bg-[#EFE9DE] text-[#8C6D2E] shadow-sm'
+                    : 'border-[#C5A059]/20 bg-white text-[#1A1D24] hover:bg-[#FBF9F5] hover:border-[#C5A059]/45'
                 }`}
               >
                 <span>{language === 'ar' ? style.nameAr : style.nameEn}</span>
-                <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors ${activeStyle === style.id ? 'border-[#0284C7]' : 'border-gray-300'}`}>
-                  {activeStyle === style.id && <div className="w-2 h-2 bg-[#0284C7] rounded-full" />}
+                <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors ${activeStyle === style.id ? 'border-[#C5A059]' : 'border-[#CFC3AD]'}`}>
+                  {activeStyle === style.id && <div className="w-2 h-2 bg-[#C5A059] rounded-full" />}
                 </div>
               </button>
             ))}
@@ -154,8 +154,8 @@ export default function GlassVisualizer() {
                 <div className="absolute inset-0 shadow-[inset_0_0_50px_rgba(15,23,42,0.2)] pointer-events-none"></div>
               </div>
             </div>
-            <div className="mt-4 text-center text-sm text-gray-500 flex items-center justify-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#0284C7] animate-pulse"></span>
+            <div className="mt-4 text-center text-sm text-[#524E46] flex items-center justify-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#C5A059] animate-pulse"></span>
               {language === 'ar' ? 'صورة تفاعلية للمحاكاة' : 'Interactive Simulation Image'}
             </div>
           </div>

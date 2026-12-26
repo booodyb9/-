@@ -7,6 +7,7 @@ import type { Content, PortfolioProject } from './types';
 import { useContent } from '../../contexts/ContentContext';
 import { safeParseJson } from '../../lib/safeJson';
 import { cmsConfirm, cmsToast } from '../../lib/cmsNotify';
+import { mergePortfolioForCms } from '../../data/seoCatalog';
 
 interface BulkGalleryUploadProps {
   token: string | null;
@@ -23,7 +24,8 @@ const BulkGalleryUpload = memo(({ contents, fetchContents, fetchMedia }: BulkGal
 
   const projects = useMemo(() => {
     const row = contents.find((item) => item.key === 'premium_portfolio_projects');
-    return safeParseJson<PortfolioProject[]>(row?.body, []).filter((project) => !project.isHidden);
+    const raw = safeParseJson<PortfolioProject[]>(row?.body, []);
+    return mergePortfolioForCms(Array.isArray(raw) ? raw : []).filter((project: any) => !project.isHidden && !project.isDeleted);
   }, [contents]);
 
   const handleBulkUpload = useCallback(async (e: import('react').ChangeEvent<HTMLInputElement>) => {
@@ -77,7 +79,12 @@ const BulkGalleryUpload = memo(({ contents, fetchContents, fetchMedia }: BulkGal
 
     if (urls.length) {
       try {
-        const updatedProjects = projects.map((project) => project.id === target.id ? { ...project, galleryImages: [...(project.galleryImages || []), ...urls] } : project);
+        const updatedProjects = projects.map((project: any) => {
+          const { _isDefault, ...clean } = project;
+          return project.id === target.id
+            ? { ...clean, galleryImages: [...(clean.galleryImages || []), ...urls] }
+            : clean;
+        });
         const body = JSON.stringify(updatedProjects);
         await saveContent('premium_portfolio_projects', 'Premium Portfolio Projects', 'json', body);
         updateContent('premium_portfolio_projects', body);

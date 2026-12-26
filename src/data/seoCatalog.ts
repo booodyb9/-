@@ -1561,69 +1561,199 @@ export function findServiceInCatalogOrCms(
 }
 
 export function mergeServicesList(cmsServices: any[]): any[] {
+  const allCms = Array.isArray(cmsServices) ? cmsServices.filter(Boolean) : [];
   const result: any[] = [];
-  if (Array.isArray(cmsServices)) {
-    cmsServices
-      .filter((s) => s && !s.isHidden && s.title)
-      .forEach((s) => {
-        const lower = String(s.title).toLowerCase();
-        const def = DEFAULT_SERVICES_CATALOG.find((d) =>
+  allCms
+    .filter((s) => !s.isHidden && !s.isDeleted && s.title)
+    .forEach((s) => {
+      const lower = String(s.title).toLowerCase();
+      const def = DEFAULT_SERVICES_CATALOG.find(
+        (d) =>
+          d.id === s.id ||
+          normalizeSlug(d.slug) === normalizeSlug(s.slug || '') ||
           d.matchKeywords.some((kw) => lower.includes(kw))
-        );
-        result.push({
-          ...def,
-          ...s,
-          slug: s.slug || def?.slug || normalizeSlug(s.title),
-          image: s.image || def?.image || serviceFacadesImg,
-          imageAlt: s.imageAlt || s.altText || def?.imageAlt || s.title,
-        });
+      );
+      result.push({
+        ...def,
+        ...s,
+        slug: s.slug || def?.slug || normalizeSlug(s.title),
+        image: s.image || def?.image || serviceFacadesImg,
+        imageAlt: s.imageAlt || s.altText || def?.imageAlt || s.title,
       });
-  }
-  for (const def of DEFAULT_SERVICES_CATALOG) {
-    const exists = result.some((item) => {
-      const lower = String(item.title || '').toLowerCase();
-      return item.slug === def.slug || def.matchKeywords.some((kw) => lower.includes(kw));
     });
-    if (!exists) result.push(def);
+
+  for (const def of DEFAULT_SERVICES_CATALOG) {
+    const overriddenInCms = allCms.some((item) => {
+      const lower = String(item.title || '').toLowerCase();
+      return (
+        item.id === def.id ||
+        normalizeSlug(item.slug || '') === normalizeSlug(def.slug) ||
+        (lower && def.matchKeywords.some((kw) => lower.includes(kw)))
+      );
+    });
+    if (!overriddenInCms) result.push(def);
   }
   return result;
 }
 
+export function mergeServicesForCms(cmsServices: any[]): any[] {
+  const allCms = Array.isArray(cmsServices) ? cmsServices.filter(Boolean) : [];
+  const visible = allCms
+    .filter((s) => !s.isDeleted)
+    .map((s) => {
+      const lower = String(s.title || '').toLowerCase();
+      const def = DEFAULT_SERVICES_CATALOG.find(
+        (d) =>
+          d.id === s.id ||
+          normalizeSlug(d.slug) === normalizeSlug(s.slug || '') ||
+          (lower && d.matchKeywords.some((kw) => lower.includes(kw)))
+      );
+      return {
+        ...def,
+        ...s,
+        slug: s.slug || def?.slug || normalizeSlug(s.title || ''),
+        image: s.image || def?.image || serviceFacadesImg,
+        imageAlt: s.imageAlt || s.altText || def?.imageAlt || s.title || '',
+        imageTitle: s.imageTitle || s.seoImageTitle || def?.imageTitle || s.title || '',
+        imageDescription: s.imageDescription || def?.imageDescription || s.description || '',
+        galleryImages: normalizeGalleryImages(
+          s.galleryImages && (Array.isArray(s.galleryImages) ? s.galleryImages.length > 0 : true)
+            ? s.galleryImages
+            : def?.galleryImages || [],
+          def?.galleryImages,
+          s.title || def?.title
+        ),
+        relatedServices:
+          parseStringArray(s.relatedServices).length > 0
+            ? parseStringArray(s.relatedServices)
+            : def?.relatedServices || [],
+        relatedProjects:
+          parseStringArray(s.relatedProjects).length > 0
+            ? parseStringArray(s.relatedProjects)
+            : def?.relatedProjects || [],
+        relatedBlogs:
+          parseStringArray(s.relatedBlogs).length > 0
+            ? parseStringArray(s.relatedBlogs)
+            : def?.relatedBlogs || [],
+        faqs: Array.isArray(s.faqs) && s.faqs.length > 0 ? s.faqs : def?.faqs || [],
+      };
+    });
+
+  for (const def of DEFAULT_SERVICES_CATALOG) {
+    const existsInCms = allCms.some((item) => {
+      const lower = String(item.title || '').toLowerCase();
+      return (
+        item.id === def.id ||
+        normalizeSlug(item.slug || '') === normalizeSlug(def.slug) ||
+        (lower && def.matchKeywords.some((kw) => lower.includes(kw)))
+      );
+    });
+    if (!existsInCms) visible.push({ ...def, _isDefault: true });
+  }
+  return visible;
+}
+
 export function mergePortfolioList(cmsProjects: any[]): any[] {
-  const base = Array.isArray(cmsProjects) && cmsProjects.length > 0
-    ? cmsProjects.filter((p) => p && !p.isHidden)
-    : [];
-  const merged = [...base];
+  const allCms = Array.isArray(cmsProjects) ? cmsProjects.filter(Boolean) : [];
+  const merged = allCms.filter((p) => !p.isHidden && !p.isDeleted);
   for (const def of DEFAULT_PORTFOLIO_CATALOG) {
-    if (
-      !merged.some(
-        (p) =>
-          p.slug === def.slug ||
-          p.slug === def.legacySlug ||
-          p.id === def.id ||
-          normalizeSlug(p.title) === normalizeSlug(def.title)
-      )
-    ) {
+    const overriddenInCms = allCms.some(
+      (p) =>
+        p.slug === def.slug ||
+        p.slug === def.legacySlug ||
+        p.id === def.id ||
+        (p.title && normalizeSlug(p.title) === normalizeSlug(def.title))
+    );
+    if (!overriddenInCms) {
       merged.push(def);
     }
   }
   return merged.sort((a, b) => (a.order || 0) - (b.order || 0));
 }
 
-export function mergeBlogList(cmsPosts: any[]): any[] {
-  const base = Array.isArray(cmsPosts) && cmsPosts.length > 0 ? [...cmsPosts] : [];
-  const merged = base.map((p) => ({
-    ...p,
-    slug: p.slug || normalizeSlug(p.title),
-  }));
-  for (const def of DEFAULT_BLOG_CATALOG) {
-    const exists = merged.some(
+export function mergePortfolioForCms(cmsProjects: any[]): any[] {
+  const allCms = Array.isArray(cmsProjects) ? cmsProjects.filter(Boolean) : [];
+  const merged = allCms
+    .filter((p) => !p.isDeleted)
+    .map((p) => ({
+      ...p,
+      slug: p.slug || normalizeSlug(p.title || ''),
+    }));
+  for (const def of DEFAULT_PORTFOLIO_CATALOG) {
+    const existsInCms = allCms.some(
       (p) =>
         p.slug === def.slug ||
         p.slug === def.legacySlug ||
-        normalizeSlug(p.title) === normalizeSlug(def.title)
+        p.id === def.id ||
+        (p.title && normalizeSlug(p.title) === normalizeSlug(def.title))
     );
-    if (!exists) merged.push(def);
+    if (!existsInCms) {
+      merged.push({ ...def, _isDefault: true });
+    }
+  }
+  return merged.sort((a, b) => (a.order || 0) - (b.order || 0));
+}
+
+export function mergeBlogList(cmsPosts: any[]): any[] {
+  const allCms = Array.isArray(cmsPosts) ? cmsPosts.filter(Boolean) : [];
+  const merged = allCms
+    .filter((p) => !p.isHidden && !p.isDeleted && p.title)
+    .map((p) => ({
+      ...p,
+      slug: p.slug || normalizeSlug(p.title),
+    }));
+  for (const def of DEFAULT_BLOG_CATALOG) {
+    const overriddenInCms = allCms.some(
+      (p) =>
+        p.id === def.id ||
+        p.slug === def.slug ||
+        p.slug === def.legacySlug ||
+        (p.title && normalizeSlug(p.title) === normalizeSlug(def.title))
+    );
+    if (!overriddenInCms) merged.push(def);
+  }
+  return merged;
+}
+
+export function mergeBlogForCms(cmsPosts: any[]): any[] {
+  const allCms = Array.isArray(cmsPosts) ? cmsPosts.filter(Boolean) : [];
+  const merged = allCms
+    .filter((p) => !p.isDeleted)
+    .map((p) => {
+      const def = DEFAULT_BLOG_CATALOG.find(
+        (d) =>
+          d.id === p.id ||
+          d.slug === p.slug ||
+          d.legacySlug === p.slug ||
+          (p.title && normalizeSlug(d.title) === normalizeSlug(p.title))
+      );
+      return {
+        ...def,
+        ...p,
+        slug: p.slug || def?.slug || normalizeSlug(p.title || ''),
+        imageAlt: p.imageAlt || p.altText || def?.imageAlt || p.title || '',
+        imageTitle: p.imageTitle || p.seoImageTitle || def?.imageTitle || p.title || '',
+        imageDescription: p.imageDescription || def?.imageDescription || p.excerpt || '',
+        relatedServices:
+          parseStringArray(p.relatedServices).length > 0
+            ? parseStringArray(p.relatedServices)
+            : def?.relatedServices || [],
+        relatedProjects:
+          parseStringArray(p.relatedProjects).length > 0
+            ? parseStringArray(p.relatedProjects)
+            : def?.relatedProjects || [],
+        faqs: Array.isArray(p.faqs) && p.faqs.length > 0 ? p.faqs : def?.faqs || [],
+      };
+    });
+  for (const def of DEFAULT_BLOG_CATALOG) {
+    const existsInCms = allCms.some(
+      (p) =>
+        p.id === def.id ||
+        p.slug === def.slug ||
+        p.slug === def.legacySlug ||
+        (p.title && normalizeSlug(p.title) === normalizeSlug(def.title))
+    );
+    if (!existsInCms) merged.push({ ...def, _isDefault: true });
   }
   return merged;
 }

@@ -1,11 +1,11 @@
 import { memo, useState, useCallback, useMemo } from 'react';
-import { Edit3, Save } from 'lucide-react';
+import { Edit3, Save, RotateCcw } from 'lucide-react';
 import SafeQuill from '../../components/SafeQuill';
 import { Content } from './types';
 import ArrayEditor, { ArrayFieldSchema } from './ArrayEditor';
 import { useContent } from '../../contexts/ContentContext';
 import { saveContent } from '../../lib/supabase';
-import { cmsToast } from '../../lib/cmsNotify';
+import { cmsConfirm, cmsToast } from '../../lib/cmsNotify';
 import { safeParseJson } from '../../lib/safeJson';
 import {
   DEFAULT_SERVICES_CATALOG,
@@ -13,6 +13,11 @@ import {
   DEFAULT_BLOG_CATALOG,
   normalizeSlug,
 } from '../../data/seoCatalog';
+import {
+  getDefaultSectionBody,
+  getMergedSectionBody,
+  getSectionStatus,
+} from '../../data/cmsDefaults';
 import type { RelationOption } from './RelationPicker';
 
 interface ContentManagerProps {
@@ -349,8 +354,20 @@ export default function ContentManager({ contents, fetchContents, token, filterK
     if (!editingContent) return;
     setSavingContent(true);
     try {
-      await saveContent(editingContent.key, editingContent.title, editingContent.type, editingContent.body);
-      updateContent(editingContent.key, editingContent.body);
+      let bodyToSave = editingContent.body || '';
+      if (editingContent.type === 'array') {
+        const parsed = safeParseJson<any[]>(bodyToSave, []);
+        if (Array.isArray(parsed)) {
+          const cleaned = parsed.map((item) => {
+            if (!item || typeof item !== 'object') return item;
+            const { _isDefault, ...rest } = item;
+            return rest;
+          });
+          bodyToSave = JSON.stringify(cleaned);
+        }
+      }
+      await saveContent(editingContent.key, editingContent.title, editingContent.type, bodyToSave);
+      updateContent(editingContent.key, bodyToSave);
       fetchContents();
       setEditingKey(null);
       setEditingContent(null);
@@ -365,18 +382,39 @@ export default function ContentManager({ contents, fetchContents, token, filterK
     }
   }, [editingContent, fetchContents, updateContent]);
 
+  const handleRestoreDefaults = useCallback(
+    async (section: Section) => {
+      const def = getDefaultSectionBody(section.key);
+      if (!def) {
+        cmsToast('لا يوجد محتوى افتراضي مسجل لهذا القسم.', 'info');
+        return;
+      }
+      const ok = await cmsConfirm(
+        `هل تريد استعادة المحتوى الفعلي الافتراضي لقسم "${section.title}" داخل المحرر؟ يمكنك مراجعته ثم الضغط على حفظ التغييرات.`,
+        { confirmText: 'استعادة الافتراضي', danger: false }
+      );
+      if (!ok) return;
+      setEditingContent((prev) => (prev ? { ...prev, body: def } : prev));
+      cmsToast('تمت استعادة المحتوى الافتراضي داخل المحرر. اضغط "حفظ التغييرات" لتثبيته.', 'info');
+    },
+    []
+  );
+
   const handleEdit = useCallback(
     (key: string, title: string, type: SectionType) => {
       const existing = contents.find((c) => c.key === key);
+      const mergedBody = getMergedSectionBody(key, type, existing?.body);
       setEditingKey(key);
       setEditingContent(
-        existing || {
-          id: Date.now().toString(),
-          key,
-          title,
-          body: type === 'array' ? '[]' : '',
-          type,
-        }
+        existing
+          ? { ...existing, body: mergedBody }
+          : {
+              id: Date.now().toString(),
+              key,
+              title,
+              body: mergedBody,
+              type,
+            }
       );
     },
     [contents]
@@ -384,15 +422,28 @@ export default function ContentManager({ contents, fetchContents, token, filterK
 
   const EditorComponent = memo(({ section }: { section: Section }) => {
     if (editingKey !== section.key || !editingContent) return null;
+    const hasDefault = Boolean(getDefaultSectionBody(section.key));
 
     return (
       <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
-        <h4 className="font-bold text-gray-800 mb-4 flex justify-between items-center">
-          تحرير: {section.title}
-          <button onClick={() => setEditingKey(null)} className="text-gray-500 hover:text-gray-700 text-sm">
-            إلغاء
-          </button>
-        </h4>
+        <div className="font-bold text-gray-800 mb-4 flex flex-wrap justify-between items-center gap-2">
+          <span>تحرير: {section.title}</span>
+          <div className="flex items-center gap-2">
+            {hasDefault && (
+              <button
+                type="button"
+                onClick={() => handleRestoreDefaults(section)}
+                className="text-amber-700 hover:bg-amber-50 border border-amber-200 px-3 py-1 rounded-md text-xs font-bold flex items-center gap-1.5 transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                استعادة المحتوى الافتراضي
+              </button>
+            )}
+            <button onClick={() => setEditingKey(null)} className="text-gray-500 hover:text-gray-700 text-sm px-2 py-1">
+              إلغاء
+            </button>
+          </div>
+        </div>
 
         {section.type === 'rich_text' ? (
           <div className="bg-white" dir="ltr">
@@ -432,10 +483,15 @@ export default function ContentManager({ contents, fetchContents, token, filterK
 
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-      <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 mb-6">
-        <Edit3 className="w-5 h-5 text-[#0284C7]" />
-        إدارة محتوى الموقع والـ SEO والربط الداخلي
-      </h2>
+      <div className="mb-6">
+        <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+          <Edit3 className="w-5 h-5 text-[#0284C7]" />
+          إدارة محتوى الموقع والـ SEO والربط الداخلي
+        </h2>
+        <p className="text-xs text-gray-500 mt-1">
+          يتم تحميل جميع النصوص والقوائم المعروضة فعلياً في الموقع تلقائياً داخل المحرر لتتمكن من تعديلها أو إخفائها أو استبدالها مباشرة.
+        </p>
+      </div>
       {successMessage && (
         <div className="bg-green-50 text-green-700 p-4 rounded-md mb-6 font-bold border border-green-200">
           {successMessage}
@@ -443,33 +499,53 @@ export default function ContentManager({ contents, fetchContents, token, filterK
       )}
 
       <div className="space-y-4">
-        {sectionsToRender.map((section) => (
-          <div
-            key={section.key}
-            className="border border-gray-100 rounded-lg p-4 hover:border-[#0284C7]/30 transition-colors"
-          >
-            <div className="flex justify-between items-center gap-3">
-              <div>
-                <h3 className="font-bold text-gray-800">{section.title}</h3>
-                <p className="text-sm text-gray-500 mt-1">
-                  المعرف: <code className="bg-gray-100 px-1 rounded text-[#0284C7]">{section.key}</code>
-                </p>
+        {sectionsToRender.map((section) => {
+          const status = getSectionStatus(section.key, section.type, contents);
+          return (
+            <div
+              key={section.key}
+              className="border border-gray-100 rounded-lg p-4 hover:border-[#0284C7]/30 transition-colors"
+            >
+              <div className="flex justify-between items-center gap-3">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-bold text-gray-800">{section.title}</h3>
+                    {status.source === 'db' && (
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        محفوظ {section.type === 'array' ? `(${status.count})` : ''}
+                      </span>
+                    )}
+                    {status.source === 'merged' && (
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                        مدمج ({status.count})
+                      </span>
+                    )}
+                    {status.source === 'default' && (
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                        محتوى فعلي افتراضي {section.type === 'array' ? `(${status.count})` : ''}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-sm text-gray-500 mt-1">
+                    المعرف: <code className="bg-gray-100 px-1 rounded text-[#0284C7]">{section.key}</code>
+                  </p>
+                </div>
+
+                {editingKey !== section.key && (
+                  <button
+                    onClick={() => handleEdit(section.key, section.title, section.type)}
+                    className="text-[#0284C7] hover:bg-[#0284C7]/10 px-3 py-1.5 rounded-md transition-colors flex items-center gap-2 text-sm font-bold shrink-0"
+                  >
+                    <Edit3 className="w-4 h-4" />
+                    تحرير
+                  </button>
+                )}
               </div>
 
-              {editingKey !== section.key && (
-                <button
-                  onClick={() => handleEdit(section.key, section.title, section.type)}
-                  className="text-[#0284C7] hover:bg-[#0284C7]/10 px-3 py-1.5 rounded-md transition-colors flex items-center gap-2 text-sm font-bold shrink-0"
-                >
-                  <Edit3 className="w-4 h-4" />
-                  تحرير
-                </button>
-              )}
+              <EditorComponent section={section} />
             </div>
-
-            <EditorComponent section={section} />
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

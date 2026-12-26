@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, Edit2, Trash2, Eye, EyeOff, Star, Copy, Upload, X, Sparkles, Loader2, Save } from 'lucide-react';
+import { Plus, Edit2, Trash2, Eye, EyeOff, Star, Copy, Upload, X, Sparkles, Loader2, Save, RotateCcw } from 'lucide-react';
 import imageCompression from 'browser-image-compression';
 import { v4 as uuidv4 } from 'uuid';
 import { supabase, saveContent } from '../../lib/supabase';
@@ -11,11 +11,15 @@ import GalleryImagesEditor from './GalleryImagesEditor';
 import RelationPicker, { RelationOption } from './RelationPicker';
 import {
   DEFAULT_SERVICES_CATALOG,
+  DEFAULT_PORTFOLIO_CATALOG,
   DEFAULT_BLOG_CATALOG,
+  mergePortfolioForCms,
   normalizeGalleryImages,
   normalizeSlug,
   parseStringArray,
 } from '../../data/seoCatalog';
+
+type CmsPortfolioProject = PortfolioProject & { _isDefault?: boolean; isDeleted?: boolean };
 
 interface Props {
   contents: Content[];
@@ -77,14 +81,16 @@ const emptyProject = (): PortfolioProject => ({
 export default function PortfolioManagerV2({ contents, fetchContents, token }: Props) {
   const { updateContent, refreshContent } = useContent();
   const row = contents.find((item) => item.key === 'premium_portfolio_projects');
-  const [projects, setProjects] = useState<PortfolioProject[]>([]);
-  const [editing, setEditing] = useState<PortfolioProject | null>(null);
+  const [projects, setProjects] = useState<CmsPortfolioProject[]>([]);
+  const [editing, setEditing] = useState<CmsPortfolioProject | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState('');
   const [aiBusy, setAiBusy] = useState('');
 
   useEffect(() => {
-    setProjects(safeParseJson<PortfolioProject[]>(row?.body, []).sort((a, b) => (a.order || 0) - (b.order || 0)));
+    const raw = safeParseJson<CmsPortfolioProject[]>(row?.body, []);
+    const merged = mergePortfolioForCms(Array.isArray(raw) ? raw : []);
+    setProjects(merged.sort((a: any, b: any) => (a.order || 0) - (b.order || 0)));
   }, [row?.body]);
 
   const serviceOptions: RelationOption[] = useMemo(() => {
@@ -120,16 +126,19 @@ export default function PortfolioManagerV2({ contents, fetchContents, token }: P
     [editing, projects]
   );
 
-  const persist = async (next: PortfolioProject[]) => {
+  const persist = async (next: CmsPortfolioProject[], successMessage?: string) => {
     setSaving(true);
     try {
-      const normalized = next.map((project, index) => ({ ...project, order: index }));
+      const normalized = next.map((project, index) => {
+        const { _isDefault, ...clean } = project;
+        return { ...clean, order: index };
+      });
       const body = JSON.stringify(normalized);
       await saveContent('premium_portfolio_projects', 'Premium Portfolio Projects', 'json', body);
-      setProjects(normalized);
+      setProjects(mergePortfolioForCms(normalized).sort((a: any, b: any) => (a.order || 0) - (b.order || 0)));
       updateContent('premium_portfolio_projects', body);
       await Promise.all([fetchContents(), refreshContent()]);
-      cmsToast('تم حفظ المشاريع وتحديث خريطة الموقع التلقائية بنجاح.', 'success');
+      cmsToast(successMessage || 'تم حفظ المشاريع وتحديث خريطة الموقع التلقائية بنجاح.', 'success');
       return true;
     } catch (error) {
       console.error(error);
@@ -265,12 +274,51 @@ export default function PortfolioManagerV2({ contents, fetchContents, token }: P
     persist([...projects, copy]);
   };
 
-  const remove = async (project: PortfolioProject) => {
-    const ok = await cmsConfirm(`هل تريد حذف مشروع "${project.title}"؟`, {
+  const rawSavedProjects = useMemo(() => {
+    const parsed = safeParseJson<CmsPortfolioProject[]>(row?.body, []);
+    return Array.isArray(parsed) ? parsed : [];
+  }, [row?.body]);
+
+  const remove = async (project: CmsPortfolioProject) => {
+    const ok = await cmsConfirm(`هل تريد حذف مشروع "${project.title}" نهائياً من الموقع؟`, {
       confirmText: 'حذف المشروع',
       danger: true,
     });
-    if (ok) persist(projects.filter((p) => p.id !== project.id));
+    if (!ok) return;
+    const isDefaultCatalog = DEFAULT_PORTFOLIO_CATALOG.some(
+      (d) => d.id === project.id || normalizeSlug(d.slug) === normalizeSlug(project.slug)
+    );
+    if (isDefaultCatalog) {
+      const without = rawSavedProjects.filter(
+        (p) => p.id !== project.id && normalizeSlug(p.slug) !== normalizeSlug(project.slug)
+      );
+      const tombstone: CmsPortfolioProject = {
+        ...project,
+        isHidden: true,
+        isDeleted: true,
+      };
+      await persist([...without, tombstone], 'تم حذف المشروع وإزالته من الموقع بنجاح.');
+    } else {
+      const next = projects.filter((p) => p.id !== project.id);
+      await persist(next, 'تم حذف المشروع بنجاح.');
+    }
+  };
+
+  const handleRestoreDefaults = async () => {
+    const ok = await cmsConfirm('هل تريد استعادة جميع المشاريع الافتراضية المعروضة وإظهارها مجدداً؟', {
+      confirmText: 'استعادة المشاريع',
+      danger: false,
+    });
+    if (!ok) return;
+    const customOnly = rawSavedProjects.filter(
+      (p) =>
+        !p.isDeleted &&
+        !DEFAULT_PORTFOLIO_CATALOG.some(
+          (d) => d.id === p.id || normalizeSlug(d.slug) === normalizeSlug(p.slug)
+        )
+    );
+    const mergedAll = [...DEFAULT_PORTFOLIO_CATALOG.map((d) => ({ ...d, isHidden: false, isDeleted: false } as CmsPortfolioProject)), ...customOnly];
+    await persist(mergedAll, 'تمت استعادة جميع المشاريع الافتراضية وحفظها بنجاح.');
   };
 
   if (editing) {
@@ -523,23 +571,48 @@ export default function PortfolioManagerV2({ contents, fetchContents, token }: P
             تحكم كامل بالمشاريع، معارض الصور WebP، الـ Alt/الوصف، ربط الخدمات، وتحديث خريطة الموقع تلقائياً.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setEditing({ ...emptyProject(), order: projects.length })}
-          className="bg-[#0284C7] hover:bg-[#0369A1] text-white px-5 py-2.5 rounded-xl font-bold flex gap-2 items-center w-fit transition-colors"
-        >
-          <Plus className="w-5 h-5" />
-          إضافة مشروع
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => persist(projects, 'تمت مزامنة وحفظ جميع المشاريع بنجاح.')}
+            className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl font-bold flex gap-2 items-center text-sm transition-colors disabled:opacity-50"
+          >
+            <Save className="w-4 h-4" />
+            حفظ ومزامنة الكل
+          </button>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={handleRestoreDefaults}
+            className="border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 px-4 py-2.5 rounded-xl font-bold flex gap-2 items-center text-sm transition-colors disabled:opacity-50"
+          >
+            <RotateCcw className="w-4 h-4" />
+            استعادة الافتراضي
+          </button>
+          <button
+            type="button"
+            onClick={() => setEditing({ ...emptyProject(), order: projects.length })}
+            className="bg-[#0284C7] hover:bg-[#0369A1] text-white px-5 py-2.5 rounded-xl font-bold flex gap-2 items-center w-fit transition-colors"
+          >
+            <Plus className="w-5 h-5" />
+            إضافة مشروع
+          </button>
+        </div>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {projects.map((project) => (
           <div key={project.id} className="border rounded-2xl overflow-hidden bg-white hover:shadow-md transition-shadow">
-            <div className="aspect-video bg-gray-100">
+            <div className="aspect-video bg-gray-100 relative">
               {project.coverImage ? (
                 <img src={project.coverImage} alt={project.imageAlt || project.title} className="w-full h-full object-cover" />
               ) : (
                 <div className="h-full flex items-center justify-center text-gray-400">بدون صورة</div>
+              )}
+              {project._isDefault && (
+                <span className="absolute top-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50/95 text-amber-800 border border-amber-200 shadow-sm">
+                  محتوى فعلي افتراضي
+                </span>
               )}
             </div>
             <div className="p-4">

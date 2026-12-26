@@ -39,11 +39,11 @@ export default function PageProgressBar() {
   return (
     <div className="fixed top-0 left-0 right-0 z-[99999] pointer-events-none" dir="ltr">
       <div
-        className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0284C7] via-[#38BDF8] to-[#0284C7] origin-left will-change-transform"
+        className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#8C6D2E] via-[#D4AF37] to-[#C5A059] origin-left will-change-transform"
         style={{ transform: `scaleX(${scrollProgress})` }}
       />
       <div
-        className={`absolute top-0 left-0 right-0 h-1.5 bg-[#38BDF8] origin-left shadow-[0_0_15px_rgba(56,189,248,0.8)] transition-all duration-500 ease-out ${
+        className={`absolute top-0 left-0 right-0 h-1.5 bg-[#D4AF37] origin-left shadow-[0_0_15px_rgba(212,175,55,0.65)] transition-all duration-500 ease-out ${
           isNavigating ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0 duration-200'
         }`}
       />

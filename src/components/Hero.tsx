@@ -333,7 +333,12 @@ export default function Hero() {
           {heroContent?.body ? (
             <div
               className="mb-5 text-[#1A1D24] [&_h1]:text-3xl sm:[&_h1]:text-4xl lg:[&_h1]:text-[48px] [&_h1]:font-extrabold [&_h1]:leading-[1.18] [&_h1]:mb-3 [&_p]:text-sm sm:[&_p]:text-base [&_p]:text-[#3E3B36] [&_p]:leading-relaxed [&_p]:max-w-xl"
-              dangerouslySetInnerHTML={{ __html: heroContent.body }}
+              dangerouslySetInnerHTML={{
+                __html: String(heroContent.body)
+                  .replace(/#0284c7|#0369a1|#0ea5e9|#38bdf8|#2b8bbf/gi, '#8C6D2E')
+                  .replace(/text-\[#0284c7\]|text-\[#0369a1\]|text-sky-\d+/gi, 'text-[#8C6D2E]')
+                  .replace(/bg-\[#0284c7\]|bg-\[#0369a1\]|bg-sky-\d+/gi, 'bg-[#C5A059]'),
+              }}
             />
           ) : (
             <>
