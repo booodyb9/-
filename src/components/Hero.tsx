@@ -206,7 +206,7 @@ export default function Hero() {
           className="absolute inset-0 w-full h-full will-change-transform"
         >
           <AnimatePresence mode="wait">
-            <motion.img
+            <motion.img width={1200} height={800}
               key={`${activeSlide.url}-${safeIndex}`}
               src={activeSlide.url}
               alt={activeSlide.alt}
@@ -289,7 +289,7 @@ export default function Hero() {
           </div>
 
           {slides.length > 1 && (
-            <div className="flex items-center gap-1.5 shrink-0 pb-1" role="tablist" aria-label={isAr ? 'شرائح الأعمال' : 'Project slides'}>
+            <div className="flex items-center shrink-0 -mb-4" role="tablist" aria-label={isAr ? 'شرائح الأعمال' : 'Project slides'}>
               {slides.map((_, idx) => (
                 <button
                   key={idx}
@@ -298,12 +298,16 @@ export default function Hero() {
                   aria-selected={idx === safeIndex}
                   aria-label={`${isAr ? 'شريحة' : 'Slide'} ${idx + 1}`}
                   onClick={() => setCurrentIndex(idx)}
-                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                    idx === safeIndex
-                      ? 'w-6 bg-[#B59044] shadow-sm'
-                      : 'w-1.5 bg-[#1A1D24]/30 hover:bg-[#B59044]/75'
-                  }`}
-                />
+                  className="flex h-11 min-w-8 items-center justify-center px-1 cursor-pointer"
+                >
+                  <span
+                    className={`block h-1.5 rounded-full transition-all duration-300 ${
+                      idx === safeIndex
+                        ? 'w-6 bg-[#B59044] shadow-sm'
+                        : 'w-1.5 bg-[#1A1D24]/30 hover:bg-[#B59044]/75'
+                    }`}
+                  />
+                </button>
               ))}
             </div>
           )}

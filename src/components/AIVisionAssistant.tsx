@@ -246,7 +246,7 @@ export default function AIVisionAssistant({ onClose }: { onClose: () => void }) 
                 ) : (
                   <div className="w-full">
                     <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-[#C5A059]/25 mb-4">
-                      <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+                      <img width={1200} height={800} src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
                       <button onClick={() => { setImageFile(null); setImagePreview(null); }} className="absolute top-2 left-2 p-1.5 bg-[#1A1D24]/80 text-white rounded-full hover:bg-rose-500 transition-colors">
                         <X className="w-4 h-4" />
                       </button>
@@ -276,7 +276,7 @@ export default function AIVisionAssistant({ onClose }: { onClose: () => void }) 
                   {imagePreview && (
                     <div className="flex justify-end mb-4">
                       <div className="w-24 h-24 rounded-xl overflow-hidden border border-[#C5A059]/25 shadow-sm">
-                        <img src={imagePreview} alt="Uploaded" className="w-full h-full object-cover" />
+                        <img width={1200} height={800} src={imagePreview} alt="Uploaded" className="w-full h-full object-cover" />
                       </div>
                     </div>
                   )}

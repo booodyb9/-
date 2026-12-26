@@ -84,7 +84,7 @@ export default function Services() {
                   className="rg-glass-card rounded-2xl p-2.5 sm:p-3 flex flex-col items-center text-center h-full group"
                 >
                   <div className="rg-gold-frame rounded-xl overflow-hidden w-full aspect-[4/3] bg-[#EFE9DE]/60">
-                    <img
+                    <img width={1200} height={800}
                       src={service.image || service.fallbackImage || serviceFacadesImg}
                       alt={service.imageAlt || service.altText || `${service.title} بالرياض`}
                       title={service.imageTitle || service.title}

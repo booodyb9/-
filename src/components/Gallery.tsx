@@ -53,7 +53,7 @@ const PortfolioCard: React.FC<{
       }}
       className={`group relative rounded-2xl overflow-hidden cursor-pointer border border-[#C5A059]/45 bg-white/60 shadow-[0_14px_34px_-18px_rgba(68,53,24,0.22)] hover:shadow-[0_22px_44px_-16px_rgba(140,109,46,0.28)] hover:border-[#C5A059]/80 transition-all duration-500 ${className}`}
     >
-      <img
+      <img width={1200} height={800}
         loading="lazy"
         decoding="async"
         src={imgSrc}
@@ -358,7 +358,7 @@ export default function Gallery({ limit, featuredOnly }: { limit?: number; featu
                 transition={{ duration: 0.25 }}
                 className="w-full md:w-2/3 max-h-[75vh] flex items-center justify-center"
               >
-                <img
+                <img width={1200} height={800}
                   loading="lazy"
                   decoding="async"
                   src={currentLightboxProject.coverImage || currentLightboxProject.image || fallbacks[lightboxIndex % fallbacks.length]}

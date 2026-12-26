@@ -271,7 +271,7 @@ export default function BlogDetails() {
           <article className="rg-glass-card rounded-3xl overflow-hidden">
             {post.image && (
               <div className="h-[300px] sm:h-[420px] w-full overflow-hidden border-b border-[#C5A059]/25 bg-[#EFE9DE]">
-                <img
+                <img width={1200} height={800}
                   loading="eager"
                   src={post.image}
                   alt={post.imageAlt || `${post.title} - زجاج الرياض`}
@@ -476,7 +476,7 @@ export default function BlogDetails() {
                     to={`/services/${encodeURIComponent(srv.slug || normalizeSlug(srv.title))}`}
                     className="group bg-white/80 hover:bg-white border border-[#C5A059]/30 hover:border-[#C5A059] rounded-2xl p-3 flex items-center gap-3 transition-all"
                   >
-                    <img
+                    <img width={1200} height={800}
                       loading="lazy"
                       src={srv.image}
                       alt={srv.imageAlt || srv.title}
@@ -508,7 +508,7 @@ export default function BlogDetails() {
                     to={`/portfolio/${encodeURIComponent(proj.slug || proj.id)}`}
                     className="group bg-white/80 hover:bg-white border border-[#C5A059]/30 hover:border-[#C5A059] rounded-2xl p-3 flex items-center gap-3.5 transition-all"
                   >
-                    <img
+                    <img width={1200} height={800}
                       loading="lazy"
                       src={proj.coverImage || proj.image}
                       alt={proj.imageAlt || proj.title}
@@ -536,7 +536,7 @@ export default function BlogDetails() {
                     className="group rg-glass-card rounded-2xl p-3 flex flex-col"
                   >
                     <div className="rg-gold-frame rounded-xl overflow-hidden h-36 bg-[#EFE9DE]">
-                      <img
+                      <img width={1200} height={800}
                         loading="lazy"
                         src={other.image}
                         alt={other.imageAlt || other.title}

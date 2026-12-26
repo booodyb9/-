@@ -22,7 +22,7 @@ export default function LazyImage({
 
   return (
     <div className={`relative overflow-hidden bg-white/[0.04] w-full h-full ${className || ''}`}>
-      <img
+      <img width={1200} height={800}
         src={src}
         alt={alt}
         loading={loading} fetchPriority={loading === "eager" ? "high" : "auto"}

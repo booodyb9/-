@@ -26,27 +26,27 @@ export default function GallerySlider() {
     if (!parsed || parsed.length === 0) {
       return [
         {
-          img: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80',
+          img: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=70&fm=webp',
           title: 'واجهات أبراج الرياض',
           subtitle: 'FACADES',
         },
         {
-          img: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1000&q=80',
+          img: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=70&fm=webp',
           title: 'قواطع مكتبية عازلة',
           subtitle: 'PARTITIONS',
         },
         {
-          img: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1000&q=80',
+          img: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=70&fm=webp',
           title: 'شاور بوكس فاخر',
           subtitle: 'SHOWER',
         },
         {
-          img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80',
+          img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=70&fm=webp',
           title: 'واجهات بانورامية',
           subtitle: 'FACADES',
         },
         {
-          img: 'https://images.unsplash.com/photo-1600607686527-6fb886090705?auto=format&fit=crop&w=1000&q=80',
+          img: 'https://images.unsplash.com/photo-1600607686527-6fb886090705?auto=format&fit=crop&w=800&q=70&fm=webp',
           title: 'درابزين زجاجي للسلم',
           subtitle: 'RAILINGS',
         },
@@ -57,7 +57,7 @@ export default function GallerySlider() {
       .filter((p: any) => !p.isHidden)
       .slice(0, 8)
       .map((p: any) => ({
-        img: p.coverImage || p.image || 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80',
+        img: p.coverImage || p.image || 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=70&fm=webp',
         title: p.title,
         subtitle: p.category || 'PROJECT',
       }));

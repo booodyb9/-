@@ -114,7 +114,7 @@ export default function DynamicPage() {
 
         {pageData.featuredImage && (
             <div className="w-full h-[40vh] md:h-[50vh] relative">
-                <img loading="lazy" decoding="async" src={pageData.featuredImage} alt={pageData.title || 'صورة'} className="w-full h-full object-cover" />
+                <img width={1200} height={800} loading="lazy" decoding="async" src={pageData.featuredImage} alt={pageData.title || 'صورة'} className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-[#1A1D24]/55 flex items-center justify-center">
                     <h1 className="text-4xl md:text-5xl font-bold text-white px-4 text-center">{pageData.title}</h1>
                 </div>

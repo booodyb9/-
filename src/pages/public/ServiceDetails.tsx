@@ -375,7 +375,7 @@ export default function ServiceDetails() {
                 className="lg:col-span-6"
               >
                 <div className="rg-gold-frame rounded-3xl overflow-hidden shadow-[0_24px_55px_-22px_rgba(68,53,24,0.3)] bg-[#EFE9DE]">
-                  <img
+                  <img width={1200} height={800}
                     src={service.image}
                     alt={service.imageAlt || service.altText || `${service.title} بالرياض`}
                     title={service.imageTitle || service.title}
@@ -465,7 +465,7 @@ export default function ServiceDetails() {
                     className="group cursor-pointer rg-glass-card rounded-2xl overflow-hidden p-2.5 flex flex-col"
                   >
                     <div className="rg-gold-frame rounded-xl overflow-hidden aspect-[4/3] bg-[#EFE9DE]">
-                      <img
+                      <img width={1200} height={800}
                         loading="lazy"
                         decoding="async"
                         src={img.url}
@@ -592,7 +592,7 @@ export default function ServiceDetails() {
                     className="group rg-glass-card rounded-2xl p-2.5 overflow-hidden flex flex-col"
                   >
                     <div className="rg-gold-frame rounded-xl overflow-hidden aspect-[4/3] bg-[#EFE9DE]">
-                      <img
+                      <img width={1200} height={800}
                         loading="lazy"
                         decoding="async"
                         src={project.coverImage || project.image}
@@ -639,7 +639,7 @@ export default function ServiceDetails() {
                     className="group rg-glass-card rounded-2xl p-3 flex flex-col"
                   >
                     <div className="rg-gold-frame rounded-xl overflow-hidden h-44 bg-[#EFE9DE]">
-                      <img
+                      <img width={1200} height={800}
                         loading="lazy"
                         decoding="async"
                         src={post.image}
@@ -680,7 +680,7 @@ export default function ServiceDetails() {
                     to={`/services/${encodeURIComponent(rel.slug || normalizeSlug(rel.title))}`}
                     className="group bg-white/75 hover:bg-white border border-[#C5A059]/30 hover:border-[#C5A059] rounded-2xl p-3 flex items-center gap-3 transition-all"
                   >
-                    <img
+                    <img width={1200} height={800}
                       loading="lazy"
                       decoding="async"
                       src={rel.image}
@@ -833,7 +833,7 @@ export default function ServiceDetails() {
             )}
 
             <div className="max-w-4xl w-full flex flex-col items-center gap-4">
-              <img
+              <img width={1200} height={800}
                 src={galleryImages[lightboxIndex].url}
                 alt={galleryImages[lightboxIndex].alt || service.title}
                 className="max-w-full max-h-[75vh] object-contain rounded-2xl border border-[#C5A059]/40 shadow-2xl"

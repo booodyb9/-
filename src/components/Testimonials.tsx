@@ -117,7 +117,7 @@ export default function Testimonials() {
                 <div className="h-px bg-[#C5A059]/25 mb-5" />
                 <div className="flex items-center gap-3.5">
                   {t.image ? (
-                    <img
+                    <img width={44} height={44}
                       src={t.image}
                       alt={t.name}
                       className="w-11 h-11 rounded-full object-cover border border-[#C5A059]/40"

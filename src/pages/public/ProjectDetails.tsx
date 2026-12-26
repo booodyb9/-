@@ -314,7 +314,7 @@ export default function ProjectDetails() {
       {/* Hero Banner with Cover Image */}
       <section className="relative pt-24 lg:pt-28 min-h-[58vh] flex flex-col justify-end overflow-hidden">
         <div className="absolute inset-0 z-0">
-          <img
+          <img width={1200} height={800}
             loading="eager"
             decoding="async"
             fetchPriority="high"
@@ -505,7 +505,7 @@ export default function ProjectDetails() {
                       handleMove(e.touches[0].clientX);
                     }}
                   >
-                    <img
+                    <img width={1200} height={800}
                       loading="lazy"
                       decoding="async"
                       src={project.afterImage}
@@ -521,7 +521,7 @@ export default function ProjectDetails() {
                       className="absolute inset-y-0 right-0 overflow-hidden"
                       style={{ width: `${100 - sliderPosition}%` }}
                     >
-                      <img
+                      <img width={1200} height={800}
                         loading="lazy"
                         decoding="async"
                         src={project.beforeImage}
@@ -564,7 +564,7 @@ export default function ProjectDetails() {
                   >
                     {allImages.map((img, index) => (
                       <SwiperSlide key={`${img.url}-${index}`} className="cursor-pointer relative" onClick={() => openLightbox(index)}>
-                        <img
+                        <img width={1200} height={800}
                           loading="lazy"
                           decoding="async"
                           src={img.url}
@@ -602,7 +602,7 @@ export default function ProjectDetails() {
                           key={`thumb-${img.url}-${index}`}
                           className="rounded-xl overflow-hidden cursor-pointer opacity-60 hover:opacity-100 [&.swiper-slide-thumb-active]:opacity-100 [&.swiper-slide-thumb-active]:border-2 [&.swiper-slide-thumb-active]:border-[#C5A059] transition-all h-20"
                         >
-                          <img
+                          <img width={1200} height={800}
                             loading="lazy"
                             decoding="async"
                             src={img.url}
@@ -630,7 +630,7 @@ export default function ProjectDetails() {
                         to={`/services/${encodeURIComponent(srv.slug || normalizeSlug(srv.title))}`}
                         className="group bg-white/80 hover:bg-white border border-[#C5A059]/30 hover:border-[#C5A059] rounded-2xl p-3 flex items-center gap-3.5 transition-all"
                       >
-                        <img
+                        <img width={1200} height={800}
                           loading="lazy"
                           src={srv.image}
                           alt={srv.imageAlt || srv.title}
@@ -723,7 +723,7 @@ export default function ProjectDetails() {
                   className="group rg-glass-card rounded-3xl overflow-hidden p-3 flex flex-col"
                 >
                   <div className="rg-gold-frame rounded-2xl h-56 overflow-hidden bg-[#EFE9DE]">
-                    <img
+                    <img width={1200} height={800}
                       loading="lazy"
                       decoding="async"
                       src={relProject.coverImage || relProject.image}
@@ -782,7 +782,7 @@ export default function ProjectDetails() {
             </button>
 
             <div className="flex flex-col items-center gap-4 max-w-5xl w-full">
-              <motion.img
+              <motion.img width={1200} height={800}
                 key={lightboxIndex}
                 initial={{ opacity: 0, scale: 0.94 }}
                 animate={{ opacity: 1, scale: 1 }}

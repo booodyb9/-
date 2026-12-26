@@ -365,7 +365,7 @@ export const DEFAULT_SERVICES_CATALOG: ServiceCatalogItem[] = [
         description: 'ارتفاع مزدوج بزجاج شفاف عالي النقاء وتأطير معدني أنيق.',
       },
       {
-        url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80',
+        url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=70&fm=webp',
         alt: 'واجهة برج تجاري بزجاج ذكي عاكس للحرارة في حي السليمانية الرياض',
         title: 'واجهات أبراج ومقار شركات',
         description: 'تنفيذ هندسي دقيق لواجهات الأبراج التجارية وفق اشتراطات كود البناء السعودي.',
@@ -442,7 +442,7 @@ export const DEFAULT_SERVICES_CATALOG: ServiceCatalogItem[] = [
         description: 'إطارات سوداء نحيفة مع زجاج مقسى وعزل صوتي عملي.',
       },
       {
-        url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1000&q=80',
+        url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=70&fm=webp',
         alt: 'مكاتب إدارية حديثة مقسمة بقواطع زجاجية شفافة ومصنفرة بالرياض',
         title: 'تصميم مكاتب مفتوحة بالزجاج',
         description: 'توزيع ذكي للإضاءة الطبيعية مع الحفاظ على خصوصية كل مكتب.',
@@ -502,14 +502,14 @@ export const DEFAULT_SERVICES_CATALOG: ServiceCatalogItem[] = [
         <li>خيار طبقة النانو المقاومة للتكلسات وبقع الماء لسهولة التنظيف.</li>
       </ul>
     `,
-    image: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=1000',
+    image: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=70&w=800&fm=webp',
     bgImage: serviceRailingsImg,
     imageAlt: 'تفصيل وتركيب كابينة شاور زجاج سيكوريت 10 ملم شفافة بإكسسوارات فاخرة بالرياض',
     imageTitle: 'كبائن شاور زجاجية فاخرة - زجاج الرياض',
     imageDescription: 'كابينة شاور فاخرة من الزجاج السيكوريت 10 ملم بتصميم عصري مقاوم للماء.',
     galleryImages: [
       {
-        url: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=1000',
+        url: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=70&w=800&fm=webp',
         alt: 'كابينة شاور زجاجية سيكوريت 10 ملم شفافة للحمامات العصرية بالرياض',
         title: 'كابينة شاور مفصلية شفافة',
         description: 'تصميم أنيق يمنح اتساعاً بصرياً للحمام مع عزل مائي محكم.',
@@ -579,14 +579,14 @@ export const DEFAULT_SERVICES_CATALOG: ServiceCatalogItem[] = [
         <li>صيانة وتغيير ماكينات وأقفال ومقابض الأبواب الزجاجية داخل الرياض.</li>
       </ul>
     `,
-    image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80&w=1000',
+    image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=70&w=800&fm=webp',
     bgImage: qasrHittinImg,
     imageAlt: 'تركيب أبواب زجاجية سيكوريت 12 ملم مفصلية وسحاب فاخرة لمدخل فيلا بالرياض',
     imageTitle: 'أبواب زجاج سيكوريت وأوتوماتيك - زجاج الرياض',
     imageDescription: 'أبواب زجاجية فاخرة بمكاين أرضية ومقابض ستانلس ستيل أصلية في الرياض.',
     galleryImages: [
       {
-        url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80&w=1000',
+        url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=70&w=800&fm=webp',
         alt: 'مدخل فيلا بأبواب زجاجية كبيرة سيكوريت عصرية في الرياض',
         title: 'أبواب مداخل فلل زجاجية',
         description: 'إطلالة مفتوحة مع عزل وأمان عالي باستخدام زجاج مقسى 12 مم.',
@@ -724,14 +724,14 @@ export const DEFAULT_SERVICES_CATALOG: ServiceCatalogItem[] = [
         <li>تصاميم هندسية مع إطارات ستانلس ستيل ذهبي أو أسود أو فواصل معينات (بزيل).</li>
       </ul>
     `,
-    image: 'https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&q=80&w=1000',
+    image: 'https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&q=70&w=800&fm=webp',
     bgImage: serviceBespokeImg,
     imageAlt: 'تفصيل وتركيب مرايا ديكورية جدارية ومرايا LED مضيئة بقص ليزر بالرياض',
     imageTitle: 'مرايا ديكورية ومضيئة LED - زجاج الرياض',
     imageDescription: 'مرايا جدارية فاخرة بقص ليزر دقيق وإضاءة مخفية للمجالس والمغاسل بالرياض.',
     galleryImages: [
       {
-        url: 'https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&q=80&w=1000',
+        url: 'https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&q=70&w=800&fm=webp',
         alt: 'مرايا ديكورية عصرية لغرف المعيشة والمداخل بالرياض',
         title: 'مرايا ديكورية جدارية',
         description: 'قص ليزر دقيق يضفي عمقاً وأناقة على المساحات الداخلية.',
@@ -797,14 +797,14 @@ export const DEFAULT_SERVICES_CATALOG: ServiceCatalogItem[] = [
         <li>توافر جميع السماكات: 6 مم، 8 مم، 10 مم، 12 مم، وزجاج مزدوج دبل جلاس.</li>
       </ul>
     `,
-    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1000&q=80',
+    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=70&fm=webp',
     bgImage: serviceTemperedImg,
     imageAlt: 'توريد وتركيب زجاج سيكوريت مقسى بسماكة 10 و12 ملم للواجهات والمكاتب في الرياض',
     imageTitle: 'زجاج سيكوريت مقسى ودبل جلاس - زجاج الرياض',
     imageDescription: 'زجاج سيكوريت عالي المتانة ومقاوم للحرارة والصدمات للمشاريع بالرياض.',
     galleryImages: [
       {
-        url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1000&q=80',
+        url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=70&fm=webp',
         alt: 'زجاج سيكوريت مقسى لقواطع وأبواب مكتبية في الرياض',
         title: 'زجاج سيكوريت 10 و12 ملم',
         description: 'مقسى حرارياً ومطابق لاشتراطات الأمان السعودية.',
@@ -986,17 +986,17 @@ export const DEFAULT_PORTFOLIO_CATALOG: PortfolioCatalogItem[] = [
     legacySlug: 'sulaymaniyah-tower',
     title: 'برج السليمانية',
     category: 'زجاج ذكي',
-    coverImage: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80',
+    coverImage: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=70&fm=webp',
     imageAlt: 'تكسية واجهات برج السليمانية بزجاج ذكي مزدوج عاكس للحرارة في الرياض',
     imageTitle: 'مشروع برج السليمانية - واجهات وزجاج ذكي بالرياض',
     imageDescription: 'نظام كيرتن وول وزجاج عاكس للحرارة والصوت لأبراج حي السليمانية بالرياض.',
     galleryImages: [
-      'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80',
+      'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=70&fm=webp',
       serviceFacadesImg,
     ],
     galleryMeta: [
       {
-        url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80',
+        url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=70&fm=webp',
         alt: 'الواجهة الزجاجية العاكسة لبرج السليمانية في الرياض',
         title: 'واجهة البرج الخارجية',
         description: 'زجاج مزدوج عاكس يقلل الأحمال الحرارية ويمنح هوية معمارية معاصرة.',
@@ -1041,7 +1041,7 @@ export const DEFAULT_PORTFOLIO_CATALOG: PortfolioCatalogItem[] = [
     imageDescription: 'أعمال درابزين درج داخلي وكبائن شاور سيكوريت بإكسسوارات ذهبية في حي النخيل بالرياض.',
     galleryImages: [
       serviceRailingsImg,
-      'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=1000',
+      'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=70&w=800&fm=webp',
     ],
     galleryMeta: [
       {
@@ -1051,7 +1051,7 @@ export const DEFAULT_PORTFOLIO_CATALOG: PortfolioCatalogItem[] = [
         description: 'زجاج سيكوريت كلير 12 مم بتثبيت مخفي وأناقة معمارية.',
       },
       {
-        url: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=1000',
+        url: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=70&w=800&fm=webp',
         alt: 'كابينة شاور سيكوريت فاخرة 10 ملم ضمن مشروع فيلا النخيل الرياض',
         title: 'كبائن الشاور الفاخرة',
         description: 'زجاج مقسى 10 مم بإكسسوارات ستانلس ستيل 304 مقاومة للصدأ.',
@@ -1090,7 +1090,7 @@ export const DEFAULT_PORTFOLIO_CATALOG: PortfolioCatalogItem[] = [
     imageDescription: 'تنفيذ قاعات اجتماعات وقواطع زجاج سيكوريت وأبواب مفصلية في طريق الملك فهد بالرياض.',
     galleryImages: [
       serviceTemperedImg,
-      'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=1000',
+      'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=70&w=800&fm=webp',
     ],
     galleryMeta: [
       {
@@ -1100,7 +1100,7 @@ export const DEFAULT_PORTFOLIO_CATALOG: PortfolioCatalogItem[] = [
         description: 'زجاج مقسى مع إطارات ألمنيوم سوداء مطفية وعزل صوتي فعّال.',
       },
       {
-        url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=1000',
+        url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=70&w=800&fm=webp',
         alt: 'بيئة عمل حديثة بقواطع زجاجية مفتوحة في الرياض',
         title: 'المكاتب التنفيذية',
         description: 'توزيع مثالي للإضاءة الطبيعية داخل طوابق العمل الإداري.',
@@ -1275,7 +1275,7 @@ export const DEFAULT_BLOG_CATALOG: BlogCatalogItem[] = [
       'كيف تختار الباب الزجاجي المناسب للمحل أو المكتب أو الفيلا؟ مقارنة عملية بين المكاين الأرضية والسحاب والأبواب بالحساس مع نصائح الصيانة.',
     date: '2026-12-12',
     lastModified: '2026-12-26',
-    image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80',
+    image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=70&fm=webp',
     imageAlt: 'تركيب أبواب زجاج سيكوريت مفصلية وسحاب وأوتوماتيك بمكاين أرضية أصلية في الرياض',
     imageTitle: 'دليل تركيب أبواب زجاج سيكوريت بالرياض',
     imageDescription: 'مقارنة شاملة لأنواع الأبواب الزجاجية وإكسسواراتها وأفضل طرق الصيانة.',
@@ -1317,7 +1317,7 @@ export const DEFAULT_BLOG_CATALOG: BlogCatalogItem[] = [
       'تعرف على الفرق بين زجاج السيكوريت والزجاج العادي، وأفضل سماكة وإكسسوارات ستانلس ستيل لكبائن الشاور في حمامات الرياض.',
     date: '2025-02-15',
     lastModified: '2026-12-26',
-    image: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1000&q=80',
+    image: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=70&fm=webp',
     imageAlt: 'كابينة شاور زجاج سيكوريت فاخرة بسماكة 10 ملم في حمام عصري بالرياض',
     imageTitle: 'دليل اختيار زجاج كبائن الشاور بالرياض',
     imageDescription: 'مقارنة عملية بين أنواع وسماكات زجاج كبائن الشاور وإكسسواراتها المقاومة للصدأ.',
@@ -1364,7 +1364,7 @@ export const DEFAULT_BLOG_CATALOG: BlogCatalogItem[] = [
       'كيف يساهم الزجاج المزدوج والذكي Low-E في تقليل الحرارة واستهلاك التكييف داخل الفلل والأبراج في أجواء الرياض.',
     date: '2025-02-10',
     lastModified: '2026-12-26',
-    image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80',
+    image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=70&fm=webp',
     imageAlt: 'واجهة برج حديثة بزجاج ذكي عازل للحرارة والأشعة الشمسية في الرياض',
     imageTitle: 'الواجهات الزجاجية الذكية والعزل الحراري في الرياض',
     imageDescription: 'شرح تقنيات Low-E والزجاج المزدوج والزجاج الذكي PDLC لتقليل استهلاك الطاقة.',
@@ -1406,7 +1406,7 @@ export const DEFAULT_BLOG_CATALOG: BlogCatalogItem[] = [
       'كيف تصمم وتنفذ مكاتب زجاجية عصرية للشركات بالرياض باستخدام قواطع الزجاج المزدوجة لتحسين الإضاءة والإنتاجية وعزل الصوت.',
     date: '2025-01-28',
     lastModified: '2026-12-26',
-    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1000&q=80',
+    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=70&fm=webp',
     imageAlt: 'تنفيذ قواطع مكاتب زجاجية عازلة للصوت لتحويل المساحة المكتبية إلى بيئة مشرقة بالرياض',
     imageTitle: 'دليل عمل المكاتب الزجاجية والقواطع بالرياض',
     imageDescription: 'نتائج استبدال الجدران المغلقة بقواطع زجاجية مزدوجة عازلة للصوت في مقر شركة بالرياض.',

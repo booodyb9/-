@@ -196,7 +196,7 @@ export default function AILeadAssistant() {
           <div className="p-3 border-t border-[#C5A059]/20 bg-white flex flex-col gap-2">
             {imagePreviewUrl && (
               <div className="relative w-20 h-20 rounded-xl border border-[#C5A059]/25 shadow-sm overflow-hidden mb-1">
-                <img src={imagePreviewUrl} alt="Preview" className="w-full h-full object-cover" />
+                <img width={1200} height={800} src={imagePreviewUrl} alt="Preview" className="w-full h-full object-cover" />
                 <button onClick={clearSelectedImage} className="absolute top-1 right-1 bg-[#1A1D24]/80 text-white rounded-full p-1 hover:bg-rose-500 transition-colors" title="إزالة الصورة">
                   <X className="w-3 h-3" />
                 </button>

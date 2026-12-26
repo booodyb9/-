@@ -54,7 +54,7 @@ export default function TrustedPartners() {
               key={index}
               className="rg-glass-card w-44 h-22 rounded-2xl flex items-center justify-center p-5 grayscale opacity-80 hover:grayscale-0 hover:opacity-100 transition-all duration-300"
             >
-              <img loading="lazy" decoding="async" src={partner.logo} alt={partner.name || 'شريك'} className="max-w-full max-h-full object-contain" />
+              <img width={160} height={64} loading="lazy" decoding="async" src={partner.logo} alt={partner.name || 'شريك'} className="max-w-full max-h-full object-contain" />
             </div>
           ))}
         </div>
@@ -64,7 +64,7 @@ export default function TrustedPartners() {
               key={index}
               className="rg-glass-card w-44 h-22 rounded-2xl flex items-center justify-center p-5 grayscale opacity-80 hover:grayscale-0 hover:opacity-100 transition-all duration-300"
             >
-              <img loading="lazy" decoding="async" src={partner.logo} alt={partner.name || 'شريك'} className="max-w-full max-h-full object-contain" />
+              <img width={160} height={64} loading="lazy" decoding="async" src={partner.logo} alt={partner.name || 'شريك'} className="max-w-full max-h-full object-contain" />
             </div>
           ))}
         </div>
