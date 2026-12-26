@@ -50,7 +50,9 @@ function safeError(res, error) {
   console.error('Server request failed:', error instanceof Error ? error.message : 'Unknown error');
   const message = error instanceof Error ? error.message : '';
   if (/required|unsupported|too large|invalid/i.test(message)) return res.status(400).json({ error: message });
-  if (/Missing GEMINI_API_KEY/i.test(message)) return res.status(503).json({ error: 'خدمة الذكاء الاصطناعي غير مهيأة بعد.' });
+  if (/Missing GEMINI_API_KEY/i.test(message)) return res.status(503).json({ error: 'مساعد الذكاء غير مهيأ: أضف GEMINI_API_KEY في متغيرات بيئة AI Studio ثم أعد النشر.' });
+  if (/API key not valid|API_KEY_INVALID|permission denied/i.test(message)) return res.status(503).json({ error: 'مفتاح Gemini غير صالح أو بلا صلاحية. حدّث GEMINI_API_KEY في متغيرات بيئة AI Studio ثم أعد النشر.' });
+  if (/quota|RESOURCE_EXHAUSTED/i.test(message)) return res.status(429).json({ error: 'تم تجاوز حصة Gemini مؤقتًا. حاول بعد قليل.' });
   return res.status(500).json({ error: 'تعذر إكمال الطلب حالياً.' });
 }
 
@@ -110,7 +112,7 @@ ${siteData}
 قم بإرجاع JSON فقط يحتوي على مصفوفة matchedIds للمعرفات الأنسب (بحد أقصى 10). لا تخترع أي معرفات غير موجودة.`;
 
     const response = await ai.models.generateContent({
-      model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+      model: process.env.GEMINI_MODEL || 'gemini-helium',
       contents: prompt,
       config: { responseMimeType: 'application/json' }
     });

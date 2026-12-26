@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Content } from './types';
-import { Save } from 'lucide-react';
+import { Save, Sparkles } from 'lucide-react';
+import { runAdminAi } from '../../lib/aiAdmin';
 import { saveContent } from '../../lib/supabase';
 import { useContent } from '../../contexts/ContentContext';
 import { cmsToast } from '../../lib/cmsNotify';
@@ -16,6 +17,7 @@ export default function SiteSettings({ contents, fetchContents }: Props) {
   const { updateContent } = useContent();
   const [settings, setSettings] = useState<any>({});
   const [saving, setSaving] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
 
   useEffect(() => {
     const resolved = getSiteSettings(contents);
@@ -49,6 +51,31 @@ export default function SiteSettings({ contents, fetchContents }: Props) {
       cmsToast('حدث خطأ أثناء الحفظ.', 'error');
     } finally {
       setSaving(false);
+    }
+  };
+
+  // AI assistant: builds default SEO title/description from company name
+  // for preview in the form; nothing saves until the owner presses save.
+  const runAiSeo = async () => {
+    setAiBusy(true);
+    try {
+      const raw = await runAdminAi({
+        task: 'seo',
+        title: settings.companyName || 'زجاج الرياض',
+        content: settings.defaultMetaDescription || settings.address || '',
+      });
+      let parsed: any = {};
+      try { parsed = JSON.parse(raw); } catch { parsed = {}; }
+      setSettings((prev: any) => ({
+        ...prev,
+        defaultMetaTitle: parsed.metaTitle || parsed.title || prev.defaultMetaTitle,
+        defaultMetaDescription: parsed.metaDescription || parsed.description || prev.defaultMetaDescription,
+      }));
+      cmsToast('تم توليد عنوان ووصف SEO بالذكاء الاصطناعي. راجعهما ثم احفظ.', 'success');
+    } catch (e) {
+      cmsToast(e instanceof Error ? e.message : 'تعذر تشغيل مساعد الذكاء.', 'error');
+    } finally {
+      setAiBusy(false);
     }
   };
 
@@ -126,6 +153,14 @@ export default function SiteSettings({ contents, fetchContents }: Props) {
 
         <div className="space-y-6">
           <h3 className="text-lg font-bold text-gray-800 border-b pb-2">تحسين محركات البحث (SEO) والشعارات</h3>
+          <button
+            type="button"
+            onClick={runAiSeo}
+            disabled={aiBusy}
+            className="flex items-center gap-1 bg-[#0284C7] hover:bg-[#0369A1] text-white px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-50"
+          >
+            <Sparkles className="w-3.5 h-3.5" /> {aiBusy ? 'جاري التوليد...' : 'توليد عنوان ووصف SEO بالذكاء الاصطناعي'}
+          </button>
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-2">الشعار الرئيسي (رابط الصورة)</label>
             <input

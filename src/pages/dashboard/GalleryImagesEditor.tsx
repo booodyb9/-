@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Plus, Upload, Trash2, ChevronUp, ChevronDown, Image as ImageIcon, CheckCircle2 } from 'lucide-react';
+import { Plus, Upload, Trash2, ChevronUp, ChevronDown, Image as ImageIcon, CheckCircle2, Sparkles } from 'lucide-react';
+import { runAdminAi, imageUrlToAiPayload } from '../../lib/aiAdmin';
 import imageCompression from 'browser-image-compression';
 import { v4 as uuidv4 } from 'uuid';
 import { supabase } from '../../lib/supabase';
@@ -22,11 +23,30 @@ export default function GalleryImagesEditor({
   const [urlInput, setUrlInput] = useState('');
   const [uploading, setUploading] = useState(false);
   const [lastSavedRatio, setLastSavedRatio] = useState<string | null>(null);
+  const [aiBusyIdx, setAiBusyIdx] = useState<number | null>(null);
 
   const safeItems = Array.isArray(items) ? items : [];
 
   const updateItem = (idx: number, patch: Partial<GalleryImageMeta>) => {
     onChange(safeItems.map((item, i) => (i === idx ? { ...item, ...patch } : item)));
+  };
+
+  // AI assistant: builds alt/title/description from the image itself,
+  // shown in the fields for preview before the owner saves.
+  const runAiAlt = async (idx: number) => {
+    const img = safeItems[idx];
+    if (!img?.url) return;
+    setAiBusyIdx(idx);
+    try {
+      const image = await imageUrlToAiPayload(img.url);
+      const alt = await runAdminAi({ task: 'alt', title: defaultTitlePrefix || img.title || '', image });
+      updateItem(idx, { alt: alt.trim() || img.alt });
+      cmsToast('تم توليد النص البديل بالذكاء الاصطناعي. راجعه ثم احفظ.', 'success');
+    } catch (e) {
+      cmsToast(e instanceof Error ? e.message : 'تعذر تشغيل مساعد الذكاء.', 'error');
+    } finally {
+      setAiBusyIdx(null);
+    }
   };
 
   const removeItem = (idx: number) => {
@@ -236,6 +256,14 @@ export default function GalleryImagesEditor({
                     placeholder="وصف دقيق يصف الصورة مع كلمة البحث"
                     className="input text-xs py-1.5"
                   />
+                  <button
+                    type="button"
+                    disabled={aiBusyIdx !== null}
+                    onClick={() => runAiAlt(idx)}
+                    className="flex items-center gap-1 bg-[#0284C7] hover:bg-[#0369A1] text-white px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-50 mt-1"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" /> {aiBusyIdx === idx ? 'جاري التحليل...' : 'توليد Alt بالذكاء الاصطناعي من الصورة'}
+                  </button>
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-slate-600 mb-1">عنوان الصورة (Title)</label>

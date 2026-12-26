@@ -3,7 +3,9 @@ import { createClient } from '@supabase/supabase-js';
 
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+// Owner rule: assistant works as soon as an API key exists, no model
+// selection. Try newest free-tier model first, fall back automatically.
+const MODEL_CHAIN = ['gemini-helium', 'gemini-2.5-flash', 'gemini-2.0-flash'];
 
 export function getServerConfig() {
   const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
@@ -68,8 +70,19 @@ export function validateImagePayload(image) {
   return { mimeType, data };
 }
 
-function modelName() {
-  return process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+async function generateWithFallback(ai, params) {
+  const models = process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL, ...MODEL_CHAIN] : MODEL_CHAIN;
+  let lastError;
+  for (const model of [...new Set(models)]) {
+    try {
+      return await ai.models.generateContent({ ...params, model });
+    } catch (error) {
+      lastError = error;
+      const msg = String(error?.message || error || '');
+      if (!/not found|not supported|404|model/i.test(msg)) throw error;
+    }
+  }
+  throw lastError;
 }
 
 export async function generateAssistantReply({ ai, supabase, messages }) {
@@ -79,8 +92,7 @@ export async function generateAssistantReply({ ai, supabase, messages }) {
 
   const prompt = `أنت مساعد مبيعات وخدمة عملاء لشركة زجاج الرياض. أجب بالعربية باختصار ووضوح. استخدم فقط معلومات الشركة والخدمات الموجودة في السياق أدناه. لا تخترع أسعاراً أو مواعيد أو خدمات غير موجودة. إذا احتاج العميل سعراً نهائياً، اطلب المقاسات والمعاينة أو وجّهه لطلب عرض سعر/واتساب. لا تدّع تنفيذ حجز أو طلب لم يتم فعلياً.\n\nسياق الشركة:\n${businessContext}\n\nالمحادثة:\n${conversation}\n\nاكتب الرد المناسب الآن.`;
 
-  const response = await ai.models.generateContent({
-    model: modelName(),
+  const response = await generateWithFallback(ai, {
     contents: prompt
   });
   return String(response.text || '').trim();
@@ -90,8 +102,7 @@ export async function analyzeLocationImage({ ai, image, note }) {
   const validated = validateImagePayload(image);
   const prompt = `حلل هذه الصورة كمستشار حلول زجاج معماري لشركة زجاج في الرياض. أعطِ بالعربية: 1) وصفاً مختصراً لما يظهر، 2) نوع تطبيق الزجاج المحتمل، 3) اقتراح حل مناسب مبدئي، 4) اعتبارات سلامة/تنفيذ عامة، 5) المعلومات الإضافية التي يجب طلبها من العميل. لا تستنتج قياسات دقيقة ولا تعط سعراً نهائياً. اختم بهذه العبارة حرفياً: "هذا اقتراح مبدئي بناءً على الصورة، والتسعير والتنفيذ النهائي يحتاجان إلى المقاسات والمعاينة الفعلية."\nملاحظة العميل: ${String(note || '').slice(0, 1500)}`;
 
-  const response = await ai.models.generateContent({
-    model: modelName(),
+  const response = await generateWithFallback(ai, {
     contents: [
       { text: prompt },
       { inlineData: { mimeType: validated.mimeType, data: validated.data } }
@@ -128,8 +139,7 @@ export async function generateAdminContent({ ai, task, title, content, image, ex
 
   const isJson = ['seo', 'analyze_image', 'generate_service', 'generate_article', 'hero_optimize', 'seo_intelligence', 'content_gaps', 'seo_audit', 'smart_search'].includes(task);
 
-  const response = await ai.models.generateContent({
-    model: modelName(),
+  const response = await generateWithFallback(ai, {
     contents,
     config: isJson ? { responseMimeType: 'application/json' } : undefined
   });
@@ -155,8 +165,7 @@ export async function customerVisionAssistant({ ai, task, image, messages, supab
 لا تقدم أي نصائح سلامة أو قياسات في هذه المرحلة.
 إليك معلومات الشركة: ${businessContext}`;
 
-    const response = await ai.models.generateContent({
-      model: modelName(),
+    const response = await generateWithFallback(ai, {
       contents: [
         { text: prompt },
         { inlineData: { mimeType: validated.mimeType, data: validated.data } }
@@ -194,8 +203,7 @@ ${conversation}`;
         contents.push({ inlineData: { mimeType: validated.mimeType, data: validated.data } });
     }
 
-    const response = await ai.models.generateContent({
-      model: modelName(),
+    const response = await generateWithFallback(ai, {
       contents,
       config: { responseMimeType: 'application/json' }
     });
