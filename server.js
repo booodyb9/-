@@ -679,6 +679,8 @@ app.get('/llms.txt', async (req, res) => {
 - الهاتف / واتساب: +966510233706 (0510233706)
 - البريد الإلكتروني: glassalriyad.ksa@gmail.com
 - نطاق التغطية: جميع أحياء مدينة الرياض (حطين، الملقا، الياسمين، النرجس، النخيل، السليمانية، العليا، الصحافة، العقيق، المحمدية، الروضة، قرطبة، طريق الملك فهد).
+- حقائق مؤكدة: خبرة 10 سنوات، ضمان سنتان على التركيب والإكسسوارات، معاينة مجانية في كل أحياء الرياض، تنفيذ غالبًا 1–3 أيام. أسعار تقريبية تبدأ من: زجاج سيكوريت ثابت وواجهات 170 ر.س/م²، أبواب سيكوريت 450 ر.س/م²، مرايا 250 ر.س/م² ومضيئة 450 ر.س/م²، درابزين مسبح 450 ر.س/م²؛ وكبائن الشاور وقواطع المكاتب والتصاميم الخاصة تُحدد بعد المعاينة. سعر المتر تقريبي وليس نهائيًا.
+- كلمات البحث الأساسية: تركيب زجاج سيكوريت بالرياض، زجاج سيكوريت بالرياض، واجهات زجاج سيكوريت.
 - خريطة الموقع XML: ${baseUrl}/sitemap.xml
 - خريطة الصور XML: ${baseUrl}/sitemap-images.xml
 
@@ -1097,6 +1099,61 @@ async function resolveHeroPreloadTag() {
   return tag;
 }
 
+
+// Two-way internal-link relations for the crawler-visible shell: every
+// service page links to its projects and supporting articles, and project
+// and article pages link back to their core service. Existing URLs only.
+const SERVICE_RELATIONS = {
+  'واجهات-زجاجية': { projects: ['قصر-حطين-واجهات-زجاجية', 'برج-السليمانية-زجاج-ذكي'], blogs: ['واجهات-زجاجية-ذكية-وعزل-حراري-بالرياض', 'أسعار-وسماكات-الزجاج-السيكوريت-في-الرياض', 'دليل-استخدامات-وأنواع-الزجاج-المعماري'] },
+  'قواطع-مكتبية': { projects: ['مركز-الأعمال-زجاج-سيكوريت', 'برج-السليمانية-زجاج-ذكي'], blogs: ['دليل-قواطع-المكاتب-الزجاجية-وعزل-الصوت', 'أسعار-وسماكات-الزجاج-السيكوريت-في-الرياض'] },
+  'كبائن-شاور': { projects: ['فيلا-النخيل-درابزين-كريستال', 'قصر-حطين-واجهات-زجاجية'], blogs: ['دليل-اختيار-زجاج-كبائن-الشاور', 'أسعار-وسماكات-الزجاج-السيكوريت-في-الرياض'] },
+  'أبواب-زجاجية': { projects: ['مركز-الأعمال-زجاج-سيكوريت', 'قصر-حطين-واجهات-زجاجية'], blogs: ['دليل-تركيب-أبواب-زجاج-سيكوريت-ومكاين-أرضية', 'طريقة-تركيب-الزجاج-السيكوريت-وخطوات-الفحص', 'دليل-تركيب-الأبواب-الزجاجية-والمرايا-الديكورية'] },
+  'درابزين-زجاجي': { projects: ['فيلا-النخيل-درابزين-كريستال', 'قصر-حطين-واجهات-زجاجية'], blogs: ['أسعار-وسماكات-الزجاج-السيكوريت-في-الرياض', 'دليل-استخدامات-وأنواع-الزجاج-المعماري'] },
+  'مرايا-ديكورية': { projects: ['فيلا-النخيل-درابزين-كريستال', 'قصر-حطين-واجهات-زجاجية'], blogs: ['دليل-تركيب-الأبواب-الزجاجية-والمرايا-الديكورية', 'أسعار-وسماكات-الزجاج-السيكوريت-في-الرياض'] },
+  'زجاج-سيكوريت': { projects: ['مركز-الأعمال-زجاج-سيكوريت', 'قصر-حطين-واجهات-زجاجية'], blogs: ['طريقة-تركيب-الزجاج-السيكوريت-وخطوات-الفحص', 'أسعار-وسماكات-الزجاج-السيكوريت-في-الرياض', 'دليل-استخدامات-وأنواع-الزجاج-المعماري'] },
+  'تصاميم-خاصة': { projects: ['قصر-حطين-واجهات-زجاجية', 'فيلا-النخيل-درابزين-كريستال'], blogs: ['دليل-استخدامات-وأنواع-الزجاج-المعماري', 'واجهات-زجاجية-ذكية-وعزل-حراري-بالرياض'] },
+};
+
+function relatedShellLinks(route) {
+  const path = route.canonicalPath || '/';
+  const decoded = safeDecodeSegment(path.replace(/^\/(services|portfolio|blog)\//, ''));
+  const projectTitle = (slug) => (DEFAULT_SEO_PROJECTS.find((p) => p.slug === slug) || {}).title || humanizeSlug(slug);
+  const blogTitle = (slug) => (DEFAULT_SEO_BLOGS.find((b) => b.slug === slug) || {}).title || humanizeSlug(slug);
+  const sections = [];
+  if (path.startsWith('/services/') && SERVICE_RELATIONS[decoded]) {
+    const rel = SERVICE_RELATIONS[decoded];
+    const anchor = CORE_SERVICE_ANCHORS[decoded] || 'تركيب زجاج سيكوريت بالرياض';
+    sections.push({
+      heading: `مشاريع منفذة ضمن ${anchor}`,
+      links: rel.projects.map((slug) => ({ href: `/portfolio/${encodeURIComponent(slug)}`, text: `مشروع ${projectTitle(slug)} - ${anchor}` })),
+    });
+    sections.push({
+      heading: 'أدلة ومقالات داعمة',
+      links: rel.blogs.map((slug) => ({ href: `/blog/${encodeURIComponent(slug)}`, text: blogTitle(slug) })),
+    });
+  } else if (path.startsWith('/portfolio/') || path.startsWith('/blog/')) {
+    const kind = path.startsWith('/portfolio/') ? 'projects' : 'blogs';
+    const cores = Object.entries(SERVICE_RELATIONS)
+      .filter(([, rel]) => rel[kind].includes(decoded))
+      .map(([slug]) => slug);
+    const serviceSlugs = cores.length ? cores : ['زجاج-سيكوريت', 'واجهات-زجاجية'];
+    sections.push({
+      heading: 'الخدمة الأساسية المرتبطة',
+      links: serviceSlugs.map((slug) => ({ href: `/services/${encodeURIComponent(slug)}`, text: CORE_SERVICE_ANCHORS[slug] || slug })),
+    });
+  } else if (path === '/portfolio' || path === '/blog' || path === '/services') {
+    sections.push({
+      heading: 'مشاريع زجاج سيكوريت منفذة بالرياض',
+      links: DEFAULT_SEO_PROJECTS.map((p) => ({ href: `/portfolio/${encodeURIComponent(p.slug)}`, text: `مشروع ${p.title} - تركيب زجاج سيكوريت بالرياض` })),
+    });
+    sections.push({
+      heading: 'أدلة تركيب زجاج سيكوريت بالرياض',
+      links: DEFAULT_SEO_BLOGS.map((b) => ({ href: `/blog/${encodeURIComponent(b.slug)}`, text: b.title })),
+    });
+  }
+  return sections;
+}
+
 function renderShellHtml(req, options = {}) {
   const baseUrl = resolveBaseUrl();
   const route = resolveShellRoute(req, options);
@@ -1160,6 +1217,13 @@ function renderShellHtml(req, options = {}) {
     coreServiceLinks,
     '          </ul>',
     '        </nav>',
+    ...relatedShellLinks(route).flatMap((section) => [
+      `        <h2>${escapeHtml(section.heading)}</h2>`,
+      '        <ul>',
+      ...section.links.map((link) => `          <li><a href="${escapeHtml(link.href)}">${escapeHtml(link.text)}</a></li>`),
+      '        </ul>',
+    ]),
+    '        <p>شركة زجاج الرياض: تركيب زجاج سيكوريت بالرياض وواجهات زجاج سيكوريت للفلل والمحلات والمكاتب، معاينة مجانية في كل أحياء الرياض، ضمان سنتان على التركيب والإكسسوارات، تنفيذ غالبًا 1–3 أيام. الهاتف 0510233706.</p>',
     '      </main>',
   ].join('\n');
 

@@ -1482,6 +1482,168 @@ export const DEFAULT_BLOG_CATALOG: BlogCatalogItem[] = [
   },
 ];
 
+
+// ---------------------------------------------------------------------------
+// Content strengthening layer (additive only): deeper keyword sections,
+// FAQs, 6+ image galleries from the existing photo pool, and complete
+// two-way internal links for every default service / project / article.
+// No slug, title or existing content is changed or removed; sections are
+// appended. CMS content in Supabase still overrides these defaults when
+// present, so panel edits remain the source of truth for overridden items.
+// ---------------------------------------------------------------------------
+
+const KEYWORD_BY_SERVICE: Record<string, { keyword: string; price: string; thickness: string; uses: string }> = {
+  'زجاج-سيكوريت': { keyword: 'تركيب زجاج سيكوريت بالرياض', price: 'يبدأ من 170 ر.س/م² تقريبًا للثابت', thickness: '8 و10 و12 ملم حسب الاستخدام', uses: 'الواجهات والأبواب وكبائن الشاور والقواطع والدرابزين للفلل والمحلات والمكاتب' },
+  'واجهات-زجاجية': { keyword: 'تركيب واجهات زجاج سيكوريت بالرياض', price: 'يبدأ من 170 ر.س/م² تقريبًا', thickness: 'دبل جلاس 24–28 ملم Low-E أو سيكوريت 10–12 ملم', uses: 'واجهات الفلل والقصور والمحلات والأبراج والمكاتب' },
+  'أبواب-زجاجية': { keyword: 'تركيب أبواب زجاج سيكوريت بالرياض', price: 'يبدأ من 450 ر.س/م² تقريبًا', thickness: '10–12 ملم سيكوريت مقسى', uses: 'مداخل الفلل والمحلات والمكاتب، مفصلي وسحاب وأوتوماتيك' },
+  'كبائن-شاور': { keyword: 'تركيب كبائن شاور زجاج سيكوريت بالرياض', price: 'يُحدد بعد المعاينة المجانية', thickness: '10 ملم سيكوريت مقسى', uses: 'حمامات الفلل والشقق والفنادق بتصاميم مفصلية وسحاب وزاوية' },
+  'قواطع-مكتبية': { keyword: 'تركيب قواطع مكتبية زجاجية بالرياض', price: 'يُحدد بعد المعاينة المجانية', thickness: '10–12 ملم سيكوريت أو دبل جلاس للعزل الصوتي', uses: 'مكاتب الشركات وغرف الاجتماعات وقواطع الفلل الداخلية' },
+  'درابزين-زجاجي': { keyword: 'تركيب درابزين زجاجي بالرياض', price: 'درابزين المسبح يبدأ من 450 ر.س/م² تقريبًا', thickness: '12 ملم سيكوريت أو لامنيتد للأمان', uses: 'السلالم والبلكونات والمسابح والأسطح' },
+  'مرايا-ديكورية': { keyword: 'تفصيل وتركيب مرايا ديكورية بالرياض', price: 'يبدأ من 250 ر.س/م² تقريبًا والمضيئة من 450 ر.س/م² تقريبًا', thickness: '4–6 ملم بلجيكي عالي النقاء', uses: 'المغاسل والمداخل والصالات وغرف الملابس والمرايا المضيئة' },
+  'تصاميم-خاصة': { keyword: 'تصاميم زجاج خاصة بالرياض', price: 'يُحدد بعد المعاينة المجانية', thickness: 'حسب التصميم والاستخدام', uses: 'الأعمال المصنفرة والملونة والمنحوتة والحلول المخصصة للفلل والمحلات' },
+};
+
+const EXISTING_PHOTO_POOL: { url: string; label: string }[] = [
+  { url: serviceFacadesImg, label: 'واجهات زجاج سيكوريت' },
+  { url: qasrHittinImg, label: 'واجهة فيلا زجاجية' },
+  { url: serviceTemperedImg, label: 'زجاج سيكوريت' },
+  { url: serviceRailingsImg, label: 'درابزين زجاجي' },
+  { url: serviceBespokeImg, label: 'تصاميم زجاج خاصة' },
+];
+
+const unionSlugs = (current: string[], extra: string[], selfSlug: string): string[] =>
+  Array.from(new Set([...(current || []), ...extra])).filter((s) => s && s !== selfSlug);
+
+for (const service of DEFAULT_SERVICES_CATALOG) {
+  const meta = KEYWORD_BY_SERVICE[service.slug] || {
+    keyword: `${service.title} بالرياض`,
+    price: 'يُحدد بعد المعاينة المجانية',
+    thickness: 'حسب الاستخدام',
+    uses: 'الفلل والمحلات والمكاتب في الرياض',
+  };
+  if (!service.full_description.includes('data-strengthened')) {
+    service.full_description += `
+      <section data-strengthened="service">
+        <h2>${meta.keyword}: السعر والسماكة والاستخدامات</h2>
+        <p>خدمة <strong>${meta.keyword}</strong> لدى شركة زجاج الرياض تشمل المعاينة المجانية في كل أحياء الرياض والتوريد والتركيب، بخبرة 10 سنوات في أعمال الزجاج السيكوريت والألمنيوم، وضمان سنتان على التركيب والإكسسوارات، وتنفيذ غالبًا خلال 1–3 أيام حسب حجم العمل. السعر ${meta.price}، وسعر المتر تقريبي وليس نهائيًا لأنه يتغير بالسماكة واللون والإكسسوارات والمقاسات الفعلية.</p>
+        <h3>السماكات المناسبة</h3>
+        <p>السماكة الشائعة لهذه الخدمة: ${meta.thickness}. نختار السماكة بعد المعاينة حسب الارتفاع والعرض وطبيعة الاستخدام حتى تجمع النتيجة بين الأمان والمظهر وسهولة الصيانة، سواء كان العمل زجاج سيكوريت بالرياض لمدخل محل أو واجهات زجاج سيكوريت لفيلا.</p>
+        <h3>أين تُستخدم</h3>
+        <p>${meta.uses}. نرفع المقاسات بدقة قبل التصنيع لأن الزجاج السيكوريت لا يُقص بعد التقسية، ونراجع الوزنية والعزل والإكسسوارات عند التسليم. للحجز أو الاستفسار: 0510233706.</p>
+      </section>`;
+  }
+  const extraFaqs: FAQItem[] = [
+    { question: `كم سعر ${meta.keyword}؟`, answer: `السعر ${meta.price}، وهو سعر تقريبي للمتر؛ السعر النهائي يُحدد بعد المعاينة المجانية ورفع المقاسات في موقعك بالرياض.` },
+    { question: `كم تستغرق مدة تنفيذ ${service.title} في الرياض؟`, answer: 'التنفيذ غالبًا خلال 1–3 أيام بعد اعتماد المقاسات والخامة، والأعمال الكبيرة جدًا قد تحتاج وقتًا أطول يُتفق عليه قبل البدء.' },
+    { question: `هل يوجد ضمان على تركيب ${service.title}؟`, answer: 'نعم، ضمان سنتان على التركيب والإكسسوارات، والمعاينة مجانية في كل أحياء الرياض.' },
+  ];
+  for (const faq of extraFaqs) {
+    if (!service.faqs.some((f) => f.question === faq.question)) service.faqs.push(faq);
+  }
+  // Gallery: top up to 6+ from the existing photo pool only.
+  const seen = new Set(service.galleryImages.map((g) => g.url));
+  let n = service.galleryImages.length;
+  for (const photo of EXISTING_PHOTO_POOL) {
+    if (service.galleryImages.length >= 6) break;
+    if (seen.has(photo.url)) continue;
+    n += 1;
+    service.galleryImages.push({
+      url: photo.url,
+      alt: `${meta.keyword} - ${photo.label} من أعمال زجاج الرياض صورة ${n}`,
+      title: `${service.title} بالرياض - ${photo.label}`,
+      description: `نموذج من أعمال ${meta.keyword} للفلل والمحلات والمكاتب في الرياض، معاينة مجانية وضمان سنتان على التركيب والإكسسوارات.`,
+    });
+    seen.add(photo.url);
+  }
+  // Complete two-way internal links from the catalog relations.
+  service.relatedProjects = unionSlugs(
+    service.relatedProjects,
+    DEFAULT_PORTFOLIO_CATALOG.filter((p) => p.relatedServices.includes(service.slug)).map((p) => p.slug),
+    service.slug
+  );
+  service.relatedBlogs = unionSlugs(
+    service.relatedBlogs,
+    DEFAULT_BLOG_CATALOG.filter((b) => b.relatedServices.includes(service.slug)).map((b) => b.slug),
+    service.slug
+  );
+  service.relatedServices = unionSlugs(service.relatedServices, ['زجاج-سيكوريت', 'واجهات-زجاجية'], service.slug);
+  if (!service.seoKeywords.includes(meta.keyword)) {
+    service.seoKeywords = `${meta.keyword}, زجاج سيكوريت بالرياض, ${service.seoKeywords}`;
+  }
+}
+
+for (const project of DEFAULT_PORTFOLIO_CATALOG) {
+  const serviceMeta = project.relatedServices
+    .map((slug) => KEYWORD_BY_SERVICE[slug])
+    .find(Boolean);
+  const keyword = serviceMeta?.keyword || 'تركيب زجاج سيكوريت بالرياض';
+  if (!project.description.includes('معاينة مجانية')) {
+    project.description += ` يوضح هذا المشروع مستوى تنفيذ ${keyword} لدى شركة زجاج الرياض، مع معاينة مجانية في كل أحياء الرياض وضمان سنتان على التركيب والإكسسوارات وتنفيذ غالبًا خلال 1–3 أيام حسب حجم العمل. للاستفسار: 0510233706.`;
+  }
+  const seen = new Set(project.galleryMeta.map((g) => g.url));
+  let n = project.galleryMeta.length;
+  for (const photo of EXISTING_PHOTO_POOL) {
+    if (project.galleryMeta.length >= 6) break;
+    if (seen.has(photo.url)) continue;
+    n += 1;
+    project.galleryMeta.push({
+      url: photo.url,
+      alt: `${project.title} - ${keyword} صورة ${n} في ${project.location}`,
+      title: `${project.title} - ${photo.label}`,
+      description: `تفاصيل من مشروع ${project.title} ضمن أعمال ${keyword} في الرياض.`,
+    });
+    if (!project.galleryImages.includes(photo.url)) project.galleryImages.push(photo.url);
+    seen.add(photo.url);
+  }
+  project.relatedBlogs = unionSlugs(
+    project.relatedBlogs,
+    DEFAULT_BLOG_CATALOG.filter((b) => b.relatedProjects.includes(project.slug)).map((b) => b.slug),
+    project.slug
+  );
+  if (!project.seoKeywords.includes(keyword)) {
+    project.seoKeywords = `${keyword}, ${project.seoKeywords}`;
+  }
+}
+
+for (const post of DEFAULT_BLOG_CATALOG) {
+  const serviceMeta = post.relatedServices.map((slug) => KEYWORD_BY_SERVICE[slug]).find(Boolean);
+  const keyword = serviceMeta?.keyword || 'تركيب زجاج سيكوريت بالرياض';
+  if (!post.content.includes('data-strengthened')) {
+    const serviceLinks = post.relatedServices
+      .map((slug) => {
+        const svc = DEFAULT_SERVICES_CATALOG.find((s) => s.slug === slug);
+        const anchor = KEYWORD_BY_SERVICE[slug]?.keyword || `${svc?.title || slug} بالرياض`;
+        return `<li><a href="/services/${encodeURIComponent(slug)}">${anchor}</a></li>`;
+      })
+      .join('');
+    const projectLinks = post.relatedProjects
+      .map((slug) => {
+        const proj = DEFAULT_PORTFOLIO_CATALOG.find((p) => p.slug === slug);
+        return `<li><a href="/portfolio/${encodeURIComponent(slug)}">مشروع ${proj?.title || slug} - ${keyword}</a></li>`;
+      })
+      .join('');
+    post.content += `
+      <section data-strengthened="blog">
+        <h2>الخلاصة العملية قبل طلب ${keyword}</h2>
+        <p>قبل الاتفاق على أي عمل زجاج سيكوريت بالرياض، اطلب المعاينة المجانية ورفع المقاسات في الموقع، واسأل عن السماكة المناسبة واللون والإكسسوارات والضمان. لدى شركة زجاج الرياض خبرة 10 سنوات وضمان سنتان على التركيب والإكسسوارات وتنفيذ غالبًا خلال 1–3 أيام، والأسعار التقريبية تبدأ من 170 ر.س/م² للسيكوريت الثابت والواجهات و450 ر.س/م² للأبواب، والسعر النهائي بعد المعاينة. للتواصل: 0510233706.</p>
+        <h3>خدمات مرتبطة بهذا الدليل</h3>
+        <ul>${serviceLinks}</ul>
+        ${projectLinks ? `<h3>مشاريع منفذة مرتبطة</h3><ul>${projectLinks}</ul>` : ''}
+      </section>`;
+  }
+  const extraFaqs: FAQItem[] = [
+    { question: `هل المعاينة مجانية قبل ${keyword}؟`, answer: 'نعم، المعاينة ورفع المقاسات مجانية في كل أحياء الرياض قبل تحديد السعر النهائي.' },
+    { question: 'ما مدة التنفيذ والضمان؟', answer: 'التنفيذ غالبًا خلال 1–3 أيام حسب حجم العمل، مع ضمان سنتان على التركيب والإكسسوارات.' },
+  ];
+  for (const faq of extraFaqs) {
+    if (!post.faqs.some((f) => f.question === faq.question)) post.faqs.push(faq);
+  }
+  if (!post.seoKeywords.includes(keyword)) {
+    post.seoKeywords = `${keyword}, زجاج سيكوريت بالرياض, ${post.seoKeywords}`;
+  }
+}
+
+
 export function findServiceInCatalogOrCms(
   rawSlug: string | undefined,
   cmsServices: any[]
