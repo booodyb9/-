@@ -100,7 +100,7 @@
       />
     </noscript>
 
-    <meta name="theme-color" content="#0a1f3d" />
+    <meta name="theme-color" content="#faf5ec" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
@@ -151,7 +151,23 @@
     </script>
 
     <style>
+      /* Critical first-paint shell: ivory immediately (never dark), and the
+         server-rendered crawler content is styled as a designed palace-blend
+         hero instead of raw unstyled text, so there is no text flash or
+         overlap before React mounts and replaces #root. Content stays fully
+         visible/indexable -- no hiding, no splash loader. */
+      :root { color-scheme: light; }
       html, body { background-color: #faf5ec; margin: 0; padding: 0; color: #16283f; }
+      .rg-shell { background: #faf5ec; font-family: Tajawal, system-ui, sans-serif; min-height: 100vh; }
+      .rg-shell-hero { background: linear-gradient(160deg, #0e2a52, #0a1f3d 55%, #071630); border-radius: 0 0 32px 32px; padding: 56px 20px 36px; text-align: center; }
+      .rg-shell-hero h1 { font-family: Amiri, Tajawal, serif; color: #fff; font-size: clamp(30px, 7vw, 52px); line-height: 1.2; margin: 0 auto 14px; max-width: 820px; }
+      .rg-shell-hero p { color: rgba(255,255,255,.9); font-size: 16px; line-height: 1.9; margin: 0 auto; max-width: 680px; }
+      .rg-shell-body { max-width: 1024px; margin: 0 auto; padding: 24px 16px 48px; }
+      .rg-shell-body img { width: 100%; height: min(46vh, 420px); object-fit: cover; border-radius: 24px; display: block; box-shadow: 0 10px 28px rgba(120,90,30,.14); }
+      .rg-shell-body h2 { font-family: Amiri, Tajawal, serif; color: #0a1f3d; font-size: 26px; margin: 28px 0 10px; }
+      .rg-shell-body ul { list-style: none; margin: 14px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+      .rg-shell-body li a { display: inline-block; background: #fff; border: 1px solid #eadfc8; color: #0a1f3d; border-radius: 999px; padding: 8px 16px; text-decoration: none; font-weight: 700; font-size: 14px; }
+      .rg-shell-body > p { color: #6d7686; line-height: 1.9; }
     </style>
   </head>
   <body>

@@ -1349,10 +1349,16 @@ function renderShellHtmlUncached(req, options = {}) {
     const anchor = CORE_SERVICE_ANCHORS[service.slug] || `${service.title} بالرياض`;
     return `        <li><a href="${escapeHtml(href)}">${escapeHtml(anchor)}</a></li>`;
   }).join('\n');
+  // Designed first-paint shell (palace blend): the crawler content is real,
+  // visible page content styled like the app hero, so visitors never see a
+  // flash of raw unstyled text on a dark background before React mounts.
   const contentBlock = [
-    '      <main>',
-    `        <h1>${escapeHtml(route.h1)}</h1>`,
-    `        <p>${escapeHtml(route.description)}</p>`,
+    '      <main class="rg-shell">',
+    '        <section class="rg-shell-hero">',
+    `          <h1>${escapeHtml(route.h1)}</h1>`,
+    `          <p>${escapeHtml(route.description)}</p>`,
+    '        </section>',
+    '        <div class="rg-shell-body">',
     `        <img src="${escapeHtml(pageImage.path)}" alt="${escapeHtml(pageImageAlt)}" width="1200" height="630" />`,
     '        <nav aria-label="خدمات شركة زجاج الرياض">',
     '          <ul>',
@@ -1366,6 +1372,7 @@ function renderShellHtmlUncached(req, options = {}) {
       '        </ul>',
     ]),
     '        <p>شركة زجاج الرياض: تركيب زجاج سيكوريت بالرياض وواجهات زجاج سيكوريت للفلل والمحلات والمكاتب، معاينة مجانية في كل أحياء الرياض، ضمان سنتان على التركيب والإكسسوارات، تنفيذ غالبًا 1–3 أيام. الهاتف 0510233706.</p>',
+    '        </div>',
     '      </main>',
   ].join('\n');
 
