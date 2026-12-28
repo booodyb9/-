@@ -144,37 +144,10 @@
 
     <style>
       html, body { background-color: #FBF9F5; margin: 0; padding: 0; color: #1A1D24; }
-      #initial-loader {
-        position: fixed;
-        inset: 0;
-        background: linear-gradient(180deg, #FBF9F5 0%, #EFE9DE 100%);
-        z-index: 99999;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 16px;
-        transition: opacity 0.25s ease-out;
-      }
-      .rg-loader-ring {
-        width: 44px;
-        height: 44px;
-        border: 2.5px solid rgba(197, 160, 89, 0.22);
-        border-top-color: #C5A059;
-        border-radius: 50%;
-        animation: rg-spin 0.8s linear infinite;
-      }
-      @keyframes rg-spin {
-        to { transform: rotate(360deg); }
-      }
     </style>
   </head>
   <body>
-    <div id="root">
-      <div id="initial-loader" aria-hidden="true">
-        <div class="rg-loader-ring"></div>
-      </div>
-    </div>
+    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

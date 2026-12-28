@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { AuthProvider } from './contexts/AuthContext';
@@ -15,16 +15,6 @@ import PageProgressBar from './components/PageProgressBar';
 import ErrorBoundary from './components/ErrorBoundary';
 
 export default function App() {
-  useEffect(() => {
-    const loader = document.getElementById('initial-loader');
-    if (loader) {
-      requestAnimationFrame(() => {
-        loader.style.opacity = '0';
-        window.setTimeout(() => loader.remove(), 200);
-      });
-    }
-  }, []);
-
   return (
     <ErrorBoundary>
       <LanguageProvider>

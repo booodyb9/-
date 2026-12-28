@@ -1054,7 +1054,8 @@ function heroImageTransform(url, width) {
   }
 }
 
-async function resolveHeroPreloadTag() {
+let heroPreloadRefresh = null;
+async function refreshHeroPreloadTag() {
   const now = Date.now();
   if (now - heroPreloadCache.at < 5 * 60 * 1000) return heroPreloadCache.tag;
   let tag = '';
@@ -1101,6 +1102,20 @@ async function resolveHeroPreloadTag() {
   }
   heroPreloadCache = { at: now, tag };
   return tag;
+}
+
+// Never block the homepage HTML on the CMS fetch: the first request after a
+// cold start used to wait for Supabase (up to the 2.5s abort) before any
+// byte was sent. Serve the cached tag immediately and refresh in the
+// background; startServer also warms it at boot.
+function resolveHeroPreloadTag() {
+  const stale = Date.now() - heroPreloadCache.at >= 5 * 60 * 1000;
+  if (stale && !heroPreloadRefresh) {
+    heroPreloadRefresh = refreshHeroPreloadTag()
+      .catch(() => '')
+      .finally(() => { heroPreloadRefresh = null; });
+  }
+  return heroPreloadCache.tag;
 }
 
 
@@ -1158,7 +1173,20 @@ function relatedShellLinks(route) {
   return sections;
 }
 
+const shellHtmlCache = new Map();
 function renderShellHtml(req, options = {}) {
+  const cacheKey = `${req.method} ${req.path} ${options.forceNotFound ? 'nf' : 'ok'} ${options.heroPreloadTag || ''}`;
+  const cachedShell = shellHtmlCache.get(cacheKey);
+  if (cachedShell && Date.now() - cachedShell.at < 5 * 60 * 1000 && cachedShell.indexMtimeMs === cachedIndexHtml.mtimeMs) {
+    return cachedShell.result;
+  }
+  const result = renderShellHtmlUncached(req, options);
+  if (shellHtmlCache.size > 200) shellHtmlCache.clear();
+  shellHtmlCache.set(cacheKey, { at: Date.now(), indexMtimeMs: cachedIndexHtml.mtimeMs, result });
+  return result;
+}
+
+function renderShellHtmlUncached(req, options = {}) {
   const baseUrl = resolveBaseUrl();
   const route = resolveShellRoute(req, options);
   const canonical = `${baseUrl}${route.canonicalPath}`;
@@ -1280,7 +1308,7 @@ async function startServer() {
       if (req.path === '/api' || req.path.startsWith('/api/')) {
         return res.status(404).json({ error: 'غير موجود.' });
       }
-      const heroPreloadTag = req.path === '/' || req.path === '/index.html' ? await resolveHeroPreloadTag() : '';
+      const heroPreloadTag = req.path === '/' || req.path === '/index.html' ? resolveHeroPreloadTag() : '';
       const { status, html } = renderShellHtml(req, {
         forceNotFound: req.method !== 'GET' && req.method !== 'HEAD',
         heroPreloadTag,
@@ -1315,6 +1343,16 @@ async function startServer() {
     // missing files are a real 404 (noindex), admin areas are noindex,nofollow.
     app.use(sendShell);
   }
-  server.listen(PORT, '0.0.0.0', () => console.log(`Server running on port ${PORT}`));
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on port ${PORT}`);
+    // Warm the hero preload + homepage shell so the first visitor after a
+    // cold start does not pay the CMS fetch / shell render. This cannot
+    // prevent scale-to-zero cold starts themselves (that needs a minimum
+    // instance setting on the host), it only shortens the first response.
+    if (process.env.NODE_ENV === 'production') {
+      resolveHeroPreloadTag();
+      try { renderShellHtml({ method: 'GET', path: '/' }, {}); } catch { /* dist may not exist in dev */ }
+    }
+  });
 }
 startServer();
