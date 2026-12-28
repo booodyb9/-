@@ -7,6 +7,9 @@ Disallow: /login
 User-agent: Googlebot
 Allow: /
 
+User-agent: Googlebot-Image
+Allow: /
+
 User-agent: Bingbot
 Allow: /
 
@@ -42,6 +45,7 @@ User-agent: CCBot
 Allow: /
 
 Sitemap: https://riyadh-glass.ai.studio/sitemap.xml
+Sitemap: https://riyadh-glass.ai.studio/sitemap-images.xml
 # AI-readable entity and service guides:
 # https://riyadh-glass.ai.studio/llms.txt
 # https://riyadh-glass.ai.studio/llms-full.txt

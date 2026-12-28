@@ -287,6 +287,59 @@ function extractImagesFromItem(baseUrl, item, fallbackTitle) {
   });
 }
 
+
+// Per-page share/thumbnail image (stable build outputs, see vite.config.ts
+// stableShareImages). Every indexable page names a real 1200x630 work photo
+// on this origin so search results can show a thumbnail beside the link;
+// CMS images still merge into the sitemap on top of these defaults.
+const PAGE_IMAGES = {
+  home: { path: '/og/home.jpg', alt: 'تركيب واجهات زجاج سيكوريت بالرياض - شركة زجاج الرياض' },
+  facades: { path: '/og/facades.jpg', alt: 'واجهات زجاج سيكوريت وكيرتن وول بالرياض - شركة زجاج الرياض' },
+  tempered: { path: '/og/tempered.jpg', alt: 'تركيب زجاج سيكوريت وأبواب زجاج بالرياض - شركة زجاج الرياض' },
+  railings: { path: '/og/railings.jpg', alt: 'درابزين زجاجي وكبائن شاور سيكوريت بالرياض - شركة زجاج الرياض' },
+  bespoke: { path: '/og/bespoke.jpg', alt: 'قواطع مكتبية زجاجية ومرايا ديكورية بالرياض - شركة زجاج الرياض' },
+  hero: { path: '/og/hero.jpg', alt: 'تصاميم زجاج معماري وسيكوريت بالرياض - شركة زجاج الرياض' },
+  qasr: { path: '/og/qasr-hittin.jpg', alt: 'مشروع واجهات زجاجية لقصر في حي حطين بالرياض - شركة زجاج الرياض' },
+};
+const SERVICE_PAGE_IMAGE = {
+  'واجهات-زجاجية': 'facades', 'قواطع-مكتبية': 'bespoke', 'كبائن-شاور': 'railings',
+  'أبواب-زجاجية': 'tempered', 'درابزين-زجاجي': 'railings', 'مرايا-ديكورية': 'bespoke',
+  'زجاج-سيكوريت': 'tempered', 'تصاميم-خاصة': 'hero',
+};
+const PROJECT_PAGE_IMAGE = {
+  'قصر-حطين-واجهات-زجاجية': 'qasr', 'برج-السليمانية-زجاج-ذكي': 'facades',
+  'فيلا-النخيل-درابزين-كريستال': 'railings', 'مركز-الأعمال-زجاج-سيكوريت': 'bespoke',
+};
+const STATIC_PAGE_IMAGE = {
+  '/': 'home', '/services': 'facades', '/portfolio': 'qasr', '/blog': 'tempered',
+  '/about': 'hero', '/faq': 'tempered', '/testimonials': 'qasr', '/contact': 'facades',
+  '/request-quote': 'tempered', '/sitemap': 'home', '/privacy-policy': 'home',
+  '/terms': 'home', '/search': 'home',
+};
+function pageImageForPath(pathname) {
+  const decoded = String(pathname || '/').split('/').map(safeDecodeSegment).join('/');
+  let key = STATIC_PAGE_IMAGE[decoded];
+  if (!key) {
+    const parts = decoded.split('/').filter(Boolean);
+    if (parts[0] === 'services') key = SERVICE_PAGE_IMAGE[parts[1]];
+    else if (parts[0] === 'portfolio') key = PROJECT_PAGE_IMAGE[parts[1]];
+    if (!key) {
+      const slug = parts.slice(1).join('-') || parts[0] || '';
+      if (/واجهات|facade/.test(slug)) key = 'facades';
+      else if (/شاور|درابزين|shower|railing/.test(slug)) key = 'railings';
+      else if (/قواطع|مكاتب|مرايا|office|mirror/.test(slug)) key = 'bespoke';
+      else if (/تصاميم|ذكي|hero/.test(slug)) key = 'hero';
+      else if (parts[0] === 'portfolio') key = 'qasr';
+      else key = 'tempered';
+    }
+  }
+  return PAGE_IMAGES[key] || PAGE_IMAGES.home;
+}
+function sitemapImageFor(baseUrl, pathname, title) {
+  const img = pageImageForPath(pathname);
+  return [{ loc: `${baseUrl}${img.path}`, title: title || img.alt, caption: img.alt }];
+}
+
 async function loadDynamicSiteIndex(baseUrl) {
   const today = new Date().toISOString().split('T')[0];
   const entries = new Map();
@@ -353,17 +406,17 @@ async function loadDynamicSiteIndex(baseUrl) {
     { path: '/sitemap', priority: '0.50', changefreq: 'weekly' },
     { path: '/privacy-policy', priority: '0.30', changefreq: 'yearly' },
     { path: '/terms', priority: '0.30', changefreq: 'yearly' },
-  ].forEach((r) => upsertEntry(`${baseUrl}${r.path}`, { priority: r.priority, changefreq: r.changefreq }));
+  ].forEach((r) => upsertEntry(`${baseUrl}${r.path}`, { priority: r.priority, changefreq: r.changefreq, images: sitemapImageFor(baseUrl, r.path) }));
 
   // Ensure default catalog URLs always appear
   DEFAULT_SEO_SERVICES.forEach((s) =>
-    upsertEntry(`${baseUrl}/services/${encodeURIComponent(s.slug)}`, { priority: '0.92', changefreq: 'weekly' })
+    upsertEntry(`${baseUrl}/services/${encodeURIComponent(s.slug)}`, { priority: '0.92', changefreq: 'weekly', images: sitemapImageFor(baseUrl, `/services/${s.slug}`, `${s.title} بالرياض - تركيب زجاج سيكوريت`) })
   );
   DEFAULT_SEO_PROJECTS.forEach((p) =>
-    upsertEntry(`${baseUrl}/portfolio/${encodeURIComponent(p.slug)}`, { priority: '0.82', changefreq: 'monthly' })
+    upsertEntry(`${baseUrl}/portfolio/${encodeURIComponent(p.slug)}`, { priority: '0.82', changefreq: 'monthly', images: sitemapImageFor(baseUrl, `/portfolio/${p.slug}`, `مشروع ${p.title} - ${p.category} في ${p.location}`) })
   );
   DEFAULT_SEO_BLOGS.forEach((b) =>
-    upsertEntry(`${baseUrl}/blog/${encodeURIComponent(b.slug)}`, { priority: '0.78', changefreq: 'monthly' })
+    upsertEntry(`${baseUrl}/blog/${encodeURIComponent(b.slug)}`, { priority: '0.78', changefreq: 'monthly', images: sitemapImageFor(baseUrl, `/blog/${b.slug}`, b.title) })
   );
 
   // Merge live Supabase CMS rows (services, projects, blog posts, dynamic pages, hero & media images)
@@ -508,6 +561,12 @@ async function loadDynamicSiteIndex(baseUrl) {
     console.warn('Dynamic SEO fetch skipped:', error instanceof Error ? error.message : 'Unknown error');
   }
 
+  for (const entry of entries.values()) {
+    if (!entry.images || entry.images.length === 0) {
+      entry.images = sitemapImageFor(baseUrl, entry.loc.slice(baseUrl.length) || '/');
+    }
+  }
+
   return {
     today,
     entries: Array.from(entries.values()),
@@ -531,6 +590,9 @@ Disallow: /admin
 Disallow: /login
 
 User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Image
 Allow: /
 
 User-agent: Bingbot
@@ -1232,6 +1294,49 @@ function renderShellHtmlUncached(req, options = {}) {
   setMeta('property', 'og:url', canonical);
   setMeta('name', 'twitter:title', route.title);
   setMeta('name', 'twitter:description', route.description);
+  // Per-page thumbnail image: absolute on this origin, real 1200x630 work
+  // photo (build-generated /og/*.jpg), with dimensions/type/alt so search
+  // and social crawlers can use it beside the result link.
+  const pageImage = pageImageForPath(route.canonicalPath);
+  const pageImageUrl = `${baseUrl}${pageImage.path}`;
+  const pageImageAlt = `${route.h1} - ${pageImage.alt}`;
+  setMeta('property', 'og:type', route.canonicalPath.startsWith('/blog/') ? 'article' : 'website');
+  setMeta('property', 'og:image', pageImageUrl);
+  setMeta('property', 'og:image:secure_url', pageImageUrl);
+  setMeta('property', 'og:image:type', 'image/jpeg');
+  setMeta('property', 'og:image:width', '1200');
+  setMeta('property', 'og:image:height', '630');
+  setMeta('property', 'og:image:alt', pageImageAlt);
+  setMeta('name', 'twitter:card', 'summary_large_image');
+  setMeta('name', 'twitter:image', pageImageUrl);
+  setMeta('name', 'twitter:image:alt', pageImageAlt);
+  if (route.status === 200 && !String(route.robots).includes('noindex')) {
+    const schemaType = route.canonicalPath.startsWith('/services/')
+      ? 'Service'
+      : route.canonicalPath.startsWith('/blog/')
+        ? 'Article'
+        : 'WebPage';
+    const pageSchema = {
+      '@context': 'https://schema.org',
+      '@type': schemaType,
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: route.title,
+      description: route.description,
+      inLanguage: 'ar-SA',
+      image: {
+        '@type': 'ImageObject',
+        url: pageImageUrl,
+        contentUrl: pageImageUrl,
+        width: 1200,
+        height: 630,
+        caption: pageImageAlt,
+      },
+      primaryImageOfPage: { '@type': 'ImageObject', url: pageImageUrl, width: 1200, height: 630 },
+      publisher: { '@id': `${baseUrl}/#organization` },
+    };
+    insertIntoHead(`<script type="application/ld+json">${JSON.stringify(pageSchema).replace(/</g, '\\u003c')}</script>`);
+  }
   setCanonical(canonical);
   if (route.canonicalPath === '/' && options.heroPreloadTag) insertIntoHead(options.heroPreloadTag);
 
@@ -1244,6 +1349,7 @@ function renderShellHtmlUncached(req, options = {}) {
     '      <main>',
     `        <h1>${escapeHtml(route.h1)}</h1>`,
     `        <p>${escapeHtml(route.description)}</p>`,
+    `        <img src="${escapeHtml(pageImage.path)}" alt="${escapeHtml(pageImageAlt)}" width="1200" height="630" />`,
     '        <nav aria-label="خدمات شركة زجاج الرياض">',
     '          <ul>',
     coreServiceLinks,

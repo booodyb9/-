@@ -179,9 +179,18 @@ export default function SEO({
       about: { '@id': `${baseUrl}/#organization` },
       description: pageDescription,
       inLanguage: language === 'ar' ? 'ar-SA' : 'en-US',
+      image: {
+        '@type': 'ImageObject',
+        url: ogImage,
+        width: 1200,
+        height: 630,
+        caption: resolvedImageAlt,
+      },
       primaryImageOfPage: {
         '@type': 'ImageObject',
         url: ogImage,
+        width: 1200,
+        height: 630,
         caption: resolvedImageAlt,
       },
       speakable: {
@@ -236,6 +245,9 @@ export default function SEO({
       <meta property="og:title" content={pageTitle} />
       <meta property="og:description" content={pageDescription} />
       <meta property="og:image" content={ogImage} />
+      <meta property="og:image:secure_url" content={ogImage} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
       <meta property="og:image:alt" content={resolvedImageAlt} />
       <meta property="og:site_name" content={String(settings.companyName || 'شركة زجاج الرياض')} />
       <meta property="og:locale" content={language === 'ar' ? 'ar_SA' : 'en_US'} />
