@@ -99,7 +99,7 @@ export default function SEO({
       '@type': ['HomeAndConstructionBusiness', 'LocalBusiness'],
       '@id': `${baseUrl}/#organization`,
       name: settings.companyName || 'شركة زجاج الرياض',
-      alternateName: 'Riyadh Glass',
+      alternateName: ['زجاج الرياض', 'Riyadh Glass'],
       url: baseUrl,
       logo: settings.logoUrl || ogImage,
       image: ogImage,
@@ -130,9 +130,9 @@ export default function SEO({
       ],
       areaServed: [
         { '@type': 'City', name: String(settings.areaServed || 'الرياض') },
-        ...RIYADH_DISTRICTS.slice(0, 8).map((d) => ({ '@type': 'Place', name: `${d}، الرياض` })),
+        ...RIYADH_DISTRICTS.map((d) => ({ '@type': 'Place', name: `${d}، الرياض` })),
       ],
-      knowsAbout: DEFAULT_SERVICES_CATALOG.map((s) => `${s.title} في الرياض`),
+      knowsAbout: ['زجاج الرياض', 'تركيب زجاج سيكوريت بالرياض', 'زجاج سيكوريت بالرياض', 'واجهات زجاج سيكوريت', 'قواطع مكاتب زجاجية الرياض', 'شاور زجاج الرياض', 'درابزين زجاجي الرياض', ...DEFAULT_SERVICES_CATALOG.map((s) => `${s.title} في الرياض`)],
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
         name: language === 'ar' ? 'خدمات الزجاج المعماري بالرياض' : 'Architectural Glass Services in Riyadh',
@@ -161,7 +161,7 @@ export default function SEO({
       '@id': `${baseUrl}/#website`,
       url: baseUrl,
       name: settings.companyName || 'شركة زجاج الرياض',
-      alternateName: 'Riyadh Glass',
+      alternateName: ['زجاج الرياض', 'Riyadh Glass'],
       publisher: { '@id': `${baseUrl}/#organization` },
       inLanguage: language === 'ar' ? 'ar-SA' : 'en-US',
       potentialAction: {

@@ -27,6 +27,18 @@ export const RIYADH_DISTRICTS = [
   'حي قرطبة',
   'حي السفارات',
   'طريق الملك فهد',
+  'حي العارض',
+  'حي غرناطة',
+  'حي الرمال',
+  'حي الخليج',
+  'حي النسيم',
+  'حي الشفا',
+  'حي السويدي',
+  'حي لبن',
+  'حي المهدية',
+  'حي العريجاء',
+  'حي الملز',
+  'حي بدر',
 ];
 
 export interface GlassThicknessRow {
@@ -109,7 +121,7 @@ export const GLASS_PRICE_GUIDE: GlassPriceRow[] = [
     service: 'كبائن شاور زجاج',
     slug: 'كبائن-شاور',
     spec: '10 ملم + ستانلس 304 (سحاب/مفصلي)',
-    estimatedPrice: 'يُحدد بعد المعاينة المجانية',
+    estimatedPrice: 'يبدأ من 180 ر.س/م² تقريبًا',
     includes: 'الزجاج + الإكسسوارات + الربلات العازلة للماء + التركيب',
   },
   {
@@ -123,7 +135,7 @@ export const GLASS_PRICE_GUIDE: GlassPriceRow[] = [
     service: 'قواطع مكتبية زجاجية',
     slug: 'قواطع-مكتبية',
     spec: 'مفرد 10–12 ملم أو مزدوج عازل للصوت',
-    estimatedPrice: 'يُحدد بعد المعاينة المجانية',
+    estimatedPrice: 'يبدأ من 180 ر.س/م² تقريبًا',
     includes: 'فريمات ألمنيوم أو بدون إطار + عزل صوتي',
   },
   {
@@ -2106,3 +2118,52 @@ export function ensureProjectSeo(project: any): any {
   return copy;
 }
 
+
+
+// ---------------------------------------------------------------------------
+// Competitor-gap + brand layer (additive, 2026-12-28): live search showed
+// competitors winning with exact-keyword service depth, district coverage,
+// specs, written quotes and FAQs, while "زجاج الرياض" itself is contested
+// by a same-name competitor. Strengthen defaults only: no slug/title
+// changes, panel edits still win through the merge layer, confirmed facts
+// only (10 years in body, 2-year warranty, free inspection, 1-3 days,
+// approximate prices 170/180/250/450).
+// ---------------------------------------------------------------------------
+const SERVICE_SEARCH_FOCUS: Record<string, { keyword: string; price: string; spec: string }> = {
+  facades: { keyword: 'واجهات زجاج سيكوريت بالرياض', price: 'يبدأ من 170 ر.س/م² تقريبًا للثابت', spec: 'استركشر وكيرتن وول وسبايدر ودبل جلاس حسب الارتفاع والعزل المطلوب' },
+  offices: { keyword: 'قواطع مكاتب زجاجية الرياض', price: 'يبدأ من 180 ر.س/م² تقريبًا', spec: 'سيكوريت 10 أو 12 ملم، شفاف أو مصنفر للخصوصية، بإطار ألمنيوم أو بدون إطار، وباب مفصلي أو سحاب' },
+  showers: { keyword: 'شاور زجاج الرياض', price: 'يبدأ من 180 ر.س/م² تقريبًا', spec: 'كبائن وحاجز شاور سيكوريت 10 ملم، مفصلي أو سحاب أو ثابت، بإكسسوارات ستانلس وعزل ماء' },
+  doors: { keyword: 'أبواب زجاج سيكوريت بالرياض', price: 'يبدأ من 450 ر.س/م² تقريبًا', spec: 'باب زجاج مفصلي أو سحاب أو أوتوماتيك، والماكينة حسب نوعها' },
+  railings: { keyword: 'درابزين زجاجي الرياض', price: 'درابزين المسبح يبدأ من 450 ر.س/م² تقريبًا', spec: 'درابزين درج وبلكونة ومسبح بسيكوريت 12 ملم أو لامنيتد، بقناة مخفية أو قواعد ستانلس' },
+  mirrors: { keyword: 'مرايا ديكورية ومضيئة بالرياض', price: 'يبدأ من 250 ر.س/م² تقريبًا والمضيئة من 450 ر.س/م² تقريبًا', spec: 'مرايا بالمقاس بحواف مصقولة وإضاءة LED حسب التصميم' },
+  tempered: { keyword: 'تركيب زجاج سيكوريت بالرياض', price: 'يبدأ من 170 ر.س/م² تقريبًا', spec: 'زجاج سيكوريت مقسى 10 و12 ملم للواجهات والأبواب والقواطع والشاور والدرابزين' },
+  bespoke: { keyword: 'تصاميم زجاج خاصة بالرياض', price: 'يُحدد بعد المعاينة المجانية', spec: 'تفصيل خاص حسب التصميم والمقاس والخامة' },
+};
+const DISTRICTS_TEXT = RIYADH_DISTRICTS.join('، ');
+for (const service of DEFAULT_SERVICES_CATALOG) {
+  const focus = SERVICE_SEARCH_FOCUS[service.id];
+  if (!focus) continue;
+  if (!service.full_description.includes('data-competitor-gap')) {
+    service.full_description += `\n<section data-competitor-gap="${service.id}"><h2>${focus.keyword} لدى زجاج الرياض</h2><p>زجاج الرياض ينفذ ${focus.keyword} للفلل والمحلات والمكاتب بخبرة 10 سنوات في الزجاج السيكوريت والألمنيوم. المواصفة: ${focus.spec}. السعر ${focus.price}، وسعر المتر تقريبي وليس نهائيًا، والسعر شامل المعاينة والتوريد والتركيب بعد اعتماد المقاسات.</p><h3>خطوات ${focus.keyword} من المعاينة للتسليم</h3><p>1) معاينة مجانية ورفع مقاسات في موقعك. 2) عرض سعر مكتوب بالمواصفة والسماكة والإكسسوارات قبل التصنيع. 3) قص وتقسية وتجهيز الفتحات على المقاس. 4) تركيب وتسليم غالبًا خلال 1–3 أيام، بضمان سنتان على التركيب والإكسسوارات. لطلب عرض سعر من زجاج الرياض: 0510233706.</p><h3>أحياء نخدمها في الرياض</h3><p>معاينة مجانية في كل أحياء الرياض، ومنها: ${DISTRICTS_TEXT}.</p></section>`;
+  }
+  const faqQuestions = new Set((service.faqs || []).map((f) => f.question));
+  const extraFaqs: FAQItem[] = [
+    { question: `كم سعر ${focus.keyword}؟`, answer: `السعر ${focus.price}، وسعر المتر تقريبي وليس نهائيًا؛ العرض المكتوب النهائي من زجاج الرياض يصلك بعد المعاينة المجانية والمقاسات الفعلية.` },
+    { question: `هل تشمل خدمة ${focus.keyword} المعاينة والضمان؟`, answer: 'نعم، المعاينة مجانية في كل أحياء الرياض، والسعر شامل المعاينة والتوريد والتركيب، مع ضمان سنتان على التركيب والإكسسوارات وتنفيذ غالبًا 1–3 أيام.' },
+  ];
+  service.faqs = [...(service.faqs || []), ...extraFaqs.filter((f) => !faqQuestions.has(f.question))];
+  if (!service.seoKeywords.includes('زجاج الرياض')) service.seoKeywords = `زجاج الرياض, ${focus.keyword}, ${service.seoKeywords}`;
+  if (!service.seoDescription.includes('زجاج الرياض')) service.seoDescription = `${service.seoDescription} لدى زجاج الرياض بمعاينة مجانية وضمان سنتان، 0510233706.`.slice(0, 320);
+  if (service.imageAlt && !service.imageAlt.includes('زجاج الرياض')) service.imageAlt = `${service.imageAlt} - زجاج الرياض`;
+  service.galleryImages = (service.galleryImages || []).map((g) => ({
+    ...g,
+    alt: g.alt && !g.alt.includes('زجاج الرياض') ? `${g.alt} - ${focus.keyword} زجاج الرياض` : g.alt,
+    description: g.description && !g.description.includes('زجاج الرياض') ? `${g.description} تنفيذ زجاج الرياض بمعاينة مجانية وضمان سنتان.` : g.description,
+  }));
+  if (service.summaryForAI && !service.summaryForAI.includes('زجاج الرياض')) service.summaryForAI = `زجاج الرياض: ${service.summaryForAI}`;
+}
+for (const item of [...DEFAULT_PORTFOLIO_CATALOG, ...DEFAULT_BLOG_CATALOG] as any[]) {
+  if (item.seoKeywords && !item.seoKeywords.includes('زجاج الرياض')) item.seoKeywords = `زجاج الرياض, ${item.seoKeywords}`;
+  if (item.imageAlt && !item.imageAlt.includes('زجاج الرياض')) item.imageAlt = `${item.imageAlt} - زجاج الرياض`;
+  if (item.summaryForAI && !item.summaryForAI.includes('زجاج الرياض')) item.summaryForAI = `زجاج الرياض: ${item.summaryForAI}`;
+}
