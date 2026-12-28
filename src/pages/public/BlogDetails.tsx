@@ -160,7 +160,7 @@ export default function BlogDetails() {
       if (regex.test(linked)) {
         linked = linked.replace(
           regex,
-          `<a href="${link}" class="text-[#8C6D2E] hover:text-[#6E5320] font-bold underline decoration-[#C5A059]/60 underline-offset-4" title="${word}">${word}</a>`
+          `<a href="${link}" class="text-[#a37e28] hover:text-[#6E5320] font-bold underline decoration-[#c39a3b]/60 underline-offset-4" title="${word}">${word}</a>`
         );
         usedWords.add(word);
       }
@@ -180,10 +180,10 @@ export default function BlogDetails() {
     return (
       <>
         <Navbar />
-        <main className="min-h-screen pt-32 pb-16 px-4 flex flex-col items-center justify-center bg-gradient-to-b from-[#FBF9F5] to-[#EFE9DE]">
+        <main className="min-h-screen pt-32 pb-16 px-4 flex flex-col items-center justify-center bg-gradient-to-b from-[#faf5ec] to-[#f3e7cd]">
           <div className="rg-glass-card rounded-3xl px-10 py-12 text-center max-w-md">
-            <h1 className="text-2xl font-extrabold text-[#1A1D24] mb-4">المقال غير موجود</h1>
-            <p className="text-[#524E46] mb-6 text-sm">
+            <h1 className="text-2xl font-extrabold text-[#16283f] mb-4">المقال غير موجود</h1>
+            <p className="text-[#6d7686] mb-6 text-sm">
               عذراً، لم يتم العثور على المقال المطلوب. تصفح أحدث الأدلة والمقالات في مدونة زجاج الرياض.
             </p>
             <Link to="/blog" className="rg-gold-btn inline-flex items-center gap-2 px-7 py-3 rounded-full font-bold text-sm">
@@ -264,19 +264,19 @@ export default function BlogDetails() {
 
       <Navbar />
 
-      <main className="min-h-screen pt-28 pb-20 px-4 bg-gradient-to-b from-[#FBF9F5] via-[#F7F3EC] to-[#EFE9DE]">
+      <main className="min-h-screen pt-28 pb-20 px-4 bg-gradient-to-b from-[#faf5ec] via-[#F7F3EC] to-[#f3e7cd]">
         <div className="max-w-4xl mx-auto space-y-10">
-          <nav aria-label="مسار التنقل" className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#524E46]">
-            <Link to="/" className="hover:text-[#8C6D2E] transition-colors">الرئيسية</Link>
+          <nav aria-label="مسار التنقل" className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#6d7686]">
+            <Link to="/" className="hover:text-[#a37e28] transition-colors">الرئيسية</Link>
             <span>/</span>
-            <Link to="/blog" className="hover:text-[#8C6D2E] transition-colors">المدونة والأدلة</Link>
+            <Link to="/blog" className="hover:text-[#a37e28] transition-colors">المدونة والأدلة</Link>
             <span>/</span>
-            <span className="text-[#8C6D2E] font-bold line-clamp-1">{post.title}</span>
+            <span className="text-[#a37e28] font-bold line-clamp-1">{post.title}</span>
           </nav>
 
           <article className="rg-glass-card rounded-3xl overflow-hidden">
             {post.image && (
-              <div className="h-[300px] sm:h-[420px] w-full overflow-hidden border-b border-[#C5A059]/25 bg-[#EFE9DE]">
+              <div className="h-[300px] sm:h-[420px] w-full overflow-hidden border-b border-[#c39a3b]/25 bg-[#f3e7cd]">
                 <img width={1200} height={800}
                   loading="eager"
                   src={post.image}
@@ -288,49 +288,49 @@ export default function BlogDetails() {
             )}
 
             <div className="p-6 sm:p-10 md:p-12">
-              <div className="flex flex-wrap gap-3 sm:gap-4 items-center text-xs sm:text-sm text-[#524E46] mb-5">
+              <div className="flex flex-wrap gap-3 sm:gap-4 items-center text-xs sm:text-sm text-[#6d7686] mb-5">
                 {post.category && (
-                  <span className="bg-[#EFE9DE] border border-[#C5A059]/40 text-[#8C6D2E] px-3.5 py-1 rounded-full font-bold">
+                  <span className="bg-[#f3e7cd] border border-[#c39a3b]/40 text-[#a37e28] px-3.5 py-1 rounded-full font-bold">
                     {post.category}
                   </span>
                 )}
                 {post.date && (
                   <span className="flex items-center gap-1.5 tabular-nums">
-                    <Calendar className="w-4 h-4 text-[#B59044]" />
+                    <Calendar className="w-4 h-4 text-[#a37e28]" />
                     نُشر: {post.date}
                   </span>
                 )}
                 {post.lastModified && (
                   <span className="flex items-center gap-1.5 tabular-nums">
-                    <RefreshCw className="w-3.5 h-3.5 text-[#B59044]" />
+                    <RefreshCw className="w-3.5 h-3.5 text-[#a37e28]" />
                     تحديث: {post.lastModified}
                   </span>
                 )}
                 <span className="flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-[#B59044]" />
+                  <Clock className="w-4 h-4 text-[#a37e28]" />
                   {getReadingTime(post.content || post.excerpt || '')}
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-4xl font-extrabold text-[#1A1D24] mb-6 leading-tight">
+              <h1 className="text-2xl sm:text-4xl font-extrabold text-[#16283f] mb-6 leading-tight">
                 {post.title}
               </h1>
 
               {post.summaryForAI && (
                 <div
                   data-ai-summary="true"
-                  className="rounded-2xl p-4 sm:p-5 border border-[#C5A059]/40 bg-[#FBF9F5] mb-7"
+                  className="rounded-2xl p-4 sm:p-5 border border-[#c39a3b]/40 bg-[#faf5ec] mb-7"
                 >
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#8C6D2E] mb-1.5">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#a37e28] mb-1.5">
                     <Sparkles className="w-4 h-4" />
                     الخلاصة السريعة
                   </div>
-                  <p className="text-sm sm:text-base text-[#1A1D24] leading-relaxed">{post.summaryForAI}</p>
+                  <p className="text-sm sm:text-base text-[#16283f] leading-relaxed">{post.summaryForAI}</p>
                 </div>
               )}
 
               <div
-                className="prose prose-lg max-w-none text-[#3D3A34] prose-headings:text-[#1A1D24] prose-headings:font-extrabold prose-strong:text-[#1A1D24] prose-li:marker:text-[#C5A059] leading-relaxed"
+                className="prose prose-lg max-w-none text-[#3D3A34] prose-headings:text-[#16283f] prose-headings:font-extrabold prose-strong:text-[#16283f] prose-li:marker:text-[#c39a3b] leading-relaxed"
                 dangerouslySetInnerHTML={{
                   __html: addInternalLinks(post.content || post.excerpt || ''),
                 }}
@@ -339,61 +339,61 @@ export default function BlogDetails() {
               {/* Structured Price & Thickness Tables for Guides */}
               {showPriceAndThicknessTables && (
                 <div className="mt-10 space-y-8">
-                  <div className="rounded-2xl border border-[#C5A059]/35 bg-[#FBF9F5] p-5 sm:p-6 overflow-x-auto">
-                    <h2 className="text-xl font-extrabold text-[#1A1D24] mb-4 flex items-center gap-2">
-                      <Layers className="w-5 h-5 text-[#B59044]" />
+                  <div className="rounded-2xl border border-[#c39a3b]/35 bg-[#faf5ec] p-5 sm:p-6 overflow-x-auto">
+                    <h2 className="text-xl font-extrabold text-[#16283f] mb-4 flex items-center gap-2">
+                      <Layers className="w-5 h-5 text-[#a37e28]" />
                       جدول سماكات الزجاج واستخداماتها في الرياض
                     </h2>
                     <table className="w-full text-sm text-start border-collapse min-w-[540px]">
                       <thead>
-                        <tr className="border-b border-[#C5A059]/35 text-[#8C6D2E]">
+                        <tr className="border-b border-[#c39a3b]/35 text-[#a37e28]">
                           <th className="py-2.5 pe-3 font-bold">السماكة</th>
                           <th className="py-2.5 pe-3 font-bold">النوع</th>
                           <th className="py-2.5 pe-3 font-bold">الاستخدامات المناسبة</th>
                           <th className="py-2.5 font-bold">مستوى التحمل</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#C5A059]/15">
+                      <tbody className="divide-y divide-[#c39a3b]/15">
                         {thicknessGuide.map((row, idx) => (
                           <tr key={idx}>
-                            <td className="py-3 pe-3 font-bold text-[#1A1D24] whitespace-nowrap">{row.thickness}</td>
-                            <td className="py-3 pe-3 font-semibold text-[#8C6D2E]">{row.type}</td>
-                            <td className="py-3 pe-3 text-[#524E46]">{row.bestUses}</td>
-                            <td className="py-3 text-[#1A1D24] text-xs font-semibold">{row.strengthLevel}</td>
+                            <td className="py-3 pe-3 font-bold text-[#16283f] whitespace-nowrap">{row.thickness}</td>
+                            <td className="py-3 pe-3 font-semibold text-[#a37e28]">{row.type}</td>
+                            <td className="py-3 pe-3 text-[#6d7686]">{row.bestUses}</td>
+                            <td className="py-3 text-[#16283f] text-xs font-semibold">{row.strengthLevel}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
 
-                  <div className="rounded-2xl border border-[#C5A059]/35 bg-[#FBF9F5] p-5 sm:p-6 overflow-x-auto">
-                    <h2 className="text-xl font-extrabold text-[#1A1D24] mb-4 flex items-center gap-2">
-                      <Tag className="w-5 h-5 text-[#B59044]" />
+                  <div className="rounded-2xl border border-[#c39a3b]/35 bg-[#faf5ec] p-5 sm:p-6 overflow-x-auto">
+                    <h2 className="text-xl font-extrabold text-[#16283f] mb-4 flex items-center gap-2">
+                      <Tag className="w-5 h-5 text-[#a37e28]" />
                       قائمة أسعار الزجاج والتركيب التقديرية بالرياض
                     </h2>
                     <table className="w-full text-sm text-start border-collapse min-w-[560px]">
                       <thead>
-                        <tr className="border-b border-[#C5A059]/35 text-[#8C6D2E]">
+                        <tr className="border-b border-[#c39a3b]/35 text-[#a37e28]">
                           <th className="py-2.5 pe-3 font-bold">الخدمة</th>
                           <th className="py-2.5 pe-3 font-bold">المواصفة</th>
                           <th className="py-2.5 pe-3 font-bold">السعر التقديري</th>
                           <th className="py-2.5 font-bold">يشمل</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#C5A059]/15">
+                      <tbody className="divide-y divide-[#c39a3b]/15">
                         {priceGuide.map((row, idx) => (
                           <tr key={idx}>
                             <td className="py-3 pe-3 font-bold">
                               <Link
                                 to={`/services/${encodeURIComponent(row.slug)}`}
-                                className="text-[#1A1D24] hover:text-[#8C6D2E] underline decoration-[#C5A059]/50 underline-offset-4"
+                                className="text-[#16283f] hover:text-[#a37e28] underline decoration-[#c39a3b]/50 underline-offset-4"
                               >
                                 {row.service}
                               </Link>
                             </td>
-                            <td className="py-3 pe-3 text-[#524E46]">{row.spec}</td>
-                            <td className="py-3 pe-3 font-bold text-[#8C6D2E] whitespace-nowrap">{row.estimatedPrice}</td>
-                            <td className="py-3 text-[#524E46] text-xs">{row.includes}</td>
+                            <td className="py-3 pe-3 text-[#6d7686]">{row.spec}</td>
+                            <td className="py-3 pe-3 font-bold text-[#a37e28] whitespace-nowrap">{row.estimatedPrice}</td>
+                            <td className="py-3 text-[#6d7686] text-xs">{row.includes}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -404,22 +404,22 @@ export default function BlogDetails() {
 
               {/* Article FAQs */}
               {faqs.length > 0 && (
-                <div className="mt-10 pt-8 border-t border-[#C5A059]/25">
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#1A1D24] mb-5">
+                <div className="mt-10 pt-8 border-t border-[#c39a3b]/25">
+                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#16283f] mb-5">
                     أسئلة شائعة حول هذا الموضوع
                   </h2>
                   <div className="space-y-3">
                     {faqs.map((faq, idx) => {
                       const isOpen = openFaq === idx;
                       return (
-                        <div key={idx} className="rounded-2xl border border-[#C5A059]/30 bg-white/80 overflow-hidden">
+                        <div key={idx} className="rounded-2xl border border-[#c39a3b]/30 bg-white/80 overflow-hidden">
                           <button
                             type="button"
                             onClick={() => setOpenFaq(isOpen ? null : idx)}
-                            className="w-full px-5 py-4 text-start flex items-center justify-between gap-3 font-bold text-sm sm:text-base text-[#1A1D24]"
+                            className="w-full px-5 py-4 text-start flex items-center justify-between gap-3 font-bold text-sm sm:text-base text-[#16283f]"
                           >
                             <span>{faq.question}</span>
-                            <ChevronDown className={`w-5 h-5 text-[#B59044] shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                            <ChevronDown className={`w-5 h-5 text-[#a37e28] shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                           </button>
                           <AnimatePresence initial={false}>
                             {isOpen && (
@@ -430,7 +430,7 @@ export default function BlogDetails() {
                                 transition={{ duration: 0.2 }}
                                 className="overflow-hidden"
                               >
-                                <div className="px-5 pb-4 text-sm text-[#524E46] leading-relaxed border-t border-[#C5A059]/15 pt-3">
+                                <div className="px-5 pb-4 text-sm text-[#6d7686] leading-relaxed border-t border-[#c39a3b]/15 pt-3">
                                   {faq.answer}
                                 </div>
                               </motion.div>
@@ -447,19 +447,19 @@ export default function BlogDetails() {
                 <WhatsAppInlineCTA message={`مرحباً، أود الاستفسار بخصوص: ${post.title}`} />
               </div>
 
-              <div className="mt-10 pt-6 border-t border-[#C5A059]/25 flex flex-wrap gap-4 justify-between items-center">
+              <div className="mt-10 pt-6 border-t border-[#c39a3b]/25 flex flex-wrap gap-4 justify-between items-center">
                 <a
                   href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(shareUrl)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-sm font-bold text-[#524E46] hover:text-[#8C6D2E] transition-colors"
+                  className="inline-flex items-center gap-2 text-sm font-bold text-[#6d7686] hover:text-[#a37e28] transition-colors"
                 >
                   <Share2 className="w-4 h-4" />
                   مشاركة على X
                 </a>
                 <Link
                   to="/blog"
-                  className="inline-flex items-center gap-2 text-sm font-bold text-[#8C6D2E] hover:text-[#6E5320] transition-colors"
+                  className="inline-flex items-center gap-2 text-sm font-bold text-[#a37e28] hover:text-[#6E5320] transition-colors"
                 >
                   العودة لجميع المقالات
                   <ArrowLeft className="w-4 h-4" />
@@ -471,8 +471,8 @@ export default function BlogDetails() {
           {/* Linked Services */}
           {linkedServices.length > 0 && (
             <section className="rg-glass-panel rounded-3xl p-6 sm:p-8">
-              <h2 className="text-xl font-extrabold text-[#1A1D24] mb-4 flex items-center gap-2">
-                <Layers className="w-5 h-5 text-[#B59044]" />
+              <h2 className="text-xl font-extrabold text-[#16283f] mb-4 flex items-center gap-2">
+                <Layers className="w-5 h-5 text-[#a37e28]" />
                 الخدمات المرتبطة بهذا الدليل
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -480,19 +480,19 @@ export default function BlogDetails() {
                   <Link
                     key={srv.slug || srv.title}
                     to={`/services/${encodeURIComponent(srv.slug || normalizeSlug(srv.title))}`}
-                    className="group bg-white/80 hover:bg-white border border-[#C5A059]/30 hover:border-[#C5A059] rounded-2xl p-3 flex items-center gap-3 transition-all"
+                    className="group bg-white/80 hover:bg-white border border-[#c39a3b]/30 hover:border-[#c39a3b] rounded-2xl p-3 flex items-center gap-3 transition-all"
                   >
                     <img width={1200} height={800}
                       loading="lazy"
                       src={srv.image}
                       alt={srv.imageAlt || srv.title}
-                      className="w-14 h-14 rounded-xl object-cover shrink-0 border border-[#C5A059]/30"
+                      className="w-14 h-14 rounded-xl object-cover shrink-0 border border-[#c39a3b]/30"
                     />
                     <div className="min-w-0">
-                      <div className="font-bold text-sm text-[#1A1D24] group-hover:text-[#8C6D2E] truncate">
+                      <div className="font-bold text-sm text-[#16283f] group-hover:text-[#a37e28] truncate">
                         {srv.title}
                       </div>
-                      <div className="text-xs text-[#524E46] mt-0.5">اطلب معاينة ←</div>
+                      <div className="text-xs text-[#6d7686] mt-0.5">اطلب معاينة ←</div>
                     </div>
                   </Link>
                 ))}
@@ -503,8 +503,8 @@ export default function BlogDetails() {
           {/* Linked Projects */}
           {linkedProjects.length > 0 && (
             <section className="rg-glass-panel rounded-3xl p-6 sm:p-8">
-              <h2 className="text-xl font-extrabold text-[#1A1D24] mb-4 flex items-center gap-2">
-                <Briefcase className="w-5 h-5 text-[#B59044]" />
+              <h2 className="text-xl font-extrabold text-[#16283f] mb-4 flex items-center gap-2">
+                <Briefcase className="w-5 h-5 text-[#a37e28]" />
                 مشاريع منفذة ذات صلة
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -512,17 +512,17 @@ export default function BlogDetails() {
                   <Link
                     key={proj.slug || proj.id}
                     to={`/portfolio/${encodeURIComponent(proj.slug || proj.id)}`}
-                    className="group bg-white/80 hover:bg-white border border-[#C5A059]/30 hover:border-[#C5A059] rounded-2xl p-3 flex items-center gap-3.5 transition-all"
+                    className="group bg-white/80 hover:bg-white border border-[#c39a3b]/30 hover:border-[#c39a3b] rounded-2xl p-3 flex items-center gap-3.5 transition-all"
                   >
                     <img width={1200} height={800}
                       loading="lazy"
                       src={proj.coverImage || proj.image}
                       alt={proj.imageAlt || proj.title}
-                      className="w-16 h-16 rounded-xl object-cover shrink-0 border border-[#C5A059]/30"
+                      className="w-16 h-16 rounded-xl object-cover shrink-0 border border-[#c39a3b]/30"
                     />
                     <div>
-                      <div className="text-xs font-bold text-[#8C6D2E]">{proj.category}</div>
-                      <div className="font-bold text-sm text-[#1A1D24] group-hover:text-[#8C6D2E]">{proj.title}</div>
+                      <div className="text-xs font-bold text-[#a37e28]">{proj.category}</div>
+                      <div className="font-bold text-sm text-[#16283f] group-hover:text-[#a37e28]">{proj.title}</div>
                     </div>
                   </Link>
                 ))}
@@ -533,7 +533,7 @@ export default function BlogDetails() {
           {/* Other Articles */}
           {otherPosts.length > 0 && (
             <section>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#1A1D24] mb-5">مقالات وأدلة أخرى</h2>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#16283f] mb-5">مقالات وأدلة أخرى</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {otherPosts.map((other: any) => (
                   <Link
@@ -541,7 +541,7 @@ export default function BlogDetails() {
                     to={`/blog/${encodeURIComponent(other.slug || normalizeSlug(other.title))}`}
                     className="group rg-glass-card rounded-2xl p-3 flex flex-col"
                   >
-                    <div className="rg-gold-frame rounded-xl overflow-hidden h-36 bg-[#EFE9DE]">
+                    <div className="rg-gold-frame rounded-xl overflow-hidden h-36 bg-[#f3e7cd]">
                       <img width={1200} height={800}
                         loading="lazy"
                         src={other.image}
@@ -550,8 +550,8 @@ export default function BlogDetails() {
                       />
                     </div>
                     <div className="p-2 pt-3">
-                      <span className="text-xs font-bold text-[#8C6D2E]">{other.category}</span>
-                      <h3 className="font-bold text-sm text-[#1A1D24] group-hover:text-[#8C6D2E] mt-1 line-clamp-2">
+                      <span className="text-xs font-bold text-[#a37e28]">{other.category}</span>
+                      <h3 className="font-bold text-sm text-[#16283f] group-hover:text-[#a37e28] mt-1 line-clamp-2">
                         {other.title}
                       </h3>
                     </div>

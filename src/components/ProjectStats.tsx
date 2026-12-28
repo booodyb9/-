@@ -28,7 +28,7 @@ export default function ProjectStats() {
   }, [statsContent, isAr]);
 
   const renderIcon = (icon?: string) => {
-    const props = { className: 'w-6 h-6 text-[#B59044]', strokeWidth: 1.6 };
+    const props = { className: 'w-6 h-6 text-[#a37e28]', strokeWidth: 1.6 };
     switch (icon?.toLowerCase()) {
       case 'users':
         return <Users {...props} />;
@@ -83,13 +83,13 @@ export default function ProjectStats() {
           transition={{ duration: 0.6 }}
           className="text-center max-w-3xl mx-auto mb-8"
         >
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/60 border border-[#C5A059]/40 text-[#8C6D2E] text-xs font-bold tracking-widest uppercase mb-4">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/60 border border-[#c39a3b]/40 text-[#a37e28] text-xs font-bold tracking-widest uppercase mb-4">
             {isAr ? 'حقائق وأسعار تقريبية' : 'Facts & Approximate Prices'}
           </span>
-          <h3 className="text-3xl md:text-4xl font-extrabold text-[#1A1D24] leading-tight mb-4">
+          <h3 className="text-3xl md:text-4xl font-extrabold text-[#16283f] leading-tight mb-4">
             {isAr ? 'معاينة مجانية وتنفيذ سريع وضمان سنتان' : 'Free Inspection, Fast Installation & Two-Year Warranty'}
           </h3>
-          <p className="text-[#524E46] leading-relaxed text-base sm:text-lg">
+          <p className="text-[#6d7686] leading-relaxed text-base sm:text-lg">
             {isAr
               ? 'خبرة 10 سنوات، معاينة مجانية في كل أحياء الرياض، تنفيذ عادة خلال 1–3 أيام تقريبًا (والمشاريع الكبيرة جدًا قد تحتاج مدة أطول تُحدد بعد المعاينة)، وضمان سنتان على التركيب والإكسسوارات.'
               : '10 years of experience, free inspection across all Riyadh districts, installation usually in about 1–3 days (very large projects may need longer, confirmed after inspection), and a two-year warranty on installation and accessories.'}
@@ -106,13 +106,13 @@ export default function ProjectStats() {
               transition={{ duration: 0.5, delay: index * 0.08 }}
               className="rg-glass-card rounded-2xl p-6 text-center"
             >
-              <div className="mx-auto w-12 h-12 bg-[#EFE9DE]/80 border border-[#C5A059]/35 rounded-xl flex items-center justify-center mb-4">
+              <div className="mx-auto w-12 h-12 bg-[#f3e7cd]/80 border border-[#c39a3b]/35 rounded-xl flex items-center justify-center mb-4">
                 {renderIcon(stat.icon)}
               </div>
-              <h4 className="text-3xl font-extrabold text-[#1A1D24] mb-1 tabular-nums" dir="ltr">
+              <h4 className="text-3xl font-extrabold text-[#16283f] mb-1 tabular-nums" dir="ltr">
                 {stat.value}
               </h4>
-              <p className="text-[#524E46] font-medium text-xs sm:text-sm">{stat.label}</p>
+              <p className="text-[#6d7686] font-medium text-xs sm:text-sm">{stat.label}</p>
             </motion.div>
           ))}
         </div>
@@ -125,21 +125,21 @@ export default function ProjectStats() {
             transition={{ duration: 0.55 }}
             className="rg-glass-panel p-7 sm:p-8 rounded-3xl"
           >
-            <h4 className="text-lg sm:text-xl font-bold text-[#1A1D24] mb-6 text-center">
+            <h4 className="text-lg sm:text-xl font-bold text-[#16283f] mb-6 text-center">
               {isAr ? 'مدة التنفيذ التقريبية (بالأيام)' : 'Approximate Installation Timeline (Days)'}
             </h4>
             <div className="space-y-5">
               {timelineData.map((row) => (
                 <div key={row.name} className="space-y-1.5">
-                  <div className="flex justify-between text-sm font-bold text-[#1A1D24]">
+                  <div className="flex justify-between text-sm font-bold text-[#16283f]">
                     <span>{row.name}</span>
-                    <span className="text-[#8C6D2E] tabular-nums">
+                    <span className="text-[#a37e28] tabular-nums">
                       1–3 {isAr ? 'أيام تقريبًا' : 'Days (Approx.)'}
                     </span>
                   </div>
                   <div className="w-full h-2.5 bg-[#E6DFD2]/80 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-[#C5A059] to-[#E8CF8A] rounded-full transition-all duration-700"
+                      className="h-full bg-gradient-to-r from-[#c39a3b] to-[#E8CF8A] rounded-full transition-all duration-700"
                       style={{ width: `${Math.min(100, Math.round((row.days / row.max) * 100))}%` }}
                     />
                   </div>
@@ -155,20 +155,20 @@ export default function ProjectStats() {
             transition={{ duration: 0.55 }}
             className="rg-glass-panel p-7 sm:p-8 rounded-3xl"
           >
-            <h4 className="text-lg sm:text-xl font-bold text-[#1A1D24] mb-6 text-center">
+            <h4 className="text-lg sm:text-xl font-bold text-[#16283f] mb-6 text-center">
               {isAr ? 'أسعار تقريبية تبدأ من (ر.س/م²)' : 'Approximate Starting Prices (SAR/m²)'}
             </h4>
             <div className="h-56 flex items-end justify-between gap-4 pt-6 px-2" dir="ltr">
               {priceData.map((item) => (
                 <div key={item.name} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
-                  <span className="text-xs font-extrabold text-[#8C6D2E] tabular-nums">{item.price}</span>
-                  <div className="w-full max-w-[44px] bg-[#E6DFD2]/75 rounded-t-xl h-40 flex items-end overflow-hidden border border-[#C5A059]/20">
+                  <span className="text-xs font-extrabold text-[#a37e28] tabular-nums">{item.price}</span>
+                  <div className="w-full max-w-[44px] bg-[#E6DFD2]/75 rounded-t-xl h-40 flex items-end overflow-hidden border border-[#c39a3b]/20">
                     <div
-                      className="w-full bg-gradient-to-t from-[#B59044] via-[#D4AF37] to-[#EDD99E] rounded-t-xl transition-all duration-700"
+                      className="w-full bg-gradient-to-t from-[#a37e28] via-[#d9b45c] to-[#EDD99E] rounded-t-xl transition-all duration-700"
                       style={{ height: `${Math.round((item.price / 450) * 100)}%` }}
                     />
                   </div>
-                  <span className="text-xs font-bold text-[#524E46] text-center">{item.name}</span>
+                  <span className="text-xs font-bold text-[#6d7686] text-center">{item.name}</span>
                 </div>
               ))}
             </div>

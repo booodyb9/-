@@ -36,18 +36,18 @@ export default function Blog() {
           transition={{ duration: 0.6 }}
           className="text-center max-w-3xl mx-auto mb-8"
         >
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/60 border border-[#C5A059]/40 text-[#8C6D2E] text-xs font-bold tracking-widest uppercase mb-4">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#C5A059]" />
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/60 border border-[#c39a3b]/40 text-[#a37e28] text-xs font-bold tracking-widest uppercase mb-4">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#c39a3b]" />
             {isAr ? 'المدونة والمعرفة' : 'Blog & Knowledge'}
           </span>
-          <h3 className="text-3xl md:text-4xl font-extrabold text-[#1A1D24] leading-tight mb-4 tracking-tight">
+          <h3 className="text-3xl md:text-4xl font-extrabold text-[#16283f] leading-tight mb-4 tracking-tight">
             {isAr ? 'أحدث المقالات والنصائح' : 'Latest Articles & Tips'}
           </h3>
 
           {introContent?.body ? (
-            <div className="prose prose-lg mx-auto text-[#524E46] mb-6" dangerouslySetInnerHTML={{ __html: introContent.body }} />
+            <div className="prose prose-lg mx-auto text-[#6d7686] mb-6" dangerouslySetInnerHTML={{ __html: introContent.body }} />
           ) : (
-            <p className="text-[#524E46] leading-relaxed text-base sm:text-lg mb-6">
+            <p className="text-[#6d7686] leading-relaxed text-base sm:text-lg mb-6">
               {isAr
                 ? 'اكتشف أحدث اتجاهات صناعة الزجاج، واقرأ أدلة تقنية تساعدك في اتخاذ قرارات أفضل لمشروعك.'
                 : 'Discover the latest architectural glass trends and technical guides for smarter project decisions.'}
@@ -65,7 +65,7 @@ export default function Blog() {
               transition={{ duration: 0.5, delay: index * 0.08 }}
               className="rg-glass-card rounded-3xl overflow-hidden group flex flex-col p-3"
             >
-              <div className="relative h-52 overflow-hidden rounded-2xl rg-gold-frame bg-[#EFE9DE]/60">
+              <div className="relative h-52 overflow-hidden rounded-2xl rg-gold-frame bg-[#f3e7cd]/60">
                 {post.image && typeof post.image === 'string' && post.image.trim() !== '' && (
                   <LazyImage
                     src={post.image}
@@ -73,25 +73,25 @@ export default function Blog() {
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                 )}
-                <div className="absolute top-3 right-3 bg-white/85 backdrop-blur-md border border-[#C5A059]/35 shadow-sm text-[#8C6D2E] text-xs font-bold px-3.5 py-1 rounded-full">
+                <div className="absolute top-3 right-3 bg-white/85 backdrop-blur-md border border-[#c39a3b]/35 shadow-sm text-[#a37e28] text-xs font-bold px-3.5 py-1 rounded-full">
                   {post.category}
                 </div>
               </div>
               <div className="p-4 pt-5 flex flex-col flex-grow">
-                <div className="flex items-center text-[#524E46] text-xs sm:text-sm mb-3 tabular-nums">
-                  <Calendar className="h-4 w-4 ml-2 text-[#B59044]" strokeWidth={1.6} />
+                <div className="flex items-center text-[#6d7686] text-xs sm:text-sm mb-3 tabular-nums">
+                  <Calendar className="h-4 w-4 ml-2 text-[#a37e28]" strokeWidth={1.6} />
                   <time>{post.date}</time>
                 </div>
-                <h4 className="text-lg sm:text-xl font-bold text-[#1A1D24] mb-2.5 line-clamp-2 group-hover:text-[#8C6D2E] transition-colors">
+                <h4 className="text-lg sm:text-xl font-bold text-[#16283f] mb-2.5 line-clamp-2 group-hover:text-[#a37e28] transition-colors">
                   {post.title}
                 </h4>
-                <p className="text-[#524E46] mb-5 line-clamp-3 flex-grow leading-relaxed text-sm">
+                <p className="text-[#6d7686] mb-5 line-clamp-3 flex-grow leading-relaxed text-sm">
                   {post.excerpt}
                 </p>
-                <div className="mt-auto pt-3.5 border-t border-[#C5A059]/20">
+                <div className="mt-auto pt-3.5 border-t border-[#c39a3b]/20">
                   <Link
                     to={`/blog/${encodeURIComponent(post.slug || normalizeSlug(post.title))}`}
-                    className="inline-flex items-center text-[#8C6D2E] font-bold hover:text-[#6E5320] transition-colors text-sm"
+                    className="inline-flex items-center text-[#a37e28] font-bold hover:text-[#6E5320] transition-colors text-sm"
                   >
                     {isAr ? 'اقرأ المزيد' : 'Read More'}
                     <ArrowLeft className="h-4 w-4 mr-2 transform group-hover:-translate-x-1 transition-transform" />

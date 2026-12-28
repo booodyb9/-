@@ -213,10 +213,10 @@ export default function ProjectDetails() {
     return (
       <>
         <Navbar />
-        <main className="min-h-screen pt-32 pb-16 px-4 flex flex-col items-center justify-center bg-gradient-to-b from-[#FBF9F5] to-[#EFE9DE]">
+        <main className="min-h-screen pt-32 pb-16 px-4 flex flex-col items-center justify-center bg-gradient-to-b from-[#faf5ec] to-[#f3e7cd]">
           <div className="rg-glass-card rounded-3xl px-10 py-12 text-center max-w-md">
-            <h1 className="text-2xl font-extrabold text-[#1A1D24] mb-4">المشروع غير موجود</h1>
-            <p className="text-[#524E46] mb-6 text-sm leading-relaxed">
+            <h1 className="text-2xl font-extrabold text-[#16283f] mb-4">المشروع غير موجود</h1>
+            <p className="text-[#6d7686] mb-6 text-sm leading-relaxed">
               عذراً، لم يتم العثور على تفاصيل هذا المشروع. يمكنك تصفح جميع مشاريعنا المنفذة بالرياض.
             </p>
             <Link to="/portfolio" className="rg-gold-btn inline-flex items-center gap-2 px-7 py-3 rounded-full font-bold text-sm">
@@ -323,13 +323,13 @@ export default function ProjectDetails() {
             title={project.imageTitle || project.title}
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#1A1D24]/90 via-[#1A1D24]/50 to-[#1A1D24]/25" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#16283f]/90 via-[#16283f]/50 to-[#16283f]/25" />
         </div>
 
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16">
           <Link
             to="/portfolio"
-            className="inline-flex items-center gap-2 text-white/85 hover:text-[#D4AF37] mb-5 text-sm font-semibold transition-colors"
+            className="inline-flex items-center gap-2 text-white/85 hover:text-[#d9b45c] mb-5 text-sm font-semibold transition-colors"
           >
             <ArrowRight className="w-4 h-4" />
             <span>العودة لمعرض الأعمال</span>
@@ -347,7 +347,7 @@ export default function ProjectDetails() {
                 </span>
               )}
               {project.serviceType && project.serviceType !== project.category && (
-                <span className="bg-white/15 backdrop-blur-md text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-[#D4AF37]/40">
+                <span className="bg-white/15 backdrop-blur-md text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-[#d9b45c]/40">
                   {project.serviceType}
                 </span>
               )}
@@ -357,16 +357,16 @@ export default function ProjectDetails() {
               {project.title}
             </h1>
 
-            <div className="flex flex-wrap gap-6 text-[#EFE9DE] text-sm sm:text-base font-medium">
+            <div className="flex flex-wrap gap-6 text-[#f3e7cd] text-sm sm:text-base font-medium">
               {project.location && (
                 <div className="flex items-center gap-2">
-                  <MapPin className="w-5 h-5 text-[#D4AF37]" />
+                  <MapPin className="w-5 h-5 text-[#d9b45c]" />
                   <span>{project.location}</span>
                 </div>
               )}
               {project.completionDate && (
                 <div className="flex items-center gap-2">
-                  <Calendar className="w-5 h-5 text-[#D4AF37]" />
+                  <Calendar className="w-5 h-5 text-[#d9b45c]" />
                   <span dir="ltr">{project.completionDate}</span>
                 </div>
               )}
@@ -375,63 +375,63 @@ export default function ProjectDetails() {
         </div>
       </section>
 
-      <main className="py-14 bg-gradient-to-b from-[#FBF9F5] via-[#F7F3EC] to-[#EFE9DE]">
+      <main className="py-14 bg-gradient-to-b from-[#faf5ec] via-[#F7F3EC] to-[#f3e7cd]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
             {/* Details Sidebar */}
             <div className="lg:col-span-1 order-2 lg:order-1 space-y-6">
               <div className="rg-glass-card rounded-3xl p-6 sm:p-8 lg:sticky lg:top-24">
-                <h2 className="text-xl font-extrabold text-[#1A1D24] mb-5 border-b border-[#C5A059]/25 pb-4">
+                <h2 className="text-xl font-extrabold text-[#16283f] mb-5 border-b border-[#c39a3b]/25 pb-4">
                   بطاقة المشروع
                 </h2>
                 <ul className="space-y-5">
                   {project.client && (
                     <li className="flex gap-3.5">
-                      <div className="bg-[#EFE9DE] border border-[#C5A059]/35 p-2.5 rounded-xl h-fit text-[#8C6D2E]">
+                      <div className="bg-[#f3e7cd] border border-[#c39a3b]/35 p-2.5 rounded-xl h-fit text-[#a37e28]">
                         <User className="w-5 h-5" />
                       </div>
                       <div>
-                        <p className="text-xs font-semibold text-[#8C6D2E] mb-0.5">العميل</p>
-                        <p className="font-bold text-sm text-[#1A1D24]">{project.client}</p>
+                        <p className="text-xs font-semibold text-[#a37e28] mb-0.5">العميل</p>
+                        <p className="font-bold text-sm text-[#16283f]">{project.client}</p>
                       </div>
                     </li>
                   )}
                   {project.materialsUsed && (
                     <li className="flex gap-3.5">
-                      <div className="bg-[#EFE9DE] border border-[#C5A059]/35 p-2.5 rounded-xl h-fit text-[#8C6D2E]">
+                      <div className="bg-[#f3e7cd] border border-[#c39a3b]/35 p-2.5 rounded-xl h-fit text-[#a37e28]">
                         <Wrench className="w-5 h-5" />
                       </div>
                       <div>
-                        <p className="text-xs font-semibold text-[#8C6D2E] mb-0.5">المواد والمواصفات</p>
-                        <p className="font-bold text-sm text-[#1A1D24] leading-relaxed">{project.materialsUsed}</p>
+                        <p className="text-xs font-semibold text-[#a37e28] mb-0.5">المواد والمواصفات</p>
+                        <p className="font-bold text-sm text-[#16283f] leading-relaxed">{project.materialsUsed}</p>
                       </div>
                     </li>
                   )}
                   {project.serviceType && (
                     <li className="flex gap-3.5">
-                      <div className="bg-[#EFE9DE] border border-[#C5A059]/35 p-2.5 rounded-xl h-fit text-[#8C6D2E]">
+                      <div className="bg-[#f3e7cd] border border-[#c39a3b]/35 p-2.5 rounded-xl h-fit text-[#a37e28]">
                         <Briefcase className="w-5 h-5" />
                       </div>
                       <div>
-                        <p className="text-xs font-semibold text-[#8C6D2E] mb-0.5">نوع الخدمة</p>
-                        <p className="font-bold text-sm text-[#1A1D24]">{project.serviceType}</p>
+                        <p className="text-xs font-semibold text-[#a37e28] mb-0.5">نوع الخدمة</p>
+                        <p className="font-bold text-sm text-[#16283f]">{project.serviceType}</p>
                       </div>
                     </li>
                   )}
                   {project.location && (
                     <li className="flex gap-3.5">
-                      <div className="bg-[#EFE9DE] border border-[#C5A059]/35 p-2.5 rounded-xl h-fit text-[#8C6D2E]">
+                      <div className="bg-[#f3e7cd] border border-[#c39a3b]/35 p-2.5 rounded-xl h-fit text-[#a37e28]">
                         <MapPin className="w-5 h-5" />
                       </div>
                       <div>
-                        <p className="text-xs font-semibold text-[#8C6D2E] mb-0.5">الموقع</p>
-                        <p className="font-bold text-sm text-[#1A1D24]">{project.location}</p>
+                        <p className="text-xs font-semibold text-[#a37e28] mb-0.5">الموقع</p>
+                        <p className="font-bold text-sm text-[#16283f]">{project.location}</p>
                       </div>
                     </li>
                   )}
                 </ul>
 
-                <div className="mt-7 pt-6 border-t border-[#C5A059]/25 space-y-3">
+                <div className="mt-7 pt-6 border-t border-[#c39a3b]/25 space-y-3">
                   <a
                     href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`مرحباً، أود الاستفسار عن مشروع مشابه لـ: ${project.title}`)}`}
                     target="_blank"
@@ -443,9 +443,9 @@ export default function ProjectDetails() {
                   </a>
                   <a
                     href={phoneHref}
-                    className="bg-white/85 hover:bg-white border border-[#C5A059]/45 text-[#1A1D24] flex items-center justify-center gap-2 w-full py-3 px-4 rounded-full font-bold text-sm transition-all"
+                    className="bg-white/85 hover:bg-white border border-[#c39a3b]/45 text-[#16283f] flex items-center justify-center gap-2 w-full py-3 px-4 rounded-full font-bold text-sm transition-all"
                   >
-                    <Phone className="w-4 h-4 text-[#8C6D2E]" />
+                    <Phone className="w-4 h-4 text-[#a37e28]" />
                     <span dir="ltr">{phoneDisplay}</span>
                   </a>
                   <Link
@@ -463,13 +463,13 @@ export default function ProjectDetails() {
               {project.summaryForAI && (
                 <div
                   data-ai-summary="true"
-                  className="rg-glass-panel rounded-2xl p-5 border border-[#C5A059]/40 bg-white/75"
+                  className="rg-glass-panel rounded-2xl p-5 border border-[#c39a3b]/40 bg-white/75"
                 >
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#8C6D2E] mb-1.5">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#a37e28] mb-1.5">
                     <Sparkles className="w-4 h-4" />
                     ملخص المشروع السريع
                   </div>
-                  <p className="text-sm sm:text-base text-[#1A1D24] leading-relaxed">
+                  <p className="text-sm sm:text-base text-[#16283f] leading-relaxed">
                     {project.summaryForAI}
                   </p>
                 </div>
@@ -481,7 +481,7 @@ export default function ProjectDetails() {
                 transition={{ duration: 0.5 }}
                 className="rg-glass-card rounded-3xl p-6 sm:p-10"
               >
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1A1D24] mb-5">عن المشروع</h2>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#16283f] mb-5">عن المشروع</h2>
                 <div className="prose prose-lg text-[#3D3A34] max-w-none leading-relaxed whitespace-pre-line">
                   {project.description}
                 </div>
@@ -490,10 +490,10 @@ export default function ProjectDetails() {
               {/* Before/After Slider */}
               {project.beforeImage && project.afterImage && (
                 <div>
-                  <h2 className="text-2xl font-extrabold text-[#1A1D24] mb-5">قبل وبعد التنفيذ</h2>
+                  <h2 className="text-2xl font-extrabold text-[#16283f] mb-5">قبل وبعد التنفيذ</h2>
                   <div
                     ref={sliderRef}
-                    className="relative w-full h-80 md:h-[460px] rounded-3xl overflow-hidden cursor-ew-resize select-none shadow-xl border border-[#C5A059]/45"
+                    className="relative w-full h-80 md:h-[460px] rounded-3xl overflow-hidden cursor-ew-resize select-none shadow-xl border border-[#c39a3b]/45"
                     onMouseMove={(e) => isDragging && handleMove(e.clientX)}
                     onTouchMove={(e) => isDragging && handleMove(e.touches[0].clientX)}
                     onMouseDown={(e) => {
@@ -513,7 +513,7 @@ export default function ProjectDetails() {
                       className="absolute inset-0 w-full h-full object-cover"
                       draggable={false}
                     />
-                    <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm text-[#1A1D24] font-bold px-4 py-1.5 rounded-full shadow-sm z-10 text-xs">
+                    <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm text-[#16283f] font-bold px-4 py-1.5 rounded-full shadow-sm z-10 text-xs">
                       بعد التنفيذ
                     </div>
 
@@ -530,16 +530,16 @@ export default function ProjectDetails() {
                         style={{ width: `${sliderRef.current?.offsetWidth || 0}px` }}
                         draggable={false}
                       />
-                      <div className="absolute top-4 right-4 bg-[#1A1D24]/85 backdrop-blur-sm text-white font-bold px-4 py-1.5 rounded-full shadow-sm z-10 text-xs">
+                      <div className="absolute top-4 right-4 bg-[#16283f]/85 backdrop-blur-sm text-white font-bold px-4 py-1.5 rounded-full shadow-sm z-10 text-xs">
                         قبل التنفيذ
                       </div>
                     </div>
 
                     <div
-                      className="absolute inset-y-0 w-1 bg-[#D4AF37] shadow-[0_0_10px_rgba(0,0,0,0.4)] z-20 flex items-center justify-center transform -translate-x-1/2"
+                      className="absolute inset-y-0 w-1 bg-[#d9b45c] shadow-[0_0_10px_rgba(0,0,0,0.4)] z-20 flex items-center justify-center transform -translate-x-1/2"
                       style={{ right: `${100 - sliderPosition}%` }}
                     >
-                      <div className="w-10 h-10 bg-white border border-[#C5A059] rounded-full flex items-center justify-center shadow-lg text-[#8C6D2E]">
+                      <div className="w-10 h-10 bg-white border border-[#c39a3b] rounded-full flex items-center justify-center shadow-lg text-[#a37e28]">
                         <ChevronLeft className="w-4 h-4" />
                         <ChevronRight className="w-4 h-4" />
                       </div>
@@ -551,16 +551,16 @@ export default function ProjectDetails() {
               {/* Image Gallery */}
               {allImages.length > 0 && (
                 <div>
-                  <h2 className="text-2xl font-extrabold text-[#1A1D24] mb-5">معرض صور المشروع</h2>
+                  <h2 className="text-2xl font-extrabold text-[#16283f] mb-5">معرض صور المشروع</h2>
 
                   <Swiper
-                    style={{ '--swiper-navigation-color': '#D4AF37', '--swiper-pagination-color': '#D4AF37' } as any}
+                    style={{ '--swiper-navigation-color': '#d9b45c', '--swiper-pagination-color': '#d9b45c' } as any}
                     spaceBetween={12}
                     navigation={true}
                     loop={false}
                     thumbs={{ swiper: thumbsSwiper && !thumbsSwiper.destroyed ? thumbsSwiper : null }}
                     modules={[FreeMode, Navigation, Thumbs]}
-                    className="rounded-2xl overflow-hidden shadow-lg mb-4 group aspect-[16/10] border border-[#C5A059]/35"
+                    className="rounded-2xl overflow-hidden shadow-lg mb-4 group aspect-[16/10] border border-[#c39a3b]/35"
                   >
                     {allImages.map((img, index) => (
                       <SwiperSlide key={`${img.url}-${index}`} className="cursor-pointer relative" onClick={() => openLightbox(index)}>
@@ -573,7 +573,7 @@ export default function ProjectDetails() {
                           alt={img.alt || `${project.title} - صورة تنفيذ ${index + 1}`}
                         />
                         {(img.title || img.description) && (
-                          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1A1D24]/85 via-[#1A1D24]/40 to-transparent px-5 py-4 text-white text-start">
+                          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#16283f]/85 via-[#16283f]/40 to-transparent px-5 py-4 text-white text-start">
                             {img.title && <div className="font-bold text-sm sm:text-base">{img.title}</div>}
                             {img.description && <div className="text-xs text-white/80 mt-0.5 line-clamp-2">{img.description}</div>}
                           </div>
@@ -600,7 +600,7 @@ export default function ProjectDetails() {
                       {allImages.map((img, index) => (
                         <SwiperSlide
                           key={`thumb-${img.url}-${index}`}
-                          className="rounded-xl overflow-hidden cursor-pointer opacity-60 hover:opacity-100 [&.swiper-slide-thumb-active]:opacity-100 [&.swiper-slide-thumb-active]:border-2 [&.swiper-slide-thumb-active]:border-[#C5A059] transition-all h-20"
+                          className="rounded-xl overflow-hidden cursor-pointer opacity-60 hover:opacity-100 [&.swiper-slide-thumb-active]:opacity-100 [&.swiper-slide-thumb-active]:border-2 [&.swiper-slide-thumb-active]:border-[#c39a3b] transition-all h-20"
                         >
                           <img width={1200} height={800}
                             loading="lazy"
@@ -619,8 +619,8 @@ export default function ProjectDetails() {
               {/* Linked Services */}
               {linkedServices.length > 0 && (
                 <div className="rg-glass-panel rounded-3xl p-6 sm:p-8">
-                  <h2 className="text-xl font-extrabold text-[#1A1D24] mb-4 flex items-center gap-2">
-                    <Layers className="w-5 h-5 text-[#B59044]" />
+                  <h2 className="text-xl font-extrabold text-[#16283f] mb-4 flex items-center gap-2">
+                    <Layers className="w-5 h-5 text-[#a37e28]" />
                     الخدمات المرتبطة بهذا المشروع
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -628,19 +628,19 @@ export default function ProjectDetails() {
                       <Link
                         key={srv.slug || srv.title}
                         to={`/services/${encodeURIComponent(srv.slug || normalizeSlug(srv.title))}`}
-                        className="group bg-white/80 hover:bg-white border border-[#C5A059]/30 hover:border-[#C5A059] rounded-2xl p-3 flex items-center gap-3.5 transition-all"
+                        className="group bg-white/80 hover:bg-white border border-[#c39a3b]/30 hover:border-[#c39a3b] rounded-2xl p-3 flex items-center gap-3.5 transition-all"
                       >
                         <img width={1200} height={800}
                           loading="lazy"
                           src={srv.image}
                           alt={srv.imageAlt || srv.title}
-                          className="w-16 h-16 rounded-xl object-cover shrink-0 border border-[#C5A059]/30"
+                          className="w-16 h-16 rounded-xl object-cover shrink-0 border border-[#c39a3b]/30"
                         />
                         <div className="min-w-0">
-                          <div className="font-bold text-sm text-[#1A1D24] group-hover:text-[#8C6D2E]">
+                          <div className="font-bold text-sm text-[#16283f] group-hover:text-[#a37e28]">
                             {srv.title}
                           </div>
-                          <p className="text-xs text-[#524E46] line-clamp-2 mt-0.5">{srv.description}</p>
+                          <p className="text-xs text-[#6d7686] line-clamp-2 mt-0.5">{srv.description}</p>
                         </div>
                       </Link>
                     ))}
@@ -651,8 +651,8 @@ export default function ProjectDetails() {
               {/* Linked Blog Guides */}
               {linkedBlogs.length > 0 && (
                 <div className="rg-glass-panel rounded-3xl p-6 sm:p-8">
-                  <h2 className="text-xl font-extrabold text-[#1A1D24] mb-4 flex items-center gap-2">
-                    <BookOpen className="w-5 h-5 text-[#B59044]" />
+                  <h2 className="text-xl font-extrabold text-[#16283f] mb-4 flex items-center gap-2">
+                    <BookOpen className="w-5 h-5 text-[#a37e28]" />
                     مقالات وأدلة مرتبطة
                   </h2>
                   <div className="space-y-3">
@@ -660,15 +660,15 @@ export default function ProjectDetails() {
                       <Link
                         key={b.slug || b.id}
                         to={`/blog/${encodeURIComponent(b.slug || normalizeSlug(b.title))}`}
-                        className="group flex items-center justify-between gap-4 bg-white/80 hover:bg-white border border-[#C5A059]/25 hover:border-[#C5A059] rounded-2xl px-4 py-3.5 transition-all"
+                        className="group flex items-center justify-between gap-4 bg-white/80 hover:bg-white border border-[#c39a3b]/25 hover:border-[#c39a3b] rounded-2xl px-4 py-3.5 transition-all"
                       >
                         <div>
-                          <div className="text-xs font-bold text-[#8C6D2E]">{b.category}</div>
-                          <div className="font-bold text-sm text-[#1A1D24] group-hover:text-[#8C6D2E] mt-0.5">
+                          <div className="text-xs font-bold text-[#a37e28]">{b.category}</div>
+                          <div className="font-bold text-sm text-[#16283f] group-hover:text-[#a37e28] mt-0.5">
                             {b.title}
                           </div>
                         </div>
-                        <ArrowLeft className="w-4 h-4 text-[#8C6D2E] shrink-0 group-hover:-translate-x-1 transition-transform" />
+                        <ArrowLeft className="w-4 h-4 text-[#a37e28] shrink-0 group-hover:-translate-x-1 transition-transform" />
                       </Link>
                     ))}
                   </div>
@@ -678,22 +678,22 @@ export default function ProjectDetails() {
               {/* Project FAQs */}
               {faqs.length > 0 && (
                 <div className="rg-glass-card rounded-3xl p-6 sm:p-8">
-                  <h2 className="text-xl font-extrabold text-[#1A1D24] mb-4">أسئلة شائعة عن المشروع</h2>
+                  <h2 className="text-xl font-extrabold text-[#16283f] mb-4">أسئلة شائعة عن المشروع</h2>
                   <div className="space-y-3">
                     {faqs.map((faq, idx) => {
                       const isOpen = openFaq === idx;
                       return (
-                        <div key={idx} className="rounded-2xl border border-[#C5A059]/30 bg-white/80 overflow-hidden">
+                        <div key={idx} className="rounded-2xl border border-[#c39a3b]/30 bg-white/80 overflow-hidden">
                           <button
                             type="button"
                             onClick={() => setOpenFaq(isOpen ? null : idx)}
-                            className="w-full px-5 py-3.5 text-start flex items-center justify-between gap-3 font-bold text-sm text-[#1A1D24]"
+                            className="w-full px-5 py-3.5 text-start flex items-center justify-between gap-3 font-bold text-sm text-[#16283f]"
                           >
                             <span>{faq.question}</span>
-                            <ChevronDown className={`w-4 h-4 text-[#B59044] transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                            <ChevronDown className={`w-4 h-4 text-[#a37e28] transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                           </button>
                           {isOpen && (
-                            <div className="px-5 pb-4 text-sm text-[#524E46] leading-relaxed border-t border-[#C5A059]/15 pt-3">
+                            <div className="px-5 pb-4 text-sm text-[#6d7686] leading-relaxed border-t border-[#c39a3b]/15 pt-3">
                               {faq.answer}
                             </div>
                           )}
@@ -710,9 +710,9 @@ export default function ProjectDetails() {
 
       {/* Related Projects */}
       {relatedProjects.length > 0 && (
-        <section className="py-16 bg-[#FBF9F5] border-t border-[#C5A059]/25">
+        <section className="py-16 bg-[#faf5ec] border-t border-[#c39a3b]/25">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1A1D24] mb-8 text-center">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#16283f] mb-8 text-center">
               مشاريع أخرى ذات صلة
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -722,7 +722,7 @@ export default function ProjectDetails() {
                   key={relProject.id || relProject.slug}
                   className="group rg-glass-card rounded-3xl overflow-hidden p-3 flex flex-col"
                 >
-                  <div className="rg-gold-frame rounded-2xl h-56 overflow-hidden bg-[#EFE9DE]">
+                  <div className="rg-gold-frame rounded-2xl h-56 overflow-hidden bg-[#f3e7cd]">
                     <img width={1200} height={800}
                       loading="lazy"
                       decoding="async"
@@ -733,11 +733,11 @@ export default function ProjectDetails() {
                     />
                   </div>
                   <div className="p-3 pt-4">
-                    <span className="text-xs font-bold text-[#8C6D2E]">{relProject.category}</span>
-                    <h3 className="font-bold text-lg text-[#1A1D24] mt-1 mb-1.5 group-hover:text-[#8C6D2E] transition-colors">
+                    <span className="text-xs font-bold text-[#a37e28]">{relProject.category}</span>
+                    <h3 className="font-bold text-lg text-[#16283f] mt-1 mb-1.5 group-hover:text-[#a37e28] transition-colors">
                       {relProject.title}
                     </h3>
-                    <p className="text-[#524E46] text-xs sm:text-sm line-clamp-2">{relProject.description}</p>
+                    <p className="text-[#6d7686] text-xs sm:text-sm line-clamp-2">{relProject.description}</p>
                   </div>
                 </Link>
               ))}
@@ -753,7 +753,7 @@ export default function ProjectDetails() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[1050] bg-[#1A1D24]/95 flex items-center justify-center backdrop-blur-md p-4"
+            className="fixed inset-0 z-[1050] bg-[#16283f]/95 flex items-center justify-center backdrop-blur-md p-4"
             onClick={(e) => {
               if (e.target === e.currentTarget) closeLightbox();
             }}
@@ -761,7 +761,7 @@ export default function ProjectDetails() {
             <button
               onClick={closeLightbox}
               aria-label="إغلاق"
-              className="absolute top-6 right-6 text-white/80 hover:text-white bg-white/10 hover:bg-[#C5A059]/30 border border-[#C5A059]/40 p-2.5 rounded-full transition-colors z-[110]"
+              className="absolute top-6 right-6 text-white/80 hover:text-white bg-white/10 hover:bg-[#c39a3b]/30 border border-[#c39a3b]/40 p-2.5 rounded-full transition-colors z-[110]"
             >
               <X className="w-7 h-7" />
             </button>
@@ -769,14 +769,14 @@ export default function ProjectDetails() {
             <button
               onClick={prevLightboxImage}
               aria-label="السابق"
-              className="absolute left-4 md:left-10 text-white/80 hover:text-white bg-white/10 hover:bg-[#C5A059]/30 border border-[#C5A059]/40 p-3 rounded-full transition-colors z-[110]"
+              className="absolute left-4 md:left-10 text-white/80 hover:text-white bg-white/10 hover:bg-[#c39a3b]/30 border border-[#c39a3b]/40 p-3 rounded-full transition-colors z-[110]"
             >
               <ChevronLeft className="w-7 h-7" />
             </button>
             <button
               onClick={nextLightboxImage}
               aria-label="التالي"
-              className="absolute right-4 md:right-10 text-white/80 hover:text-white bg-white/10 hover:bg-[#C5A059]/30 border border-[#C5A059]/40 p-3 rounded-full transition-colors z-[110]"
+              className="absolute right-4 md:right-10 text-white/80 hover:text-white bg-white/10 hover:bg-[#c39a3b]/30 border border-[#c39a3b]/40 p-3 rounded-full transition-colors z-[110]"
             >
               <ChevronRight className="w-7 h-7" />
             </button>
@@ -789,7 +789,7 @@ export default function ProjectDetails() {
                 exit={{ opacity: 0, scale: 0.94 }}
                 transition={{ duration: 0.25 }}
                 src={allImages[lightboxIndex].url}
-                className="max-w-full max-h-[78vh] object-contain select-none rounded-2xl border border-[#C5A059]/40"
+                className="max-w-full max-h-[78vh] object-contain select-none rounded-2xl border border-[#c39a3b]/40"
                 alt={allImages[lightboxIndex].alt || `${project.title} - صورة ${lightboxIndex + 1}`}
               />
               <div className="text-center text-white">
@@ -797,7 +797,7 @@ export default function ProjectDetails() {
                 {allImages[lightboxIndex].description && (
                   <p className="text-xs text-white/75 mt-1 max-w-xl">{allImages[lightboxIndex].description}</p>
                 )}
-                <div className="text-xs text-[#D4AF37] mt-1.5">
+                <div className="text-xs text-[#d9b45c] mt-1.5">
                   {lightboxIndex + 1} / {allImages.length}
                 </div>
               </div>

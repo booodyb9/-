@@ -55,7 +55,7 @@ const PortfolioCard: React.FC<{
           onOpen();
         }
       }}
-      className={`group relative rounded-2xl overflow-hidden cursor-pointer border border-[#C5A059]/45 bg-white/60 shadow-[0_14px_34px_-18px_rgba(68,53,24,0.22)] hover:shadow-[0_22px_44px_-16px_rgba(140,109,46,0.28)] hover:border-[#C5A059]/80 transition-all duration-500 ${className}`}
+      className={`group relative rg-palace-card rounded-3xl overflow-hidden cursor-pointer border border-[#c39a3b]/45 bg-white/60 shadow-[0_14px_34px_-18px_rgba(68,53,24,0.22)] hover:shadow-[0_22px_44px_-16px_rgba(140,109,46,0.28)] hover:border-[#c39a3b]/80 transition-all duration-500 ${className}`}
     >
       <img width={1200} height={800}
         loading="lazy"
@@ -71,10 +71,10 @@ const PortfolioCard: React.FC<{
         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
       />
       <div className="rg-glass-caption absolute inset-x-0 bottom-0 px-5 py-3.5 text-start transition-colors duration-300 group-hover:bg-white/80">
-        <h3 className="text-base sm:text-lg font-bold text-[#1A1D24] leading-tight">
+        <h3 className="text-base sm:text-lg font-bold text-[#16283f] leading-tight">
           {project.title}
         </h3>
-        <p className="text-xs sm:text-sm font-medium text-[#524E46] mt-0.5">
+        <p className="text-xs sm:text-sm font-medium text-[#6d7686] mt-0.5">
           {project.category}
         </p>
       </div>
@@ -230,10 +230,10 @@ export default function Gallery({ limit, featuredOnly }: { limit?: number; featu
           transition={{ duration: 0.55 }}
           className="text-center max-w-2xl mx-auto mb-7 sm:mb-9"
         >
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A1D24] tracking-tight mb-2">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#16283f] tracking-tight mb-2">
             {isAr ? 'معرض الأعمال' : 'Portfolio'}
           </h2>
-          <p className="text-sm sm:text-base font-medium text-[#8C6D2E]">
+          <p className="text-sm sm:text-base font-medium text-[#a37e28]">
             {isAr ? 'مشاريعنا المميزة في الرياض' : 'Our featured projects across Riyadh'}
           </p>
         </motion.div>
@@ -245,11 +245,11 @@ export default function Gallery({ limit, featuredOnly }: { limit?: number; featu
               placeholder={isAr ? 'ابحث في المشاريع...' : 'Search projects...'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="input pe-11 bg-white/70 border-[#C5A059]/35 focus:border-[#C5A059]"
+              className="input pe-11 bg-white/70 border-[#c39a3b]/35 focus:border-[#c39a3b]"
               dir={isAr ? 'rtl' : 'ltr'}
             />
             <Search
-              className="w-4 h-4 text-[#8C6D2E] absolute top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-[#a37e28] absolute top-1/2 -translate-y-1/2 pointer-events-none"
               style={{ insetInlineEnd: '14px' }}
             />
           </div>
@@ -267,7 +267,7 @@ export default function Gallery({ limit, featuredOnly }: { limit?: number; featu
                 className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all border ${
                   activeCategory === category
                     ? 'rg-gold-btn border-transparent'
-                    : 'bg-white/60 text-[#524E46] border-[#C5A059]/30 hover:border-[#C5A059]/70 hover:text-[#1A1D24]'
+                    : 'bg-white/60 text-[#6d7686] border-[#c39a3b]/30 hover:border-[#c39a3b]/70 hover:text-[#16283f]'
                 }`}
               >
                 {category}
@@ -335,7 +335,7 @@ export default function Gallery({ limit, featuredOnly }: { limit?: number; featu
         )}
 
         {!limit && filteredProjects.length === 0 && (
-          <div className="rg-glass-panel rounded-2xl text-center py-16 px-6 text-[#524E46] mt-6">
+          <div className="rg-glass-panel rounded-2xl text-center py-16 px-6 text-[#6d7686] mt-6">
             {isAr ? 'لا توجد مشاريع في هذا التصنيف حالياً.' : 'No projects found in this category.'}
           </div>
         )}
@@ -357,7 +357,7 @@ export default function Gallery({ limit, featuredOnly }: { limit?: number; featu
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[1050] flex items-center justify-center bg-[#1A1D24]/88 backdrop-blur-md p-4"
+            className="fixed inset-0 z-[1050] flex items-center justify-center bg-[#16283f]/88 backdrop-blur-md p-4"
             onKeyDown={(e) => {
               if (e.key === 'Escape') setLightboxIndex(null);
               if (e.key === 'ArrowRight') handlePrev();
@@ -371,7 +371,7 @@ export default function Gallery({ limit, featuredOnly }: { limit?: number; featu
             <button
               aria-label="Close Lightbox"
               onClick={() => setLightboxIndex(null)}
-              className="absolute top-6 right-6 z-[110] bg-white/10 hover:bg-[#C5A059]/30 border border-[#C5A059]/40 text-white p-3 rounded-full transition-colors"
+              className="absolute top-6 right-6 z-[110] bg-white/10 hover:bg-[#c39a3b]/30 border border-[#c39a3b]/40 text-white p-3 rounded-full transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -380,7 +380,7 @@ export default function Gallery({ limit, featuredOnly }: { limit?: number; featu
               <button
                 aria-label="Previous"
                 onClick={handlePrev}
-                className="absolute left-5 top-1/2 -translate-y-1/2 z-[110] bg-white/10 hover:bg-[#C5A059]/30 border border-[#C5A059]/40 text-white p-3 rounded-full transition-colors"
+                className="absolute left-5 top-1/2 -translate-y-1/2 z-[110] bg-white/10 hover:bg-[#c39a3b]/30 border border-[#c39a3b]/40 text-white p-3 rounded-full transition-colors"
               >
                 <ChevronLeft className="w-6 h-6" />
               </button>
@@ -390,7 +390,7 @@ export default function Gallery({ limit, featuredOnly }: { limit?: number; featu
               <button
                 aria-label="Next"
                 onClick={handleNext}
-                className="absolute right-5 top-1/2 -translate-y-1/2 z-[110] bg-white/10 hover:bg-[#C5A059]/30 border border-[#C5A059]/40 text-white p-3 rounded-full transition-colors"
+                className="absolute right-5 top-1/2 -translate-y-1/2 z-[110] bg-white/10 hover:bg-[#c39a3b]/30 border border-[#c39a3b]/40 text-white p-3 rounded-full transition-colors"
               >
                 <ChevronRight className="w-6 h-6" />
               </button>
@@ -411,34 +411,34 @@ export default function Gallery({ limit, featuredOnly }: { limit?: number; featu
                   src={currentLightboxProject.coverImage || currentLightboxProject.image || fallbacks[lightboxIndex % fallbacks.length]}
                   alt={currentLightboxProject.imageAlt || `${currentLightboxProject.title || 'مشروع'} - زجاج الرياض`}
                   title={currentLightboxProject.imageTitle || currentLightboxProject.title}
-                  className="max-w-full max-h-[75vh] object-contain shadow-2xl rounded-2xl border border-[#C5A059]/35"
+                  className="max-w-full max-h-[75vh] object-contain shadow-2xl rounded-2xl border border-[#c39a3b]/35"
                 />
               </motion.div>
 
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="w-full md:w-1/3 bg-[#FBF9F5] border border-[#C5A059]/40 rounded-2xl p-6 text-[#1A1D24] shadow-2xl space-y-4"
+                className="w-full md:w-1/3 bg-[#faf5ec] border border-[#c39a3b]/40 rounded-2xl p-6 text-[#16283f] shadow-2xl space-y-4"
               >
                 <div>
-                  <span className="inline-block text-xs font-bold text-[#8C6D2E] bg-[#EFE9DE] border border-[#C5A059]/30 px-3 py-1 rounded-full mb-3">
+                  <span className="inline-block text-xs font-bold text-[#a37e28] bg-[#f3e7cd] border border-[#c39a3b]/30 px-3 py-1 rounded-full mb-3">
                     {currentLightboxProject.category}
                   </span>
                   <h3 className="text-2xl font-bold mb-2">{currentLightboxProject.title}</h3>
-                  <p className="text-[#524E46] text-sm leading-relaxed">{currentLightboxProject.description}</p>
+                  <p className="text-[#6d7686] text-sm leading-relaxed">{currentLightboxProject.description}</p>
                 </div>
 
                 {(currentLightboxProject.location || currentLightboxProject.serviceType) && (
-                  <div className="space-y-2 pt-3 border-t border-[#C5A059]/25 text-sm">
+                  <div className="space-y-2 pt-3 border-t border-[#c39a3b]/25 text-sm">
                     {currentLightboxProject.location && (
-                      <div className="flex items-center gap-2 text-[#1A1D24]">
-                        <MapPin className="w-4 h-4 text-[#B59044]" />
+                      <div className="flex items-center gap-2 text-[#16283f]">
+                        <MapPin className="w-4 h-4 text-[#a37e28]" />
                         <span>{currentLightboxProject.location}</span>
                       </div>
                     )}
                     {currentLightboxProject.serviceType && (
-                      <div className="flex items-center gap-2 text-[#1A1D24]">
-                        <Briefcase className="w-4 h-4 text-[#B59044]" />
+                      <div className="flex items-center gap-2 text-[#16283f]">
+                        <Briefcase className="w-4 h-4 text-[#a37e28]" />
                         <span>{currentLightboxProject.serviceType}</span>
                       </div>
                     )}

@@ -63,17 +63,17 @@ export default function Contact() {
             transition={{ duration: 0.55 }}
             className="lg:col-span-5"
           >
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/60 border border-[#C5A059]/40 text-[#8C6D2E] text-xs font-bold tracking-widest uppercase mb-4">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/60 border border-[#c39a3b]/40 text-[#a37e28] text-xs font-bold tracking-widest uppercase mb-4">
               {isAr ? 'تواصل معنا' : 'CONTACT US'}
             </span>
             {contactContent?.body ? (
-              <div className="prose prose-sm text-[#524E46] mb-6" dangerouslySetInnerHTML={{ __html: contactContent.body }} />
+              <div className="prose prose-sm text-[#6d7686] mb-6" dangerouslySetInnerHTML={{ __html: contactContent.body }} />
             ) : (
               <>
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A1D24] leading-tight mb-3">
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#16283f] leading-tight mb-3">
                   {isAr ? 'مستعدون لتنفيذ مشروعك القادم' : 'Ready to Execute Your Next Project'}
                 </h2>
-                <p className="text-[#524E46] text-sm sm:text-base leading-relaxed mb-6">
+                <p className="text-[#6d7686] text-sm sm:text-base leading-relaxed mb-6">
                   {isAr
                     ? 'للحصول على تقدير سعر سريع: أرسل اسم الحي في الرياض، نوع الخدمة، صورة للمكان، والمقاسات التقريبية عبر الواتساب أو النموذج التالي.'
                     : 'For a fast estimate: send your Riyadh district, service type, a photo of the space, and approximate dimensions via WhatsApp or the form.'}
@@ -83,34 +83,34 @@ export default function Contact() {
 
             <div className="space-y-3.5">
               <a href={phoneHref} className="rg-glass-card rounded-2xl p-4 flex items-center gap-4 group">
-                <div className="w-11 h-11 rounded-xl bg-[#EFE9DE] border border-[#C5A059]/40 text-[#B59044] flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-xl bg-[#f3e7cd] border border-[#c39a3b]/40 text-[#a37e28] flex items-center justify-center shrink-0">
                   <Phone className="w-5 h-5" strokeWidth={1.6} />
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-[#8C6D2E]">{isAr ? 'اتصل بنا مباشرة' : 'Call Us'}</div>
-                  <div className="text-sm sm:text-base font-bold text-[#1A1D24] tabular-nums" dir="ltr">
+                  <div className="text-xs font-semibold text-[#a37e28]">{isAr ? 'اتصل بنا مباشرة' : 'Call Us'}</div>
+                  <div className="text-sm sm:text-base font-bold text-[#16283f] tabular-nums" dir="ltr">
                     {phoneDisplay}
                   </div>
                 </div>
               </a>
 
               <a href={`mailto:${emailDisplay}`} className="rg-glass-card rounded-2xl p-4 flex items-center gap-4 group">
-                <div className="w-11 h-11 rounded-xl bg-[#EFE9DE] border border-[#C5A059]/40 text-[#B59044] flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-xl bg-[#f3e7cd] border border-[#c39a3b]/40 text-[#a37e28] flex items-center justify-center shrink-0">
                   <Mail className="w-5 h-5" strokeWidth={1.6} />
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-[#8C6D2E]">{isAr ? 'البريد الإلكتروني' : 'Email'}</div>
-                  <div className="text-sm sm:text-base font-bold text-[#1A1D24]">{emailDisplay}</div>
+                  <div className="text-xs font-semibold text-[#a37e28]">{isAr ? 'البريد الإلكتروني' : 'Email'}</div>
+                  <div className="text-sm sm:text-base font-bold text-[#16283f]">{emailDisplay}</div>
                 </div>
               </a>
 
               <a href={waHref} target="_blank" rel="noopener noreferrer" className="rg-glass-card rounded-2xl p-4 flex items-center gap-4 group">
-                <div className="w-11 h-11 rounded-xl bg-[#EFE9DE] border border-[#C5A059]/40 text-[#B59044] flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-xl bg-[#f3e7cd] border border-[#c39a3b]/40 text-[#a37e28] flex items-center justify-center shrink-0">
                   <MapPin className="w-5 h-5" strokeWidth={1.6} />
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-[#8C6D2E]">{isAr ? 'الموقع' : 'Location'}</div>
-                  <div className="text-sm font-bold text-[#1A1D24]">
+                  <div className="text-xs font-semibold text-[#a37e28]">{isAr ? 'الموقع' : 'Location'}</div>
+                  <div className="text-sm font-bold text-[#16283f]">
                     {settings.address || 'الرياض، المملكة العربية السعودية'}
                     {settings.addressDetails ? ` — ${settings.addressDetails}` : ''}
                   </div>
@@ -118,12 +118,12 @@ export default function Contact() {
               </a>
 
               <div className="rg-glass-card rounded-2xl p-4 flex items-center gap-4">
-                <div className="w-11 h-11 rounded-xl bg-[#EFE9DE] border border-[#C5A059]/40 text-[#B59044] flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-xl bg-[#f3e7cd] border border-[#c39a3b]/40 text-[#a37e28] flex items-center justify-center shrink-0">
                   <Clock className="w-5 h-5" strokeWidth={1.6} />
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-[#8C6D2E]">{isAr ? 'ساعات العمل' : 'Working Hours'}</div>
-                  <div className="text-sm font-bold text-[#1A1D24]">
+                  <div className="text-xs font-semibold text-[#a37e28]">{isAr ? 'ساعات العمل' : 'Working Hours'}</div>
+                  <div className="text-sm font-bold text-[#16283f]">
                     {settings.workingHours || 'الأحد - الخميس: 8 صباحاً - 6 مساءً'}
                     {settings.workingHoursFriday ? ` | ${settings.workingHoursFriday}` : ''}
                   </div>
@@ -139,7 +139,7 @@ export default function Contact() {
             transition={{ duration: 0.6 }}
             className="lg:col-span-7 rg-glass-panel rounded-3xl p-7 sm:p-9"
           >
-            <h3 className="text-xl sm:text-2xl font-extrabold text-[#1A1D24] mb-6">
+            <h3 className="text-xl sm:text-2xl font-extrabold text-[#16283f] mb-6">
               {isAr ? 'اطلب استشارة أو عرض سعر' : 'Request a Free Quote'}
             </h3>
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -156,19 +156,19 @@ export default function Contact() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#1A1D24] mb-1.5">
+                  <label className="block text-xs font-bold text-[#16283f] mb-1.5">
                     {isAr ? 'الاسم الكريم' : 'Full Name'}
                   </label>
                   <input
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="input bg-white/75 border-[#C5A059]/35 focus:border-[#C5A059]"
+                    className="input bg-white/75 border-[#c39a3b]/35 focus:border-[#c39a3b]"
                     placeholder={isAr ? 'أحمد محمد' : 'Your name'}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#1A1D24] mb-1.5">
+                  <label className="block text-xs font-bold text-[#16283f] mb-1.5">
                     {isAr ? 'رقم الجوال' : 'Phone Number'}
                   </label>
                   <input
@@ -177,7 +177,7 @@ export default function Contact() {
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     dir="ltr"
-                    className="input bg-white/75 border-[#C5A059]/35 focus:border-[#C5A059] tabular-nums"
+                    className="input bg-white/75 border-[#c39a3b]/35 focus:border-[#c39a3b] tabular-nums"
                     style={{ textAlign: isAr ? 'right' : 'left' }}
                     placeholder="+966 5X XXX XXXX"
                   />
@@ -186,25 +186,25 @@ export default function Contact() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#1A1D24] mb-1.5">
+                  <label className="block text-xs font-bold text-[#16283f] mb-1.5">
                     {isAr ? 'البريد الإلكتروني (اختياري)' : 'Email (Optional)'}
                   </label>
                   <input
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="input bg-white/75 border-[#C5A059]/35 focus:border-[#C5A059]"
+                    className="input bg-white/75 border-[#c39a3b]/35 focus:border-[#c39a3b]"
                     placeholder="name@example.com"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#1A1D24] mb-1.5">
+                  <label className="block text-xs font-bold text-[#16283f] mb-1.5">
                     {isAr ? 'نوع الخدمة المطلوبة' : 'Service Type'}
                   </label>
                   <select
                     value={formData.service}
                     onChange={(e) => setFormData({ ...formData, service: e.target.value })}
-                    className="input bg-white/75 border-[#C5A059]/35 focus:border-[#C5A059]"
+                    className="input bg-white/75 border-[#c39a3b]/35 focus:border-[#c39a3b]"
                   >
                     <option value="">{isAr ? 'اختر الخدمة...' : 'Select service...'}</option>
                     <option value="واجهات زجاجية">{isAr ? 'واجهات زجاجية' : 'Glass Facades'}</option>
@@ -219,7 +219,7 @@ export default function Contact() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#1A1D24] mb-1.5">
+                <label className="block text-xs font-bold text-[#16283f] mb-1.5">
                   {isAr ? 'تفاصيل الطلب' : 'Project Details'}
                 </label>
                 <textarea
@@ -227,7 +227,7 @@ export default function Contact() {
                   rows={4}
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  className="input bg-white/75 border-[#C5A059]/35 focus:border-[#C5A059] resize-y"
+                  className="input bg-white/75 border-[#c39a3b]/35 focus:border-[#c39a3b] resize-y"
                   placeholder={isAr ? 'اكتب تفاصيل مشروعك أو استفسارك هنا...' : 'Write your project details or inquiry here...'}
                 />
               </div>

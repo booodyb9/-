@@ -45,16 +45,16 @@ export default function FAQPage() {
         structuredData={faqSchema}
       />
       <Navbar />
-      <main className="min-h-screen bg-gradient-to-b from-[#FBF9F5] via-[#F7F3EC] to-[#EFE9DE]">
+      <main className="min-h-screen bg-gradient-to-b from-[#faf5ec] via-[#F7F3EC] to-[#f3e7cd]">
         <header className="pt-32 pb-8 text-center px-4">
           <div className="max-w-4xl mx-auto">
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/75 border border-[#C5A059]/40 text-[#8C6D2E] text-xs font-bold mb-4">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/75 border border-[#c39a3b]/40 text-[#a37e28] text-xs font-bold mb-4">
               كل ما تريد معرفته قبل التنفيذ
             </span>
-            <h1 className="text-4xl md:text-5xl font-extrabold text-[#1A1D24] mb-4">
+            <h1 className="text-4xl md:text-5xl font-extrabold text-[#16283f] mb-4">
               الأسئلة الشائعة
             </h1>
-            <p className="text-base sm:text-lg text-[#524E46] max-w-2xl mx-auto leading-relaxed">
+            <p className="text-base sm:text-lg text-[#6d7686] max-w-2xl mx-auto leading-relaxed">
               إجابات مباشرة حول السماكات المناسبة، الأسعار التقديرية، الصيانة، والضمان لجميع خدمات زجاج الرياض.
             </p>
           </div>
@@ -63,7 +63,7 @@ export default function FAQPage() {
         <div className="py-4">
           <FAQ />
         </div>
-        <div className="py-12 border-t border-[#C5A059]/20">
+        <div className="py-12 border-t border-[#c39a3b]/20">
           <SectionCTA />
         </div>
       </main>

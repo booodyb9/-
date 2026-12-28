@@ -79,13 +79,13 @@ export default function Testimonials() {
           transition={{ duration: 0.55 }}
           className="text-center max-w-2xl mx-auto mb-8"
         >
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/60 border border-[#C5A059]/40 text-[#8C6D2E] text-xs font-bold tracking-widest uppercase mb-4">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/60 border border-[#c39a3b]/40 text-[#a37e28] text-xs font-bold tracking-widest uppercase mb-4">
             {isAr ? 'آراء العملاء' : 'TESTIMONIALS'}
           </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A1D24] tracking-tight mb-3">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#16283f] tracking-tight mb-3">
             {isAr ? 'آراء عملائنا وشركاء النجاح' : 'What Our Clients Say'}
           </h2>
-          <p className="text-[#524E46] text-base sm:text-lg leading-relaxed">
+          <p className="text-[#6d7686] text-base sm:text-lg leading-relaxed">
             {isAr
               ? 'نعتز بثقة عملائنا من الأفراد والشركات في مختلف أحياء الرياض.'
               : 'Trusted by homeowners and businesses across Riyadh.'}
@@ -104,34 +104,34 @@ export default function Testimonials() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: (index % 3) * 0.08 }}
                 className={`rg-glass-card rounded-3xl p-7 flex flex-col ${
-                  isFeatured ? 'border-[#C5A059]/65 shadow-[0_20px_48px_-18px_rgba(140,109,46,0.28)]' : ''
+                  isFeatured ? 'border-[#c39a3b]/65 shadow-[0_20px_48px_-18px_rgba(140,109,46,0.28)]' : ''
                 }`}
               >
                 <div className="flex items-center gap-1 mb-4" aria-label={`${ratingCount} / 5`}>
                   {[...Array(ratingCount)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 fill-[#D4AF37] text-[#D4AF37]" />
+                    <Star key={i} className="w-4 h-4 fill-[#d9b45c] text-[#d9b45c]" />
                   ))}
                 </div>
-                <p className="text-[#1A1D24] text-sm sm:text-base leading-relaxed flex-1 mb-6">
+                <p className="text-[#16283f] text-sm sm:text-base leading-relaxed flex-1 mb-6">
                   "{t.content}"
                 </p>
-                <div className="h-px bg-[#C5A059]/25 mb-5" />
+                <div className="h-px bg-[#c39a3b]/25 mb-5" />
                 <div className="flex items-center gap-3.5">
                   {t.image ? (
                     <img width={44} height={44}
                       src={optimizeImageUrl(t.image, 320)}
                       alt={t.name}
-                      className="w-11 h-11 rounded-full object-cover border border-[#C5A059]/40"
+                      className="w-11 h-11 rounded-full object-cover border border-[#c39a3b]/40"
                       loading="lazy"
                     />
                   ) : (
-                    <div className="w-11 h-11 rounded-full bg-[#EFE9DE] border border-[#C5A059]/45 text-[#8C6D2E] font-extrabold flex items-center justify-center">
+                    <div className="w-11 h-11 rounded-full bg-[#f3e7cd] border border-[#c39a3b]/45 text-[#a37e28] font-extrabold flex items-center justify-center">
                       {(t.name || 'ع').charAt(0)}
                     </div>
                   )}
                   <div>
-                    <div className="text-sm font-bold text-[#1A1D24]">{t.name}</div>
-                    <div className="text-xs text-[#8C6D2E] font-medium">{t.role}</div>
+                    <div className="text-sm font-bold text-[#16283f]">{t.name}</div>
+                    <div className="text-xs text-[#a37e28] font-medium">{t.role}</div>
                   </div>
                 </div>
               </motion.article>

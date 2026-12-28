@@ -95,13 +95,13 @@ export default function FAQ() {
           transition={{ duration: 0.55 }}
           className="text-center mb-8"
         >
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/60 border border-[#C5A059]/40 text-[#8C6D2E] text-xs font-bold tracking-widest uppercase mb-4">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/60 border border-[#c39a3b]/40 text-[#a37e28] text-xs font-bold tracking-widest uppercase mb-4">
             {isAr ? 'الأسئلة الشائعة' : 'FAQ'}
           </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A1D24] tracking-tight mb-3">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#16283f] tracking-tight mb-3">
             {isAr ? 'الأسئلة الشائعة' : 'Frequently Asked Questions'}
           </h2>
-          <p className="text-[#524E46] text-base sm:text-lg leading-relaxed">
+          <p className="text-[#6d7686] text-base sm:text-lg leading-relaxed">
             {isAr
               ? 'إجابات سريعة على أكثر الاستفسارات التي تردنا حول خدمات الزجاج والتركيب والضمان.'
               : 'Quick answers to the most common questions about our glass services, installation, and warranty.'}
@@ -115,25 +115,25 @@ export default function FAQ() {
               <div
                 key={index}
                 className={`rg-glass-panel rounded-2xl overflow-hidden transition-all duration-300 ${
-                  isOpen ? 'border-[#C5A059]/70 shadow-[0_16px_36px_-18px_rgba(140,109,46,0.22)]' : ''
+                  isOpen ? 'border-[#c39a3b]/70 shadow-[0_16px_36px_-18px_rgba(140,109,46,0.22)]' : ''
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => toggleFAQ(index)}
-                  className="w-full px-6 py-4.5 flex items-center justify-between gap-4 font-bold text-[#1A1D24] hover:text-[#8C6D2E] transition-colors text-sm sm:text-base"
+                  className="w-full px-6 py-4.5 flex items-center justify-between gap-4 font-bold text-[#16283f] hover:text-[#a37e28] transition-colors text-sm sm:text-base"
                   aria-expanded={isOpen}
                   style={{ textAlign: isAr ? 'right' : 'left' }}
                 >
                   <span>{faq.question}</span>
                   <ChevronDown
-                    className={`w-5 h-5 text-[#B59044] shrink-0 transition-transform duration-300 ${
+                    className={`w-5 h-5 text-[#a37e28] shrink-0 transition-transform duration-300 ${
                       isOpen ? 'rotate-180' : ''
                     }`}
                   />
                 </button>
                 {isOpen && (
-                  <div className="px-6 pb-5 pt-1 text-sm text-[#524E46] leading-relaxed border-t border-[#C5A059]/15">
+                  <div className="px-6 pb-5 pt-1 text-sm text-[#6d7686] leading-relaxed border-t border-[#c39a3b]/15">
                     {faq.answer}
                   </div>
                 )}

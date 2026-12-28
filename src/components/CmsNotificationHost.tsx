@@ -60,7 +60,7 @@ export default function CmsNotificationHost() {
                     ? 'text-emerald-800 border-emerald-200'
                     : isError
                     ? 'text-rose-800 border-rose-200'
-                    : 'text-[#1A1D24] border-[#C5A059]/40'
+                    : 'text-[#16283f] border-[#c39a3b]/40'
                 }`}
               >
                 {isSuccess ? (
@@ -68,7 +68,7 @@ export default function CmsNotificationHost() {
                 ) : isError ? (
                   <AlertCircle className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
                 ) : (
-                  <Info className="w-5 h-5 text-[#8C6D2E] shrink-0 mt-0.5" />
+                  <Info className="w-5 h-5 text-[#a37e28] shrink-0 mt-0.5" />
                 )}
                 <div className="flex-1 whitespace-pre-wrap leading-relaxed">{toast.message}</div>
                 <button
@@ -88,14 +88,14 @@ export default function CmsNotificationHost() {
       {confirmState && (
         <div
           dir="rtl"
-          className="fixed inset-0 z-[10001] bg-[#1A1D24]/55 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[10001] bg-[#16283f]/55 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => handleConfirmChoice(false)}
         >
           <div
-            className="bg-white border border-[#C5A059]/25 shadow-2xl rounded-2xl max-w-md w-full p-6 space-y-5 text-[#1A1D24]"
+            className="bg-white border border-[#c39a3b]/25 shadow-2xl rounded-2xl max-w-md w-full p-6 space-y-5 text-[#16283f]"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-lg font-bold text-[#1A1D24]">تأكيد الإجراء</h3>
+            <h3 className="text-lg font-bold text-[#16283f]">تأكيد الإجراء</h3>
             <p className="text-slate-600 text-sm whitespace-pre-wrap leading-relaxed">
               {confirmState.message}
             </p>
@@ -113,7 +113,7 @@ export default function CmsNotificationHost() {
                 className={`px-5 py-2.5 rounded-xl text-white font-semibold text-sm transition-colors ${
                   confirmState.danger !== false
                     ? 'bg-rose-600 hover:bg-rose-700'
-                    : 'bg-[#8C6D2E] hover:bg-[#6E5422]'
+                    : 'bg-[#a37e28] hover:bg-[#6E5422]'
                 }`}
               >
                 {confirmState.confirmText || 'تأكيد'}

@@ -66,20 +66,20 @@ export default function GallerySlider() {
   return (
     <section id="gallery-slider" className="py-11 sm:py-14 overflow-hidden relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-7 text-center relative z-10">
-        <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/60 border border-[#C5A059]/40 text-[#8C6D2E] text-xs font-bold uppercase tracking-widest mb-4">
+        <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/60 border border-[#c39a3b]/40 text-[#a37e28] text-xs font-bold uppercase tracking-widest mb-4">
           {isAr ? 'معرض تفاعلي' : 'Interactive Showcase'}
         </span>
-        <h2 className="text-3xl md:text-4xl font-extrabold text-[#1A1D24] mb-3 tracking-tight">
+        <h2 className="text-3xl md:text-4xl font-extrabold text-[#16283f] mb-3 tracking-tight">
           {isAr ? 'جولة في أعمالنا المميزة' : 'Tour Our Featured Works'}
         </h2>
-        <p className="text-base sm:text-lg text-[#524E46] max-w-2xl mx-auto leading-relaxed">
+        <p className="text-base sm:text-lg text-[#6d7686] max-w-2xl mx-auto leading-relaxed">
           {isAr
             ? 'تصفح أبرز المشاريع التي قمنا بتنفيذها مؤخراً باستخدام أحدث تقنيات الزجاج'
             : 'Browse our top recently executed projects built with advanced architectural glass technologies'}
         </p>
       </div>
 
-      <div className="w-full [--swiper-theme-color:#C5A059] [--swiper-pagination-bullet-inactive-color:#C5A059]">
+      <div className="w-full [--swiper-theme-color:#c39a3b] [--swiper-pagination-bullet-inactive-color:#c39a3b]">
         <Swiper
           effect="coverflow"
           grabCursor
@@ -105,7 +105,7 @@ export default function GallerySlider() {
           {slides.map((slide, index) => (
             <SwiperSlide
               key={index}
-              className="!w-[290px] !h-[380px] md:!w-[460px] md:!h-[460px] relative rounded-3xl overflow-hidden shadow-2xl border border-[#C5A059]/45 group"
+              className="!w-[290px] !h-[380px] md:!w-[460px] md:!h-[460px] relative rounded-3xl overflow-hidden shadow-2xl border border-[#c39a3b]/45 group"
             >
               <LazyImage
                 src={slide.img}
@@ -115,10 +115,10 @@ export default function GallerySlider() {
                 decoding="async"
               />
               <div className="rg-glass-caption !absolute inset-x-0 bottom-0 px-6 py-4">
-                <span className="text-[#8C6D2E] font-bold text-xs tracking-wider uppercase mb-0.5 block">
+                <span className="text-[#a37e28] font-bold text-xs tracking-wider uppercase mb-0.5 block">
                   {slide.subtitle}
                 </span>
-                <h3 className="text-[#1A1D24] text-lg md:text-xl font-bold">{slide.title}</h3>
+                <h3 className="text-[#16283f] text-lg md:text-xl font-bold">{slide.title}</h3>
               </div>
             </SwiperSlide>
           ))}

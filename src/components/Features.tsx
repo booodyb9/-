@@ -10,7 +10,7 @@ interface HighlightItem {
 }
 
 const renderThinGoldIcon = (icon: string) => {
-  const props = { className: 'w-6 h-6 text-[#B59044] shrink-0', strokeWidth: 1.5 };
+  const props = { className: 'w-6 h-6 text-[#a37e28] shrink-0', strokeWidth: 1.5 };
   switch (icon) {
     case 'calendar':
       return <CalendarCheck {...props} />;
@@ -62,7 +62,7 @@ export default function Features() {
   }, [itemsContent, isAr]);
 
   return (
-    <section id="why" className="py-10 sm:py-12 relative overflow-hidden">
+    <section id="why" className="rg-palace-why navy-pattern py-12 sm:py-16 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -72,9 +72,9 @@ export default function Features() {
           className="text-center mb-6 sm:mb-8"
         >
           {introContent?.body ? (
-            <div className="prose max-w-none [&_h2]:text-3xl [&_h2]:sm:text-4xl [&_h2]:font-extrabold [&_h2]:text-[#1A1D24] [&_p]:text-sm [&_p]:text-[#8C6D2E]" dangerouslySetInnerHTML={{ __html: introContent.body }} />
+            <div className="prose max-w-none [&_h2]:text-3xl [&_h2]:sm:text-4xl [&_h2]:font-extrabold [&_h2]:text-[#16283f] [&_p]:text-sm [&_p]:text-[#a37e28]" dangerouslySetInnerHTML={{ __html: introContent.body }} />
           ) : (
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A1D24] tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#16283f] tracking-tight">
               {isAr ? 'لماذا زجاج الرياض؟' : 'Why Riyadh Glass?'}
             </h2>
           )}
@@ -88,11 +88,11 @@ export default function Features() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.45, delay: index * 0.08 }}
-              className="rg-glass-card rounded-2xl px-6 py-5 flex items-center justify-center gap-3.5 text-center"
+              className="rg-palace-why-card rounded-3xl px-6 py-5 flex items-center justify-center gap-3.5 text-center"
             >
               {renderThinGoldIcon(item.icon)}
               <span
-                className="text-base sm:text-lg font-bold text-[#1A1D24] tracking-tight"
+                className="text-base sm:text-lg font-bold text-[#16283f] tracking-tight"
                 style={{ fontVariantNumeric: 'tabular-nums' }}
               >
                 {item.label}

@@ -111,24 +111,24 @@ export default function SitemapPage() {
         keywords="خريطة موقع زجاج الرياض, sitemap زجاج الرياض, روابط خدمات الزجاج بالرياض"
       />
       <Navbar />
-      <main className="pt-32 pb-24 min-h-screen bg-gradient-to-b from-[#FBF9F5] via-[#F7F3EC] to-[#EFE9DE]">
+      <main className="pt-32 pb-24 min-h-screen bg-gradient-to-b from-[#faf5ec] via-[#F7F3EC] to-[#f3e7cd]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <header className="text-center max-w-3xl mx-auto">
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/75 border border-[#C5A059]/40 text-[#8C6D2E] text-xs font-bold mb-4">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/75 border border-[#c39a3b]/40 text-[#a37e28] text-xs font-bold mb-4">
               تُحدّث تلقائياً مع كل خدمة أو مشروع أو مقال جديد
             </span>
-            <h1 className="text-4xl font-extrabold text-[#1A1D24] mb-3">
+            <h1 className="text-4xl font-extrabold text-[#16283f] mb-3">
               خريطة الموقع الديناميكية
             </h1>
-            <p className="text-base text-[#524E46] leading-relaxed">
+            <p className="text-base text-[#6d7686] leading-relaxed">
               دليل شامل ومحدّث تلقائياً لجميع صفحات وخدمات ومشاريع ومقالات شركة زجاج الرياض، مهيأ للزوار ومحركات البحث وأدوات الذكاء الاصطناعي.
             </p>
           </header>
 
           {/* Services */}
           <section className="rg-glass-card rounded-3xl p-6 sm:p-8">
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#1A1D24] mb-5 flex items-center gap-2.5">
-              <Layers className="w-5 h-5 text-[#B59044]" />
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#16283f] mb-5 flex items-center gap-2.5">
+              <Layers className="w-5 h-5 text-[#a37e28]" />
               الخدمات ({services.length})
             </h2>
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
@@ -138,10 +138,10 @@ export default function SitemapPage() {
                   <li key={`${sSlug}-${idx}`}>
                     <Link
                       to={`/services/${encodeURIComponent(sSlug)}`}
-                      className="flex items-center justify-between gap-2 px-4 py-3.5 rounded-2xl bg-white/80 hover:bg-white border border-[#C5A059]/30 hover:border-[#C5A059] text-sm font-bold text-[#1A1D24] hover:text-[#8C6D2E] transition-all"
+                      className="flex items-center justify-between gap-2 px-4 py-3.5 rounded-2xl bg-white/80 hover:bg-white border border-[#c39a3b]/30 hover:border-[#c39a3b] text-sm font-bold text-[#16283f] hover:text-[#a37e28] transition-all"
                     >
                       <span className="truncate">{srv.title}</span>
-                      <ArrowLeft className="w-4 h-4 text-[#B59044] shrink-0" />
+                      <ArrowLeft className="w-4 h-4 text-[#a37e28] shrink-0" />
                     </Link>
                   </li>
                 );
@@ -151,8 +151,8 @@ export default function SitemapPage() {
 
           {/* Projects */}
           <section className="rg-glass-card rounded-3xl p-6 sm:p-8">
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#1A1D24] mb-5 flex items-center gap-2.5">
-              <Briefcase className="w-5 h-5 text-[#B59044]" />
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#16283f] mb-5 flex items-center gap-2.5">
+              <Briefcase className="w-5 h-5 text-[#a37e28]" />
               المشاريع المنفذة ({projects.length})
             </h2>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -162,15 +162,15 @@ export default function SitemapPage() {
                   <li key={`${pSlug}-${idx}`}>
                     <Link
                       to={`/portfolio/${encodeURIComponent(pSlug)}`}
-                      className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-white/80 hover:bg-white border border-[#C5A059]/30 hover:border-[#C5A059] text-sm font-bold text-[#1A1D24] hover:text-[#8C6D2E] transition-all"
+                      className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-white/80 hover:bg-white border border-[#c39a3b]/30 hover:border-[#c39a3b] text-sm font-bold text-[#16283f] hover:text-[#a37e28] transition-all"
                     >
                       <div className="min-w-0">
                         <div className="truncate">{proj.title}</div>
-                        <div className="text-xs font-normal text-[#524E46] mt-0.5">
+                        <div className="text-xs font-normal text-[#6d7686] mt-0.5">
                           {proj.category}{proj.location ? ` • ${proj.location}` : ''}
                         </div>
                       </div>
-                      <ArrowLeft className="w-4 h-4 text-[#B59044] shrink-0" />
+                      <ArrowLeft className="w-4 h-4 text-[#a37e28] shrink-0" />
                     </Link>
                   </li>
                 );
@@ -180,8 +180,8 @@ export default function SitemapPage() {
 
           {/* Blog Guides */}
           <section className="rg-glass-card rounded-3xl p-6 sm:p-8">
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#1A1D24] mb-5 flex items-center gap-2.5">
-              <BookOpen className="w-5 h-5 text-[#B59044]" />
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#16283f] mb-5 flex items-center gap-2.5">
+              <BookOpen className="w-5 h-5 text-[#a37e28]" />
               المقالات والأدلة التقنية ({blogs.length})
             </h2>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -191,17 +191,17 @@ export default function SitemapPage() {
                   <li key={`${bSlug}-${idx}`}>
                     <Link
                       to={`/blog/${encodeURIComponent(bSlug)}`}
-                      className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-white/80 hover:bg-white border border-[#C5A059]/30 hover:border-[#C5A059] text-sm font-bold text-[#1A1D24] hover:text-[#8C6D2E] transition-all"
+                      className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-white/80 hover:bg-white border border-[#c39a3b]/30 hover:border-[#c39a3b] text-sm font-bold text-[#16283f] hover:text-[#a37e28] transition-all"
                     >
                       <div className="min-w-0">
                         <div className="truncate">{post.title}</div>
                         {post.category && (
-                          <div className="text-xs font-normal text-[#8C6D2E] mt-0.5">
+                          <div className="text-xs font-normal text-[#a37e28] mt-0.5">
                             {post.category}
                           </div>
                         )}
                       </div>
-                      <ArrowLeft className="w-4 h-4 text-[#B59044] shrink-0" />
+                      <ArrowLeft className="w-4 h-4 text-[#a37e28] shrink-0" />
                     </Link>
                   </li>
                 );
@@ -211,8 +211,8 @@ export default function SitemapPage() {
 
           {/* Static & Dynamic Pages */}
           <section className="rg-glass-card rounded-3xl p-6 sm:p-8">
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#1A1D24] mb-5 flex items-center gap-2.5">
-              <Globe className="w-5 h-5 text-[#B59044]" />
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#16283f] mb-5 flex items-center gap-2.5">
+              <Globe className="w-5 h-5 text-[#a37e28]" />
               الصفحات الرئيسية والإضافية
             </h2>
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
@@ -220,10 +220,10 @@ export default function SitemapPage() {
                 <li key={idx}>
                   <Link
                     to={link.path}
-                    className="flex items-center justify-between gap-2 px-4 py-3.5 rounded-2xl bg-white/80 hover:bg-white border border-[#C5A059]/30 hover:border-[#C5A059] text-sm font-bold text-[#1A1D24] hover:text-[#8C6D2E] transition-all"
+                    className="flex items-center justify-between gap-2 px-4 py-3.5 rounded-2xl bg-white/80 hover:bg-white border border-[#c39a3b]/30 hover:border-[#c39a3b] text-sm font-bold text-[#16283f] hover:text-[#a37e28] transition-all"
                   >
                     <span className="truncate">{link.name}</span>
-                    <ArrowLeft className="w-4 h-4 text-[#B59044] shrink-0" />
+                    <ArrowLeft className="w-4 h-4 text-[#a37e28] shrink-0" />
                   </Link>
                 </li>
               ))}
@@ -232,11 +232,11 @@ export default function SitemapPage() {
 
           {/* Machine & AI Discovery Files */}
           <section className="rg-glass-panel rounded-3xl p-6 sm:p-8">
-            <h2 className="text-xl font-extrabold text-[#1A1D24] mb-2 flex items-center gap-2">
-              <Bot className="w-5 h-5 text-[#B59044]" />
+            <h2 className="text-xl font-extrabold text-[#16283f] mb-2 flex items-center gap-2">
+              <Bot className="w-5 h-5 text-[#a37e28]" />
               ملفات الفهرسة لعناكب البحث وأدوات الذكاء الاصطناعي
             </h2>
-            <p className="text-sm text-[#524E46] mb-5">
+            <p className="text-sm text-[#6d7686] mb-5">
               روابط مباشرة للنسخ الديناميكية المحدّثة لحظياً من قاعدة البيانات:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
@@ -248,9 +248,9 @@ export default function SitemapPage() {
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white/85 hover:bg-white border border-[#C5A059]/35 hover:border-[#C5A059] text-xs sm:text-sm font-bold text-[#1A1D24] hover:text-[#8C6D2E] transition-all"
+                    className="flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white/85 hover:bg-white border border-[#c39a3b]/35 hover:border-[#c39a3b] text-xs sm:text-sm font-bold text-[#16283f] hover:text-[#a37e28] transition-all"
                   >
-                    <Icon className="w-4 h-4 text-[#B59044] shrink-0" />
+                    <Icon className="w-4 h-4 text-[#a37e28] shrink-0" />
                     <span className="truncate">{item.name}</span>
                   </a>
                 );

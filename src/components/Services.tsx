@@ -60,13 +60,13 @@ export default function Services() {
           className="text-center max-w-2xl mx-auto mb-7 sm:mb-9"
         >
           {introContent?.body ? (
-            <div className="prose max-w-none [&_h2]:text-3xl [&_h2]:sm:text-4xl [&_h2]:font-extrabold [&_h2]:text-[#1A1D24] [&_p]:text-sm [&_p]:sm:text-base [&_p]:font-medium [&_p]:text-[#8C6D2E]" dangerouslySetInnerHTML={{ __html: introContent.body }} />
+            <div className="prose max-w-none [&_h2]:text-3xl [&_h2]:sm:text-4xl [&_h2]:font-extrabold [&_h2]:text-[#16283f] [&_p]:text-sm [&_p]:sm:text-base [&_p]:font-medium [&_p]:text-[#a37e28]" dangerouslySetInnerHTML={{ __html: introContent.body }} />
           ) : (
             <>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A1D24] tracking-tight mb-2">
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#16283f] tracking-tight mb-2">
                 {isAr ? 'خدماتنا' : 'Our Services'}
               </h2>
-              <p className="text-sm sm:text-base font-medium text-[#8C6D2E]">
+              <p className="text-sm sm:text-base font-medium text-[#a37e28]">
                 {isAr
                   ? 'حلول زجاجية متكاملة للواجهات، المكاتب، الشاورات، الأبواب، الدرابزين والمرايا'
                   : 'Complete glass solutions for facades, offices, showers, doors, railings, and mirrors'}
@@ -89,9 +89,9 @@ export default function Services() {
               >
                 <Link
                   to={`/services/${encodeURIComponent(slug)}`}
-                  className="rg-glass-card rounded-2xl p-2.5 sm:p-3 flex flex-col items-center text-center h-full group"
+                  className="rg-glass-card rg-palace-card rounded-3xl p-2.5 sm:p-3 flex flex-col items-center text-center h-full group"
                 >
-                  <div className="rg-gold-frame rounded-xl overflow-hidden w-full aspect-[4/3] bg-[#EFE9DE]/60">
+                  <div className="rounded-2xl overflow-hidden w-full aspect-[4/3] bg-[#fffaf0]">
                     <img width={1200} height={800}
                       src={optimizeImageUrl(service.image || service.fallbackImage || serviceFacadesImg, 480)}
                       srcSet={imageSrcSet(service.image || service.fallbackImage || serviceFacadesImg, [320, 480, 640]) || localImageSrcSet(service.image || service.fallbackImage || serviceFacadesImg)}
@@ -109,11 +109,11 @@ export default function Services() {
                     />
                   </div>
                   <div className="pt-3 sm:pt-3.5 pb-1.5 px-1 flex-1 flex flex-col justify-center">
-                    <h3 className="text-sm sm:text-base lg:text-lg font-bold text-[#1A1D24] group-hover:text-[#8C6D2E] transition-colors mb-0.5 leading-snug">
+                    <h3 className="text-sm sm:text-base lg:text-lg font-bold text-[#16283f] group-hover:text-[#a37e28] transition-colors mb-0.5 leading-snug">
                       {service.title}
                     </h3>
                     <p
-                      className="text-[10px] sm:text-xs text-[#524E46] leading-snug font-medium line-clamp-2"
+                      className="text-[10px] sm:text-xs text-[#6d7686] leading-snug font-medium line-clamp-2"
                       dir="ltr"
                       style={{ fontFamily: "'Inter', sans-serif" }}
                     >
@@ -137,12 +137,12 @@ export default function Services() {
             href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent('مرحباً، أود الاستفسار عن حلول زجاجية مخصصة لمشروعي.')}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="rg-glass-panel rounded-full px-5 py-2.5 inline-flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-[#1A1D24] hover:border-[#C5A059] transition-colors group"
+            className="rg-glass-panel rounded-full px-5 py-2.5 inline-flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-[#16283f] hover:border-[#c39a3b] transition-colors group"
           >
             <span>
               {isAr ? 'تحتاج تصميماً خاصاً لمشروعك؟ تحدث مع مهندس مختص' : 'Need a bespoke solution? Speak with our specialist'}
             </span>
-            <ArrowLeft className="w-3.5 h-3.5 text-[#8C6D2E] group-hover:-translate-x-0.5 transition-transform" />
+            <ArrowLeft className="w-3.5 h-3.5 text-[#a37e28] group-hover:-translate-x-0.5 transition-transform" />
           </a>
         </motion.div>
       </div>

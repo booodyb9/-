@@ -219,13 +219,13 @@ export default function Hero() {
     <section
       ref={heroRef}
       id="hero"
-      className="relative w-full overflow-x-clip lg:min-h-[690px] lg:flex lg:items-center"
+      className="rg-palace-hero navy-pattern relative w-full overflow-hidden rounded-b-[2rem] min-h-[660px] sm:min-h-[640px] lg:min-h-[720px] flex items-end lg:items-center"
       dir={isAr ? 'rtl' : 'ltr'}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
       {/* Full-bleed Seamless Tall Photo Layer with scroll-linked parallax */}
-      <div className="relative w-full h-[470px] sm:h-[530px] lg:h-full lg:w-[68%] lg:absolute lg:inset-y-0 lg:left-0 overflow-hidden bg-[#EFE9DE]">
+      <div className="absolute inset-0 w-full h-full overflow-hidden bg-[#0a1f3d]">
         <div
           ref={photoRef}
           className="absolute inset-0 w-full h-full will-change-transform"
@@ -234,7 +234,7 @@ export default function Hero() {
               key={`${activeSlide.url}-${safeIndex}`}
               src={optimizeImageUrl(activeSlide.url, 640, 60)}
               srcSet={imageSrcSet(activeSlide.url, [480, 640, 828, 1080, 1600], 60) || localImageSrcSet(activeSlide.url)}
-              sizes="(max-width: 640px) 78vw, (max-width: 1024px) 100vw, 68vw"
+              sizes="100vw"
               alt={activeSlide.alt}
               title={activeSlide.title}
               loading="eager"
@@ -246,13 +246,13 @@ export default function Hero() {
 
         {/* Top soft veil so the floating glass navbar reads gracefully over photos */}
         <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#FBF9F5]/80 via-[#FBF9F5]/25 to-transparent"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#071630]/80 via-[#0a1f3d]/42 to-transparent"
           aria-hidden="true"
         />
 
         {/* Bottom seamless merge into the warm ivory canvas */}
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-48 sm:h-52 lg:h-32 bg-gradient-to-t from-[#FBF9F5] via-[#FBF9F5]/72 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#071630]/75 to-transparent"
           aria-hidden="true"
         />
 
@@ -262,13 +262,13 @@ export default function Hero() {
             isAr
               ? 'right-0 w-[44%] bg-gradient-to-l'
               : 'left-0 w-[44%] bg-gradient-to-r'
-          } from-[#FBF9F5] via-[#FBF9F5]/75 to-transparent`}
+          } from-[#071630]/70 via-[#0a1f3d]/30 to-transparent`}
           aria-hidden="true"
         />
 
         {/* Subtle warm tint to harmonize every photo with ivory/gold branding */}
         <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#C5A059]/10 via-transparent to-[#FBF9F5]/10 mix-blend-multiply"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#14b8c4]/10 via-transparent to-[#c39a3b]/10"
           aria-hidden="true"
         />
 
@@ -279,7 +279,7 @@ export default function Hero() {
               type="button"
               onClick={goPrev}
               aria-label={isAr ? 'الصورة السابقة' : 'Previous slide'}
-              className="absolute top-1/2 -translate-y-1/2 start-3 sm:start-5 z-20 w-9 h-9 rounded-full bg-white/55 hover:bg-white/85 border border-[#C5A059]/40 text-[#1A1D24] flex items-center justify-center backdrop-blur-md shadow-sm transition-all cursor-pointer"
+              className="absolute top-1/2 -translate-y-1/2 start-3 sm:start-5 z-20 w-9 h-9 rounded-full bg-white/55 hover:bg-white/85 border border-[#c39a3b]/40 text-[#16283f] flex items-center justify-center backdrop-blur-md shadow-sm transition-all cursor-pointer"
             >
               {isAr ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
             </button>
@@ -287,7 +287,7 @@ export default function Hero() {
               type="button"
               onClick={goNext}
               aria-label={isAr ? 'الصورة التالية' : 'Next slide'}
-              className="absolute top-1/2 -translate-y-1/2 end-3 sm:end-5 z-20 w-9 h-9 rounded-full bg-white/55 hover:bg-white/85 border border-[#C5A059]/40 text-[#1A1D24] flex items-center justify-center backdrop-blur-md shadow-sm transition-all cursor-pointer"
+              className="absolute top-1/2 -translate-y-1/2 end-3 sm:end-5 z-20 w-9 h-9 rounded-full bg-white/55 hover:bg-white/85 border border-[#c39a3b]/40 text-[#16283f] flex items-center justify-center backdrop-blur-md shadow-sm transition-all cursor-pointer"
             >
               {isAr ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
             </button>
@@ -298,12 +298,12 @@ export default function Hero() {
         <div className="absolute bottom-5 sm:bottom-6 inset-x-4 sm:inset-x-6 lg:inset-x-8 z-20 flex items-end justify-between gap-3">
           <div className="min-w-0 max-w-[70%]">
             {activeSlide.title && (
-              <p className="text-sm sm:text-base font-extrabold text-[#1A1D24] drop-shadow-[0_1px_8px_rgba(251,249,245,0.95)] truncate">
+              <p className="text-sm sm:text-base font-extrabold text-[#16283f] drop-shadow-[0_1px_8px_rgba(251,249,245,0.95)] truncate">
                 {activeSlide.title}
               </p>
             )}
             {activeSlide.subtitle && (
-              <p className="text-[11px] sm:text-xs font-semibold text-[#524E46] drop-shadow-[0_1px_6px_rgba(251,249,245,0.95)] truncate">
+              <p className="text-[11px] sm:text-xs font-semibold text-[#6d7686] drop-shadow-[0_1px_6px_rgba(251,249,245,0.95)] truncate">
                 {activeSlide.subtitle}
               </p>
             )}
@@ -324,8 +324,8 @@ export default function Hero() {
                   <span
                     className={`block h-1.5 rounded-full transition-all duration-300 ${
                       idx === safeIndex
-                        ? 'w-6 bg-[#B59044] shadow-sm'
-                        : 'w-1.5 bg-[#1A1D24]/30 hover:bg-[#B59044]/75'
+                        ? 'w-6 bg-[#a37e28] shadow-sm'
+                        : 'w-1.5 bg-[#16283f]/30 hover:bg-[#a37e28]/75'
                     }`}
                   />
                 </button>
@@ -336,7 +336,7 @@ export default function Hero() {
       </div>
 
       {/* Editorial Copy Layer — seamlessly sits over/below the blended image */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full -mt-6 lg:mt-0 pb-6 sm:pb-10 lg:pt-32 lg:pb-16">
+      <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 w-full pt-32 pb-14 sm:pb-16 lg:pt-36 lg:pb-20">
         <div
           ref={copyRef}
           initial={{ opacity: 0, y: 12 }}
@@ -346,8 +346,8 @@ export default function Hero() {
             isAr ? 'items-start text-right' : 'items-start text-left'
           }`}
         >
-          <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full rg-glass-panel text-[#8C6D2E] text-xs font-semibold mb-4">
-            <MapPin className="w-3.5 h-3.5 text-[#B59044]" strokeWidth={1.8} />
+          <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full rg-glass-panel text-[#a37e28] text-xs font-semibold mb-4">
+            <MapPin className="w-3.5 h-3.5 text-[#a37e28]" strokeWidth={1.8} />
             <span>
               {isAr
                 ? 'توريد وتركيب • تغطية جميع أحياء الرياض'
@@ -357,17 +357,17 @@ export default function Hero() {
 
           {heroContent?.body ? (
             <div
-              className="mb-5 text-[#1A1D24] [&_h1]:text-3xl sm:[&_h1]:text-4xl lg:[&_h1]:text-[48px] [&_h1]:font-extrabold [&_h1]:leading-[1.18] [&_h1]:mb-3 [&_p]:text-sm sm:[&_p]:text-base [&_p]:text-[#3E3B36] [&_p]:leading-relaxed [&_p]:max-w-xl"
+              className="mb-5 text-[#16283f] [&_h1]:text-[42px] sm:[&_h1]:text-[52px] lg:[&_h1]:text-[60px] [&_h1]:font-extrabold [&_h1]:leading-[1.18] [&_h1]:mb-3 [&_p]:text-sm sm:[&_p]:text-base [&_p]:text-[#3d4c63] [&_p]:leading-relaxed [&_p]:max-w-xl"
               dangerouslySetInnerHTML={{
                 __html: String(heroContent.body)
-                  .replace(/#0284c7|#0369a1|#0ea5e9|#38bdf8|#2b8bbf/gi, '#8C6D2E')
-                  .replace(/text-\[#0284c7\]|text-\[#0369a1\]|text-sky-\d+/gi, 'text-[#8C6D2E]')
-                  .replace(/bg-\[#0284c7\]|bg-\[#0369a1\]|bg-sky-\d+/gi, 'bg-[#C5A059]'),
+                  .replace(/#0284c7|#0369a1|#0ea5e9|#38bdf8|#2b8bbf/gi, '#a37e28')
+                  .replace(/text-\[#0284c7\]|text-\[#0369a1\]|text-sky-\d+/gi, 'text-[#a37e28]')
+                  .replace(/bg-\[#0284c7\]|bg-\[#0369a1\]|bg-sky-\d+/gi, 'bg-[#c39a3b]'),
               }}
             />
           ) : (
             <>
-              <h1 className="text-[32px] sm:text-[42px] lg:text-[48px] font-extrabold leading-[1.18] tracking-tight text-[#1A1D24] mb-3.5">
+              <h1 className="text-[42px] sm:text-[52px] lg:text-[60px] font-bold leading-[1.15] text-white mb-3.5">
                 {isAr ? (
                   <>
                     <span className="block">تفصيل وتركيب</span>
@@ -381,7 +381,7 @@ export default function Hero() {
                 )}
               </h1>
 
-              <p className="text-sm sm:text-base lg:text-[17px] text-[#3E3B36] leading-relaxed max-w-lg mb-5 font-medium">
+              <p className="text-sm sm:text-base lg:text-[17px] text-[#3d4c63] leading-relaxed max-w-lg mb-5 font-medium">
                 {isAr
                   ? 'واجهات زجاجية واستركشر، أبواب سيكوريت مفصلية وسحاب، قواطع مكتبية، كبائن شاور، درابزين زجاج، ومرايا ديكورية — تنفيذ دقيق وإكسسوارات أصلية مع معاينة مجانية وتقدير سريع عبر الواتساب.'
                   : 'Structural & curtain wall facades, tempered sliding and hinged doors, office partitions, shower cabins, glass railings, and custom mirrors — precision installation with free site consultation.'}
@@ -389,7 +389,7 @@ export default function Hero() {
             </>
           )}
 
-          <div className="flex flex-wrap items-center gap-3 mb-4">
+          <div className="flex flex-nowrap items-center gap-3 mb-5">
             <a
               href={activeSlide.ctaLink || '#contact'}
               onClick={activeSlide.ctaLink ? undefined : scrollToContact}
@@ -409,7 +409,7 @@ export default function Hero() {
               href={whatsappQuickUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="rg-glass-panel inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-sm font-bold text-[#1A1D24] hover:border-[#C5A059] transition-colors whitespace-nowrap"
+              className="rg-glass-panel inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-sm font-bold text-[#16283f] hover:border-[#c39a3b] transition-colors whitespace-nowrap"
             >
               <MessageCircle className="w-4 h-4 text-[#1DA851]" strokeWidth={2} />
               <span>{isAr ? 'واتساب سريع' : 'WhatsApp'}</span>
@@ -418,24 +418,24 @@ export default function Hero() {
             <button
               type="button"
               onClick={() => setIsAiVisionOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-[#7A612B] hover:text-[#1A1D24] transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-[#7A612B] hover:text-[#16283f] transition-colors cursor-pointer whitespace-nowrap"
             >
               <ImageIcon className="w-4 h-4" strokeWidth={1.7} />
               <span>{isAr ? 'أرسل صورة لفكرتك' : 'Send Idea Image'}</span>
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-3 border-t border-[#C5A059]/25 w-full max-w-lg text-xs sm:text-[13px] font-semibold text-[#524E46]">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-3 border-t border-[#c39a3b]/25 w-full max-w-lg text-xs sm:text-[13px] font-semibold text-[#6d7686]">
             <a
               href={`tel:${phoneHref}`}
-              className="inline-flex items-center gap-1.5 text-[#1A1D24] hover:text-[#8C6D2E] transition-colors tabular-nums"
+              className="inline-flex items-center gap-1.5 text-[#16283f] hover:text-[#a37e28] transition-colors tabular-nums"
               dir="ltr"
             >
-              <Phone className="w-3.5 h-3.5 text-[#B59044]" strokeWidth={1.8} />
+              <Phone className="w-3.5 h-3.5 text-[#a37e28]" strokeWidth={1.8} />
               <span>{phoneDisplay}</span>
             </a>
             <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#B59044]" strokeWidth={1.8} />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#a37e28]" strokeWidth={1.8} />
               <span>{isAr ? 'ضمان سنتان على التركيب والإكسسوارات' : 'Two-Year Installation & Accessories Warranty'}</span>
             </span>
           </div>

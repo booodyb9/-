@@ -65,13 +65,13 @@ export default function Process() {
           transition={{ duration: 0.55 }}
           className="text-center max-w-2xl mx-auto mb-8"
         >
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/60 border border-[#C5A059]/40 text-[#8C6D2E] text-xs font-bold tracking-widest uppercase mb-4">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/60 border border-[#c39a3b]/40 text-[#a37e28] text-xs font-bold tracking-widest uppercase mb-4">
             {isAr ? 'آلية التنفيذ' : 'HOW WE WORK'}
           </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A1D24] tracking-tight mb-3">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#16283f] tracking-tight mb-3">
             {isAr ? 'خطوات العمل لدينا' : 'How We Execute'}
           </h2>
-          <p className="text-[#524E46] text-base sm:text-lg leading-relaxed">
+          <p className="text-[#6d7686] text-base sm:text-lg leading-relaxed">
             {isAr
               ? 'نتبع منهجية عمل واضحة لضمان تسليم مشاريعكم بأعلى جودة وفي الوقت المحدد.'
               : 'We follow a clear execution methodology to guarantee timely delivery and unmatched quality.'}
@@ -88,11 +88,11 @@ export default function Process() {
               transition={{ duration: 0.45, delay: index * 0.08 }}
               className="rg-glass-card rounded-2xl p-6 text-center flex flex-col items-center"
             >
-              <div className="w-12 h-12 rounded-2xl bg-[#EFE9DE] border border-[#C5A059]/45 text-[#8C6D2E] font-extrabold text-lg flex items-center justify-center mb-4 tabular-nums">
+              <div className="w-12 h-12 rounded-2xl bg-[#f3e7cd] border border-[#c39a3b]/45 text-[#a37e28] font-extrabold text-lg flex items-center justify-center mb-4 tabular-nums">
                 {String(index + 1).padStart(2, '0')}
               </div>
-              <h3 className="text-base font-bold text-[#1A1D24] mb-2">{step.title}</h3>
-              <p className="text-xs sm:text-sm text-[#524E46] leading-relaxed">{step.description}</p>
+              <h3 className="text-base font-bold text-[#16283f] mb-2">{step.title}</h3>
+              <p className="text-xs sm:text-sm text-[#6d7686] leading-relaxed">{step.description}</p>
             </motion.div>
           ))}
         </div>

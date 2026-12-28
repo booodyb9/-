@@ -20,7 +20,7 @@ export default function App() {
       <LanguageProvider>
         <AuthProvider>
           <ContentProvider>
-            <div className="min-h-screen text-[#1A1D24] font-sans text-right ltr:text-left relative z-0">
+            <div className="min-h-screen text-[#16283f] font-sans text-right ltr:text-left relative z-0">
               <AmbientBackground />
               <BrowserRouter>
                 <PageProgressBar />

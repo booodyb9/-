@@ -210,10 +210,10 @@ export default function ServiceDetails() {
     return (
       <>
         <Navbar />
-        <main className="min-h-screen pt-32 pb-16 px-4 flex flex-col items-center justify-center bg-gradient-to-b from-[#FBF9F5] to-[#EFE9DE]">
+        <main className="min-h-screen pt-32 pb-16 px-4 flex flex-col items-center justify-center bg-gradient-to-b from-[#faf5ec] to-[#f3e7cd]">
           <div className="rg-glass-card rounded-3xl px-10 py-12 text-center max-w-md">
-            <h1 className="text-2xl font-extrabold text-[#1A1D24] mb-4">الخدمة غير موجودة</h1>
-            <p className="text-[#524E46] mb-6 text-sm leading-relaxed">
+            <h1 className="text-2xl font-extrabold text-[#16283f] mb-4">الخدمة غير موجودة</h1>
+            <p className="text-[#6d7686] mb-6 text-sm leading-relaxed">
               عذراً، لم يتم العثور على الخدمة المطلوبة. يمكنك استعراض جميع خدمات زجاج الرياض المتاحة.
             </p>
             <Link to="/services" className="rg-gold-btn inline-flex items-center gap-2 px-7 py-3 rounded-full font-bold text-sm">
@@ -304,16 +304,16 @@ export default function ServiceDetails() {
 
       <Navbar />
 
-      <main className="min-h-screen bg-gradient-to-b from-[#FBF9F5] via-[#F7F3EC] to-[#EFE9DE] pt-24 pb-20">
+      <main className="min-h-screen bg-gradient-to-b from-[#faf5ec] via-[#F7F3EC] to-[#f3e7cd] pt-24 pb-20">
         {/* Hero Header */}
         <section className="relative overflow-hidden pb-12 pt-6">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <nav aria-label="مسار التنقل" className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#524E46] mb-6">
-              <Link to="/" className="hover:text-[#8C6D2E] transition-colors">الرئيسية</Link>
+            <nav aria-label="مسار التنقل" className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#6d7686] mb-6">
+              <Link to="/" className="hover:text-[#a37e28] transition-colors">الرئيسية</Link>
               <span>/</span>
-              <Link to="/services" className="hover:text-[#8C6D2E] transition-colors">الخدمات</Link>
+              <Link to="/services" className="hover:text-[#a37e28] transition-colors">الخدمات</Link>
               <span>/</span>
-              <span className="text-[#8C6D2E] font-bold">{service.title}</span>
+              <span className="text-[#a37e28] font-bold">{service.title}</span>
             </nav>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
@@ -325,32 +325,32 @@ export default function ServiceDetails() {
               >
                 {service.subtitle && (
                   <p
-                    className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/75 border border-[#C5A059]/40 text-[#8C6D2E] text-xs font-bold tracking-wider"
+                    className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/75 border border-[#c39a3b]/40 text-[#a37e28] text-xs font-bold tracking-wider"
                     dir="ltr"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-[#C5A059]" />
+                    <Sparkles className="w-3.5 h-3.5 text-[#c39a3b]" />
                     {service.subtitle}
                   </p>
                 )}
 
-                <h1 className="text-3xl sm:text-5xl font-extrabold text-[#1A1D24] leading-tight">
+                <h1 className="text-3xl sm:text-5xl font-extrabold text-[#16283f] leading-tight">
                   {service.title} بالرياض
                 </h1>
 
-                <p className="text-base sm:text-lg text-[#524E46] leading-relaxed">
+                <p className="text-base sm:text-lg text-[#6d7686] leading-relaxed">
                   {service.description}
                 </p>
 
                 {service.summaryForAI && (
                   <div
                     data-ai-summary="true"
-                    className="rg-glass-panel rounded-2xl p-4 sm:p-5 border border-[#C5A059]/35 bg-white/70"
+                    className="rg-glass-panel rounded-2xl p-4 sm:p-5 border border-[#c39a3b]/35 bg-white/70"
                   >
-                    <div className="flex items-center gap-2 text-xs font-bold text-[#8C6D2E] mb-1.5">
+                    <div className="flex items-center gap-2 text-xs font-bold text-[#a37e28] mb-1.5">
                       <Sparkles className="w-3.5 h-3.5" />
                       ملخص تنفيذي سريع
                     </div>
-                    <p className="text-sm text-[#1A1D24] leading-relaxed">{service.summaryForAI}</p>
+                    <p className="text-sm text-[#16283f] leading-relaxed">{service.summaryForAI}</p>
                   </div>
                 )}
 
@@ -366,9 +366,9 @@ export default function ServiceDetails() {
                   </a>
                   <a
                     href={phoneHref}
-                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full font-bold text-sm bg-white/80 hover:bg-white text-[#1A1D24] border border-[#C5A059]/45 transition-colors"
+                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full font-bold text-sm bg-white/80 hover:bg-white text-[#16283f] border border-[#c39a3b]/45 transition-colors"
                   >
-                    <Phone className="w-4 h-4 text-[#8C6D2E]" />
+                    <Phone className="w-4 h-4 text-[#a37e28]" />
                     <span dir="ltr">{phoneDisplay}</span>
                   </a>
                 </div>
@@ -380,7 +380,7 @@ export default function ServiceDetails() {
                 transition={{ duration: 0.6 }}
                 className="lg:col-span-6"
               >
-                <div className="rg-gold-frame rounded-3xl overflow-hidden shadow-[0_24px_55px_-22px_rgba(68,53,24,0.3)] bg-[#EFE9DE]">
+                <div className="rg-gold-frame rounded-3xl overflow-hidden shadow-[0_24px_55px_-22px_rgba(68,53,24,0.3)] bg-[#f3e7cd]">
                   <img width={1200} height={800}
                     src={service.image}
                     alt={service.imageAlt || service.altText || `${service.title} بالرياض`}
@@ -402,18 +402,18 @@ export default function ServiceDetails() {
             <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               {service.specs?.length > 0 && (
                 <div className="lg:col-span-7 rg-glass-card rounded-3xl p-6 sm:p-8">
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#1A1D24] mb-5 flex items-center gap-2.5">
-                    <Layers className="w-5 h-5 text-[#B59044]" />
+                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#16283f] mb-5 flex items-center gap-2.5">
+                    <Layers className="w-5 h-5 text-[#a37e28]" />
                     المواصفات الفنية المعتمدة
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {service.specs.map((spec: any, idx: number) => (
                       <div
                         key={idx}
-                        className="rounded-2xl bg-white/75 border border-[#C5A059]/25 p-4"
+                        className="rounded-2xl bg-white/75 border border-[#c39a3b]/25 p-4"
                       >
-                        <div className="text-xs font-bold text-[#8C6D2E] mb-1">{spec.label}</div>
-                        <div className="text-sm sm:text-base font-bold text-[#1A1D24]">{spec.value}</div>
+                        <div className="text-xs font-bold text-[#a37e28] mb-1">{spec.label}</div>
+                        <div className="text-sm sm:text-base font-bold text-[#16283f]">{spec.value}</div>
                       </div>
                     ))}
                   </div>
@@ -422,14 +422,14 @@ export default function ServiceDetails() {
 
               {service.benefits?.length > 0 && (
                 <div className="lg:col-span-5 rg-glass-card rounded-3xl p-6 sm:p-8">
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#1A1D24] mb-5 flex items-center gap-2.5">
-                    <CheckCircle2 className="w-5 h-5 text-[#B59044]" />
+                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#16283f] mb-5 flex items-center gap-2.5">
+                    <CheckCircle2 className="w-5 h-5 text-[#a37e28]" />
                     لماذا تختارنا؟
                   </h2>
                   <ul className="space-y-3.5">
                     {service.benefits.map((benefit: string, idx: number) => (
-                      <li key={idx} className="flex items-start gap-3 text-sm sm:text-base text-[#1A1D24]">
-                        <CheckCircle2 className="w-5 h-5 text-[#C5A059] shrink-0 mt-0.5" />
+                      <li key={idx} className="flex items-start gap-3 text-sm sm:text-base text-[#16283f]">
+                        <CheckCircle2 className="w-5 h-5 text-[#c39a3b] shrink-0 mt-0.5" />
                         <span className="leading-relaxed">{benefit}</span>
                       </li>
                     ))}
@@ -442,7 +442,7 @@ export default function ServiceDetails() {
           {/* Full Rich Description */}
           <section className="rg-glass-card rounded-3xl p-6 sm:p-10">
             <div
-              className="prose prose-lg max-w-none text-[#3D3A34] prose-headings:text-[#1A1D24] prose-headings:font-extrabold prose-strong:text-[#1A1D24] prose-li:marker:text-[#C5A059] prose-a:text-[#8C6D2E] hover:prose-a:text-[#6E5320] leading-relaxed"
+              className="prose prose-lg max-w-none text-[#3D3A34] prose-headings:text-[#16283f] prose-headings:font-extrabold prose-strong:text-[#16283f] prose-li:marker:text-[#c39a3b] prose-a:text-[#a37e28] hover:prose-a:text-[#6E5320] leading-relaxed"
               dangerouslySetInnerHTML={{ __html: service.full_description || service.description }}
             />
             <div className="mt-8">
@@ -455,10 +455,10 @@ export default function ServiceDetails() {
             <section>
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
                 <div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1A1D24]">
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#16283f]">
                     معرض صور {service.title}
                   </h2>
-                  <p className="text-sm text-[#8C6D2E] mt-1">
+                  <p className="text-sm text-[#a37e28] mt-1">
                     نماذج مختارة من أعمال التركيب والتنفيذ في مدينة الرياض
                   </p>
                 </div>
@@ -470,7 +470,7 @@ export default function ServiceDetails() {
                     onClick={() => setLightboxIndex(idx)}
                     className="group cursor-pointer rg-glass-card rounded-2xl overflow-hidden p-2.5 flex flex-col"
                   >
-                    <div className="rg-gold-frame rounded-xl overflow-hidden aspect-[4/3] bg-[#EFE9DE]">
+                    <div className="rg-gold-frame rounded-xl overflow-hidden aspect-[4/3] bg-[#f3e7cd]">
                       <img width={1200} height={800}
                         loading="lazy"
                         decoding="async"
@@ -483,12 +483,12 @@ export default function ServiceDetails() {
                     {(img.title || img.description) && (
                       <figcaption className="px-2 pt-3 pb-1 text-start">
                         {img.title && (
-                          <div className="font-bold text-sm text-[#1A1D24] group-hover:text-[#8C6D2E] transition-colors">
+                          <div className="font-bold text-sm text-[#16283f] group-hover:text-[#a37e28] transition-colors">
                             {img.title}
                           </div>
                         )}
                         {img.description && (
-                          <p className="text-xs text-[#524E46] mt-1 line-clamp-2 leading-relaxed">
+                          <p className="text-xs text-[#6d7686] mt-1 line-clamp-2 leading-relaxed">
                             {img.description}
                           </p>
                         )}
@@ -504,71 +504,71 @@ export default function ServiceDetails() {
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="rg-glass-card rounded-3xl p-6 sm:p-8 overflow-x-auto">
               <div className="flex items-center justify-between gap-3 mb-4">
-                <h2 className="text-xl font-extrabold text-[#1A1D24] flex items-center gap-2">
-                  <Tag className="w-5 h-5 text-[#B59044]" />
+                <h2 className="text-xl font-extrabold text-[#16283f] flex items-center gap-2">
+                  <Tag className="w-5 h-5 text-[#a37e28]" />
                   الأسعار التقديرية بالرياض
                 </h2>
                 <Link
                   to={`/blog/${encodeURIComponent('أسعار-وسماكات-الزجاج-السيكوريت-في-الرياض')}`}
-                  className="text-xs font-bold text-[#8C6D2E] hover:underline whitespace-nowrap"
+                  className="text-xs font-bold text-[#a37e28] hover:underline whitespace-nowrap"
                 >
                   قائمة الأسعار الكاملة ←
                 </Link>
               </div>
               <table className="w-full text-sm text-start border-collapse">
                 <thead>
-                  <tr className="border-b border-[#C5A059]/30 text-[#8C6D2E]">
+                  <tr className="border-b border-[#c39a3b]/30 text-[#a37e28]">
                     <th className="py-2.5 pe-3 font-bold">الخدمة / المواصفة</th>
                     <th className="py-2.5 font-bold whitespace-nowrap">السعر التقديري</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#C5A059]/15">
+                <tbody className="divide-y divide-[#c39a3b]/15">
                   {relevantPrices.map((row, idx) => (
                     <tr key={idx}>
                       <td className="py-3 pe-3">
-                        <div className="font-bold text-[#1A1D24]">{row.service}</div>
-                        <div className="text-xs text-[#524E46]">{row.spec}</div>
+                        <div className="font-bold text-[#16283f]">{row.service}</div>
+                        <div className="text-xs text-[#6d7686]">{row.spec}</div>
                       </td>
-                      <td className="py-3 font-bold text-[#8C6D2E] whitespace-nowrap">
+                      <td className="py-3 font-bold text-[#a37e28] whitespace-nowrap">
                         {row.estimatedPrice}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <p className="text-xs text-[#524E46] mt-4">
+              <p className="text-xs text-[#6d7686] mt-4">
                 * الأسعار إرشادية وتُحدد بدقة بعد المعاينة ورفع المقاسات بالليزر ونوع الإكسسوارات.
               </p>
             </div>
 
             <div className="rg-glass-card rounded-3xl p-6 sm:p-8 overflow-x-auto">
               <div className="flex items-center justify-between gap-3 mb-4">
-                <h2 className="text-xl font-extrabold text-[#1A1D24] flex items-center gap-2">
-                  <Layers className="w-5 h-5 text-[#B59044]" />
+                <h2 className="text-xl font-extrabold text-[#16283f] flex items-center gap-2">
+                  <Layers className="w-5 h-5 text-[#a37e28]" />
                   دليل السماكات والاستخدامات
                 </h2>
                 <Link
                   to={`/blog/${encodeURIComponent('دليل-استخدامات-وأنواع-الزجاج-المعماري')}`}
-                  className="text-xs font-bold text-[#8C6D2E] hover:underline whitespace-nowrap"
+                  className="text-xs font-bold text-[#a37e28] hover:underline whitespace-nowrap"
                 >
                   اقرأ الدليل الكامل ←
                 </Link>
               </div>
               <table className="w-full text-sm text-start border-collapse">
                 <thead>
-                  <tr className="border-b border-[#C5A059]/30 text-[#8C6D2E]">
+                  <tr className="border-b border-[#c39a3b]/30 text-[#a37e28]">
                     <th className="py-2.5 pe-3 font-bold whitespace-nowrap">السماكة</th>
                     <th className="py-2.5 font-bold">أفضل استخدام</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#C5A059]/15">
+                <tbody className="divide-y divide-[#c39a3b]/15">
                   {thicknessGuide.slice(0, 5).map((row, idx) => (
                     <tr key={idx}>
-                      <td className="py-3 pe-3 font-bold text-[#1A1D24] whitespace-nowrap">
+                      <td className="py-3 pe-3 font-bold text-[#16283f] whitespace-nowrap">
                         {row.thickness}
                       </td>
-                      <td className="py-3 text-[#524E46] text-xs sm:text-sm leading-relaxed">
-                        <span className="font-semibold text-[#8C6D2E]">{row.type}: </span>
+                      <td className="py-3 text-[#6d7686] text-xs sm:text-sm leading-relaxed">
+                        <span className="font-semibold text-[#a37e28]">{row.type}: </span>
                         {row.bestUses}
                       </td>
                     </tr>
@@ -582,11 +582,11 @@ export default function ServiceDetails() {
           {linkedProjects.length > 0 && (
             <section>
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1A1D24] flex items-center gap-2.5">
-                  <Briefcase className="w-6 h-6 text-[#B59044]" />
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#16283f] flex items-center gap-2.5">
+                  <Briefcase className="w-6 h-6 text-[#a37e28]" />
                   مشاريع منفذة ضمن {service.title}
                 </h2>
-                <Link to="/portfolio" className="text-sm font-bold text-[#8C6D2E] hover:underline">
+                <Link to="/portfolio" className="text-sm font-bold text-[#a37e28] hover:underline">
                   كل المشاريع ←
                 </Link>
               </div>
@@ -597,7 +597,7 @@ export default function ServiceDetails() {
                     to={`/portfolio/${encodeURIComponent(project.slug || project.id)}`}
                     className="group rg-glass-card rounded-2xl p-2.5 overflow-hidden flex flex-col"
                   >
-                    <div className="rg-gold-frame rounded-xl overflow-hidden aspect-[4/3] bg-[#EFE9DE]">
+                    <div className="rg-gold-frame rounded-xl overflow-hidden aspect-[4/3] bg-[#f3e7cd]">
                       <img width={1200} height={800}
                         loading="lazy"
                         decoding="async"
@@ -608,13 +608,13 @@ export default function ServiceDetails() {
                       />
                     </div>
                     <div className="p-2 pt-3 flex-1 flex flex-col">
-                      <span className="text-xs font-bold text-[#8C6D2E]">{project.category}</span>
-                      <h3 className="font-bold text-base text-[#1A1D24] group-hover:text-[#8C6D2E] transition-colors mt-1">
+                      <span className="text-xs font-bold text-[#a37e28]">{project.category}</span>
+                      <h3 className="font-bold text-base text-[#16283f] group-hover:text-[#a37e28] transition-colors mt-1">
                         {project.title}
                       </h3>
                       {project.location && (
-                        <p className="text-xs text-[#524E46] mt-1.5 flex items-center gap-1">
-                          <MapPin className="w-3.5 h-3.5 text-[#C5A059]" />
+                        <p className="text-xs text-[#6d7686] mt-1.5 flex items-center gap-1">
+                          <MapPin className="w-3.5 h-3.5 text-[#c39a3b]" />
                           {project.location}
                         </p>
                       )}
@@ -629,11 +629,11 @@ export default function ServiceDetails() {
           {linkedBlogs.length > 0 && (
             <section>
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1A1D24] flex items-center gap-2.5">
-                  <BookOpen className="w-6 h-6 text-[#B59044]" />
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#16283f] flex items-center gap-2.5">
+                  <BookOpen className="w-6 h-6 text-[#a37e28]" />
                   أدلة ومقالات مرتبطة بالخدمة
                 </h2>
-                <Link to="/blog" className="text-sm font-bold text-[#8C6D2E] hover:underline">
+                <Link to="/blog" className="text-sm font-bold text-[#a37e28] hover:underline">
                   كل المقالات ←
                 </Link>
               </div>
@@ -644,7 +644,7 @@ export default function ServiceDetails() {
                     to={`/blog/${encodeURIComponent(post.slug || normalizeSlug(post.title))}`}
                     className="group rg-glass-card rounded-2xl p-3 flex flex-col"
                   >
-                    <div className="rg-gold-frame rounded-xl overflow-hidden h-44 bg-[#EFE9DE]">
+                    <div className="rg-gold-frame rounded-xl overflow-hidden h-44 bg-[#f3e7cd]">
                       <img width={1200} height={800}
                         loading="lazy"
                         decoding="async"
@@ -655,14 +655,14 @@ export default function ServiceDetails() {
                       />
                     </div>
                     <div className="p-2 pt-3 flex-1 flex flex-col">
-                      <span className="text-xs font-bold text-[#8C6D2E]">{post.category}</span>
-                      <h3 className="font-bold text-base text-[#1A1D24] group-hover:text-[#8C6D2E] transition-colors mt-1 line-clamp-2">
+                      <span className="text-xs font-bold text-[#a37e28]">{post.category}</span>
+                      <h3 className="font-bold text-base text-[#16283f] group-hover:text-[#a37e28] transition-colors mt-1 line-clamp-2">
                         {post.title}
                       </h3>
-                      <p className="text-xs text-[#524E46] mt-2 line-clamp-2 leading-relaxed flex-1">
+                      <p className="text-xs text-[#6d7686] mt-2 line-clamp-2 leading-relaxed flex-1">
                         {post.excerpt}
                       </p>
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8C6D2E] mt-3">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#a37e28] mt-3">
                         اقرأ الدليل
                         <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
                       </span>
@@ -676,7 +676,7 @@ export default function ServiceDetails() {
           {/* Related Services */}
           {relatedServices.length > 0 && (
             <section className="rg-glass-panel rounded-3xl p-6 sm:p-8">
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#1A1D24] mb-5">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#16283f] mb-5">
                 خدمات أخرى مرتبطة بـ {service.title}
               </h2>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -684,20 +684,20 @@ export default function ServiceDetails() {
                   <Link
                     key={rel.slug || rel.title}
                     to={`/services/${encodeURIComponent(rel.slug || normalizeSlug(rel.title))}`}
-                    className="group bg-white/75 hover:bg-white border border-[#C5A059]/30 hover:border-[#C5A059] rounded-2xl p-3 flex items-center gap-3 transition-all"
+                    className="group bg-white/75 hover:bg-white border border-[#c39a3b]/30 hover:border-[#c39a3b] rounded-2xl p-3 flex items-center gap-3 transition-all"
                   >
                     <img width={1200} height={800}
                       loading="lazy"
                       decoding="async"
                       src={rel.image}
                       alt={rel.imageAlt || rel.title}
-                      className="w-14 h-14 rounded-xl object-cover shrink-0 border border-[#C5A059]/30"
+                      className="w-14 h-14 rounded-xl object-cover shrink-0 border border-[#c39a3b]/30"
                     />
                     <div className="min-w-0">
-                      <div className="font-bold text-sm text-[#1A1D24] group-hover:text-[#8C6D2E] truncate">
+                      <div className="font-bold text-sm text-[#16283f] group-hover:text-[#a37e28] truncate">
                         {rel.title}
                       </div>
-                      <div className="text-[11px] text-[#524E46] mt-0.5">عرض التفاصيل ←</div>
+                      <div className="text-[11px] text-[#6d7686] mt-0.5">عرض التفاصيل ←</div>
                     </div>
                   </Link>
                 ))}
@@ -707,18 +707,18 @@ export default function ServiceDetails() {
 
           {/* Riyadh Districts Coverage */}
           <section className="rg-glass-panel rounded-3xl p-6 sm:p-8">
-            <h2 className="text-xl font-extrabold text-[#1A1D24] mb-3 flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-[#B59044]" />
+            <h2 className="text-xl font-extrabold text-[#16283f] mb-3 flex items-center gap-2">
+              <MapPin className="w-5 h-5 text-[#a37e28]" />
               نخدم جميع أحياء مدينة الرياض
             </h2>
-            <p className="text-sm text-[#524E46] mb-4">
+            <p className="text-sm text-[#6d7686] mb-4">
               فريق المعاينة والتركيب يصل إلى موقعك في شمال وشرق ووسط وغرب الرياض لرفع المقاسات وتنفيذ {service.title}:
             </p>
             <div className="flex flex-wrap gap-2">
               {RIYADH_DISTRICTS.map((district) => (
                 <span
                   key={district}
-                  className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/80 border border-[#C5A059]/30 text-[#1A1D24]"
+                  className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/80 border border-[#c39a3b]/30 text-[#16283f]"
                 >
                   {district}
                 </span>
@@ -729,7 +729,7 @@ export default function ServiceDetails() {
           {/* FAQs Accordion */}
           {faqs.length > 0 && (
             <section className="rg-glass-card rounded-3xl p-6 sm:p-8">
-              <h2 className="text-2xl font-extrabold text-[#1A1D24] mb-6">
+              <h2 className="text-2xl font-extrabold text-[#16283f] mb-6">
                 الأسئلة الشائعة حول {service.title}
               </h2>
               <div className="space-y-3">
@@ -738,16 +738,16 @@ export default function ServiceDetails() {
                   return (
                     <div
                       key={idx}
-                      className="rounded-2xl border border-[#C5A059]/30 bg-white/75 overflow-hidden"
+                      className="rounded-2xl border border-[#c39a3b]/30 bg-white/75 overflow-hidden"
                     >
                       <button
                         type="button"
                         onClick={() => setOpenFaq(isOpen ? null : idx)}
-                        className="w-full px-5 py-4 text-start flex items-center justify-between gap-4 font-bold text-[#1A1D24] hover:text-[#8C6D2E] transition-colors"
+                        className="w-full px-5 py-4 text-start flex items-center justify-between gap-4 font-bold text-[#16283f] hover:text-[#a37e28] transition-colors"
                       >
                         <span className="text-sm sm:text-base">{faq.question}</span>
                         <ChevronDown
-                          className={`w-5 h-5 text-[#B59044] shrink-0 transition-transform ${
+                          className={`w-5 h-5 text-[#a37e28] shrink-0 transition-transform ${
                             isOpen ? 'rotate-180' : ''
                           }`}
                         />
@@ -761,7 +761,7 @@ export default function ServiceDetails() {
                             transition={{ duration: 0.25 }}
                             className="overflow-hidden"
                           >
-                            <div className="px-5 pb-5 text-sm sm:text-base text-[#524E46] leading-relaxed border-t border-[#C5A059]/15 pt-3">
+                            <div className="px-5 pb-5 text-sm sm:text-base text-[#6d7686] leading-relaxed border-t border-[#c39a3b]/15 pt-3">
                               {faq.answer}
                             </div>
                           </motion.div>
@@ -779,9 +779,9 @@ export default function ServiceDetails() {
           <div className="text-center">
             <Link
               to="/services"
-              className="inline-flex items-center gap-2 px-8 py-3 rounded-full bg-white/80 hover:bg-white border border-[#C5A059]/45 text-[#1A1D24] font-bold text-sm transition-colors"
+              className="inline-flex items-center gap-2 px-8 py-3 rounded-full bg-white/80 hover:bg-white border border-[#c39a3b]/45 text-[#16283f] font-bold text-sm transition-colors"
             >
-              <ArrowRight className="w-4 h-4 text-[#8C6D2E]" />
+              <ArrowRight className="w-4 h-4 text-[#a37e28]" />
               العودة إلى جميع الخدمات
             </Link>
           </div>
@@ -795,7 +795,7 @@ export default function ServiceDetails() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[1050] bg-[#1A1D24]/92 backdrop-blur-md flex items-center justify-center p-4"
+            className="fixed inset-0 z-[1050] bg-[#16283f]/92 backdrop-blur-md flex items-center justify-center p-4"
             onClick={(e) => {
               if (e.target === e.currentTarget) setLightboxIndex(null);
             }}
@@ -804,7 +804,7 @@ export default function ServiceDetails() {
               type="button"
               aria-label="إغلاق"
               onClick={() => setLightboxIndex(null)}
-              className="absolute top-6 right-6 text-white/80 hover:text-white bg-white/10 hover:bg-[#C5A059]/30 border border-[#C5A059]/40 p-2.5 rounded-full transition-colors"
+              className="absolute top-6 right-6 text-white/80 hover:text-white bg-white/10 hover:bg-[#c39a3b]/30 border border-[#c39a3b]/40 p-2.5 rounded-full transition-colors"
             >
               <X className="w-6 h-6" />
             </button>
@@ -819,7 +819,7 @@ export default function ServiceDetails() {
                       prev !== null ? (prev > 0 ? prev - 1 : galleryImages.length - 1) : 0
                     )
                   }
-                  className="absolute left-4 md:left-8 text-white/80 hover:text-white bg-white/10 hover:bg-[#C5A059]/30 border border-[#C5A059]/40 p-3 rounded-full transition-colors"
+                  className="absolute left-4 md:left-8 text-white/80 hover:text-white bg-white/10 hover:bg-[#c39a3b]/30 border border-[#c39a3b]/40 p-3 rounded-full transition-colors"
                 >
                   <ChevronLeft className="w-6 h-6" />
                 </button>
@@ -831,7 +831,7 @@ export default function ServiceDetails() {
                       prev !== null ? (prev < galleryImages.length - 1 ? prev + 1 : 0) : 0
                     )
                   }
-                  className="absolute right-4 md:right-8 text-white/80 hover:text-white bg-white/10 hover:bg-[#C5A059]/30 border border-[#C5A059]/40 p-3 rounded-full transition-colors"
+                  className="absolute right-4 md:right-8 text-white/80 hover:text-white bg-white/10 hover:bg-[#c39a3b]/30 border border-[#c39a3b]/40 p-3 rounded-full transition-colors"
                 >
                   <ChevronRight className="w-6 h-6" />
                 </button>
@@ -842,7 +842,7 @@ export default function ServiceDetails() {
               <img width={1200} height={800}
                 src={galleryImages[lightboxIndex].url}
                 alt={galleryImages[lightboxIndex].alt || service.title}
-                className="max-w-full max-h-[75vh] object-contain rounded-2xl border border-[#C5A059]/40 shadow-2xl"
+                className="max-w-full max-h-[75vh] object-contain rounded-2xl border border-[#c39a3b]/40 shadow-2xl"
               />
               <div className="text-center text-white px-4">
                 <div className="font-bold text-base">
@@ -853,7 +853,7 @@ export default function ServiceDetails() {
                     {galleryImages[lightboxIndex].description}
                   </p>
                 )}
-                <div className="text-xs text-[#D4AF37] mt-2">
+                <div className="text-xs text-[#d9b45c] mt-2">
                   {lightboxIndex + 1} / {galleryImages.length}
                 </div>
               </div>

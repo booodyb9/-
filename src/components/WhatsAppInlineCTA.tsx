@@ -5,7 +5,7 @@ export default function WhatsAppInlineCTA({ message = "مرحباً، أود ا�
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
 
   return (
-    <div className="my-10 bg-gradient-to-l from-emerald-500/12 via-[#FBF9F5] to-[#EFE9DE] backdrop-blur-xl border border-[#C5A059]/35 p-6 md:p-8 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-6 shadow-md">
+    <div className="my-10 bg-gradient-to-l from-emerald-500/12 via-[#faf5ec] to-[#f3e7cd] backdrop-blur-xl border border-[#c39a3b]/35 p-6 md:p-8 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-6 shadow-md">
       <div className="flex items-center gap-4">
         <div className="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-600 border border-white/40 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-md">
           <svg viewBox="0 0 24 24" className="w-8 h-8 fill-white" xmlns="http://www.w3.org/2000/svg">
@@ -13,8 +13,8 @@ export default function WhatsAppInlineCTA({ message = "مرحباً، أود ا�
           </svg>
         </div>
         <div>
-          <h4 className="text-xl font-bold text-[#1A1D24] mb-1">هل لديك استفسار؟</h4>
-          <p className="text-[#524E46] text-sm">تواصل معنا الآن عبر الواتساب للحصول على استشارة مجانية.</p>
+          <h4 className="text-xl font-bold text-[#16283f] mb-1">هل لديك استفسار؟</h4>
+          <p className="text-[#6d7686] text-sm">تواصل معنا الآن عبر الواتساب للحصول على استشارة مجانية.</p>
         </div>
       </div>
       <a 

@@ -17,11 +17,11 @@ export default function Footer() {
   const addressDisplay = settings.address || (isAr ? 'الرياض، المملكة العربية السعودية' : 'Riyadh, Saudi Arabia');
 
   return (
-    <footer id="footer" className="bg-[#1A1D24] text-[#E6DFD2] pt-12 pb-24 relative overflow-hidden border-t border-[#C5A059]/30">
-      <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[520px] h-[180px] rounded-full bg-[#D4AF37]/8 blur-3xl" />
+    <footer id="footer" className="navy-pattern text-[#E6DFD2] pt-12 pb-24 relative overflow-hidden border-t border-[#c39a3b]/30">
+      <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[520px] h-[180px] rounded-full bg-[#d9b45c]/8 blur-3xl" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-[#C5A059]/20">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-[#c39a3b]/20">
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 flex items-center justify-center">
@@ -29,7 +29,7 @@ export default function Footer() {
                   <polygon
                     points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5"
                     fill="rgba(212,175,55,0.08)"
-                    stroke="#D4AF37"
+                    stroke="#d9b45c"
                     strokeWidth="2.2"
                     strokeLinejoin="round"
                   />
@@ -41,7 +41,7 @@ export default function Footer() {
                     opacity="0.7"
                     strokeLinejoin="round"
                   />
-                  <path d="M24 10 V38 M13 16.5 L35 31.5 M35 16.5 L13 31.5" stroke="#D4AF37" strokeWidth="1" opacity="0.6" />
+                  <path d="M24 10 V38 M13 16.5 L35 31.5 M35 16.5 L13 31.5" stroke="#d9b45c" strokeWidth="1" opacity="0.6" />
                 </svg>
               </div>
               <span className="text-xl font-extrabold text-[#E8CF8A]">

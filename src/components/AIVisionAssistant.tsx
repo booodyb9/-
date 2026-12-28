@@ -203,12 +203,12 @@ export default function AIVisionAssistant({ onClose }: { onClose: () => void }) 
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="bg-[#FBF9F5] border border-[#C5A059]/35 w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="bg-[#faf5ec] border border-[#c39a3b]/35 w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-[#C5A059]/25 bg-[#1A1D24] text-white">
+        <div className="flex items-center justify-between p-4 border-b border-[#c39a3b]/25 bg-[#16283f] text-white">
           <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-xl bg-[#C5A059]/25 border border-[#D4AF37]/45 flex items-center justify-center">
+            <span className="w-8 h-8 rounded-xl bg-[#c39a3b]/25 border border-[#d9b45c]/45 flex items-center justify-center">
               <Sparkles className="w-4 h-4 text-[#E8CF8A]" />
             </span>
             <h3 className="font-bold text-white">مساعد الذكاء الاصطناعي</h3>
@@ -223,11 +223,11 @@ export default function AIVisionAssistant({ onClose }: { onClose: () => void }) 
           <AnimatePresence mode="wait">
             {step === 'upload' && (
               <motion.div key="upload" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center justify-center py-8">
-                <div className="w-20 h-20 bg-[#EFE9DE] border border-[#C5A059]/40 rounded-full flex items-center justify-center mb-6">
-                  <ImageIcon className="w-10 h-10 text-[#8C6D2E]" />
+                <div className="w-20 h-20 bg-[#f3e7cd] border border-[#c39a3b]/40 rounded-full flex items-center justify-center mb-6">
+                  <ImageIcon className="w-10 h-10 text-[#a37e28]" />
                 </div>
-                <h4 className="text-xl font-bold text-[#1A1D24] mb-2 text-center">شاركنا فكرتك بصورة</h4>
-                <p className="text-[#524E46] text-center mb-8 max-w-sm text-sm">
+                <h4 className="text-xl font-bold text-[#16283f] mb-2 text-center">شاركنا فكرتك بصورة</h4>
+                <p className="text-[#6d7686] text-center mb-8 max-w-sm text-sm">
                   ارفع صورة للتصميم الذي يعجبك، وسيقوم الذكاء الاصطناعي بفهمها وجمع المتطلبات لتجهيز عرض سعر دقيق.
                 </p>
                 {uploadError && (
@@ -245,9 +245,9 @@ export default function AIVisionAssistant({ onClose }: { onClose: () => void }) 
                   </div>
                 ) : (
                   <div className="w-full">
-                    <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-[#C5A059]/25 mb-4">
+                    <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-[#c39a3b]/25 mb-4">
                       <img width={1200} height={800} src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
-                      <button onClick={() => { setImageFile(null); setImagePreview(null); }} className="absolute top-2 left-2 p-1.5 bg-[#1A1D24]/80 text-white rounded-full hover:bg-rose-500 transition-colors">
+                      <button onClick={() => { setImageFile(null); setImagePreview(null); }} className="absolute top-2 left-2 p-1.5 bg-[#16283f]/80 text-white rounded-full hover:bg-rose-500 transition-colors">
                         <X className="w-4 h-4" />
                       </button>
                     </div>
@@ -264,9 +264,9 @@ export default function AIVisionAssistant({ onClose }: { onClose: () => void }) 
 
             {step === 'analyzing' && (
               <motion.div key="analyzing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center justify-center py-16">
-                <Loader2 className="w-12 h-12 text-[#8C6D2E] animate-spin mb-4" />
-                <h4 className="font-bold text-[#1A1D24] text-lg">جاري تحليل الصورة...</h4>
-                <p className="text-[#524E46] text-sm mt-2">يفهم النظام العناصر لتوفير الوقت عليك</p>
+                <Loader2 className="w-12 h-12 text-[#a37e28] animate-spin mb-4" />
+                <h4 className="font-bold text-[#16283f] text-lg">جاري تحليل الصورة...</h4>
+                <p className="text-[#6d7686] text-sm mt-2">يفهم النظام العناصر لتوفير الوقت عليك</p>
               </motion.div>
             )}
 
@@ -275,20 +275,20 @@ export default function AIVisionAssistant({ onClose }: { onClose: () => void }) 
                 <div className="flex-1 overflow-y-auto space-y-4 pr-2 pb-4 scrollbar-hide">
                   {imagePreview && (
                     <div className="flex justify-end mb-4">
-                      <div className="w-24 h-24 rounded-xl overflow-hidden border border-[#C5A059]/25 shadow-sm">
+                      <div className="w-24 h-24 rounded-xl overflow-hidden border border-[#c39a3b]/25 shadow-sm">
                         <img width={1200} height={800} src={imagePreview} alt="Uploaded" className="w-full h-full object-cover" />
                       </div>
                     </div>
                   )}
                   {messages.map((msg, i) => (
                     <div key={i} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
-                      <div className={`px-4 py-3 max-w-[85%] rounded-2xl text-sm ${msg.role === 'user' ? 'bg-[#8C6D2E] text-white rounded-tl-sm shadow-sm' : 'bg-white border border-[#C5A059]/25 text-[#1A1D24] rounded-tr-sm shadow-sm'}`}>
+                      <div className={`px-4 py-3 max-w-[85%] rounded-2xl text-sm ${msg.role === 'user' ? 'bg-[#a37e28] text-white rounded-tl-sm shadow-sm' : 'bg-white border border-[#c39a3b]/25 text-[#16283f] rounded-tr-sm shadow-sm'}`}>
                         {msg.content}
                       </div>
                       {msg.options && msg.role === 'assistant' && (
                         <div className="flex flex-wrap gap-2 mt-2">
                           {msg.options.map((opt, j) => (
-                            <button key={j} onClick={() => sendMessage(opt)} className="px-3 py-1.5 bg-[#EFE9DE] text-[#8C6D2E] rounded-full text-xs font-bold hover:bg-[#E5DAC4] transition border border-[#C5A059]/35">
+                            <button key={j} onClick={() => sendMessage(opt)} className="px-3 py-1.5 bg-[#f3e7cd] text-[#a37e28] rounded-full text-xs font-bold hover:bg-[#E5DAC4] transition border border-[#c39a3b]/35">
                               {opt}
                             </button>
                           ))}
@@ -298,22 +298,22 @@ export default function AIVisionAssistant({ onClose }: { onClose: () => void }) 
                   ))}
                   {isTyping && (
                     <div className="flex items-start">
-                      <div className="px-4 py-3 bg-white border border-[#C5A059]/25 rounded-2xl rounded-tr-sm flex items-center gap-2 shadow-sm">
-                        <Loader2 className="w-4 h-4 text-[#8C6D2E] animate-spin" />
-                        <span className="text-xs text-[#524E46]">يكتب...</span>
+                      <div className="px-4 py-3 bg-white border border-[#c39a3b]/25 rounded-2xl rounded-tr-sm flex items-center gap-2 shadow-sm">
+                        <Loader2 className="w-4 h-4 text-[#a37e28] animate-spin" />
+                        <span className="text-xs text-[#6d7686]">يكتب...</span>
                       </div>
                     </div>
                   )}
                   <div ref={chatBottomRef} />
                 </div>
-                <div className="mt-4 pt-4 border-t border-[#C5A059]/20 flex gap-2">
+                <div className="mt-4 pt-4 border-t border-[#c39a3b]/20 flex gap-2">
                   <input
                     type="text"
                     value={inputText}
                     onChange={(e) => setInputText(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && sendMessage(inputText)}
                     placeholder="اكتب ردك هنا..."
-                    className="flex-1 rounded-xl px-4 py-3 text-sm bg-white border border-[#C5A059]/30 text-[#1A1D24] focus:outline-none focus:border-[#C5A059]"
+                    className="flex-1 rounded-xl px-4 py-3 text-sm bg-white border border-[#c39a3b]/30 text-[#16283f] focus:outline-none focus:border-[#c39a3b]"
                   />
                   <button onClick={() => sendMessage(inputText)} disabled={!inputText.trim()} className="rg-gold-btn p-3 rounded-xl disabled:opacity-40 transition flex items-center justify-center">
                     <Send className="w-5 h-5 rtl:rotate-180" />
@@ -324,18 +324,18 @@ export default function AIVisionAssistant({ onClose }: { onClose: () => void }) 
 
             {step === 'summary' && (
               <motion.div key="summary" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                <div className="bg-white border border-[#C5A059]/25 rounded-2xl p-4 sm:p-5 mb-6 shadow-sm">
-                  <h4 className="font-bold text-[#1A1D24] mb-3 border-b border-[#C5A059]/15 pb-2">ملخص الطلب</h4>
-                  <p className="text-sm text-[#524E46] leading-relaxed whitespace-pre-wrap">{summary || 'لم يتم استخراج ملخص كامل. يرجى تزويدنا بتفاصيل إضافية في الملاحظات.'}</p>
+                <div className="bg-white border border-[#c39a3b]/25 rounded-2xl p-4 sm:p-5 mb-6 shadow-sm">
+                  <h4 className="font-bold text-[#16283f] mb-3 border-b border-[#c39a3b]/15 pb-2">ملخص الطلب</h4>
+                  <p className="text-sm text-[#6d7686] leading-relaxed whitespace-pre-wrap">{summary || 'لم يتم استخراج ملخص كامل. يرجى تزويدنا بتفاصيل إضافية في الملاحظات.'}</p>
                 </div>
 
                 <form onSubmit={submitLead} className="space-y-4">
-                  <h5 className="font-bold text-[#1A1D24] text-sm">معلومات التواصل لتأكيد الطلب</h5>
+                  <h5 className="font-bold text-[#16283f] text-sm">معلومات التواصل لتأكيد الطلب</h5>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <input required type="text" placeholder="الاسم الكريم" value={contactInfo.name} onChange={e => setContactInfo({...contactInfo, name: e.target.value})} className="w-full rounded-xl px-3 py-2.5 text-sm bg-white border border-[#C5A059]/30 text-[#1A1D24] focus:outline-none focus:border-[#C5A059]" />
-                    <input required type="tel" placeholder="رقم الجوال (05xxxxxxx)" value={contactInfo.phone} onChange={e => setContactInfo({...contactInfo, phone: e.target.value})} className="w-full rounded-xl px-3 py-2.5 text-sm bg-white border border-[#C5A059]/30 text-[#1A1D24] focus:outline-none focus:border-[#C5A059]" dir="ltr" />
+                    <input required type="text" placeholder="الاسم الكريم" value={contactInfo.name} onChange={e => setContactInfo({...contactInfo, name: e.target.value})} className="w-full rounded-xl px-3 py-2.5 text-sm bg-white border border-[#c39a3b]/30 text-[#16283f] focus:outline-none focus:border-[#c39a3b]" />
+                    <input required type="tel" placeholder="رقم الجوال (05xxxxxxx)" value={contactInfo.phone} onChange={e => setContactInfo({...contactInfo, phone: e.target.value})} className="w-full rounded-xl px-3 py-2.5 text-sm bg-white border border-[#c39a3b]/30 text-[#16283f] focus:outline-none focus:border-[#c39a3b]" dir="ltr" />
                   </div>
-                  <input type="text" placeholder="الحي / المنطقة (اختياري)" value={contactInfo.area} onChange={e => setContactInfo({...contactInfo, area: e.target.value})} className="w-full rounded-xl px-3 py-2.5 text-sm bg-white border border-[#C5A059]/30 text-[#1A1D24] focus:outline-none focus:border-[#C5A059]" />
+                  <input type="text" placeholder="الحي / المنطقة (اختياري)" value={contactInfo.area} onChange={e => setContactInfo({...contactInfo, area: e.target.value})} className="w-full rounded-xl px-3 py-2.5 text-sm bg-white border border-[#c39a3b]/30 text-[#16283f] focus:outline-none focus:border-[#c39a3b]" />
 
                   <div className="flex gap-3 pt-2">
                     <button type="submit" disabled={isSubmitting} className="rg-gold-btn flex-1 py-3 rounded-xl font-bold transition flex items-center justify-center gap-2">
@@ -352,9 +352,9 @@ export default function AIVisionAssistant({ onClose }: { onClose: () => void }) 
                 <div className="w-16 h-16 bg-emerald-50 border border-emerald-200 text-emerald-600 rounded-full flex items-center justify-center mb-4">
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
-                <h4 className="text-2xl font-bold text-[#1A1D24] mb-2">تم استلام طلبك!</h4>
-                <p className="text-[#524E46] mb-8 max-w-sm">سيتم مراجعة طلبك والصورة المرفقة من قبل فريقنا وسنتواصل معك بأسرع وقت لتقديم السعر النهائي.</p>
-                <button onClick={onClose} className="bg-[#1A1D24] hover:bg-[#8C6D2E] text-white px-8 py-3 rounded-full font-bold transition">
+                <h4 className="text-2xl font-bold text-[#16283f] mb-2">تم استلام طلبك!</h4>
+                <p className="text-[#6d7686] mb-8 max-w-sm">سيتم مراجعة طلبك والصورة المرفقة من قبل فريقنا وسنتواصل معك بأسرع وقت لتقديم السعر النهائي.</p>
+                <button onClick={onClose} className="bg-[#16283f] hover:bg-[#a37e28] text-white px-8 py-3 rounded-full font-bold transition">
                   إغلاق
                 </button>
               </motion.div>

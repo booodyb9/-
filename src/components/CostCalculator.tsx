@@ -49,9 +49,9 @@ export default function CostCalculator() {
       className="rg-glass-panel rounded-3xl overflow-hidden max-w-4xl mx-auto"
     >
       <div className="grid grid-cols-1 md:grid-cols-2">
-        <div className="p-8 md:p-10 bg-[#1A1D24] text-[#FBF9F5] flex flex-col justify-center relative overflow-hidden">
-          <div className="pointer-events-none absolute -top-20 -left-20 w-56 h-56 rounded-full bg-[#D4AF37]/15 blur-3xl" />
-          <div className="w-13 h-13 bg-[#C5A059]/15 text-[#E8CF8A] flex items-center justify-center mb-6 rounded-2xl border border-[#C5A059]/40 relative z-10">
+        <div className="p-8 md:p-10 bg-[#16283f] text-[#faf5ec] flex flex-col justify-center relative overflow-hidden">
+          <div className="pointer-events-none absolute -top-20 -left-20 w-56 h-56 rounded-full bg-[#d9b45c]/15 blur-3xl" />
+          <div className="w-13 h-13 bg-[#c39a3b]/15 text-[#E8CF8A] flex items-center justify-center mb-6 rounded-2xl border border-[#c39a3b]/40 relative z-10">
             <Calculator className="h-6 w-6" strokeWidth={1.6} />
           </div>
           <h3 className="text-2xl font-extrabold mb-3 relative z-10">
@@ -70,7 +70,7 @@ export default function CostCalculator() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="bg-white/10 border border-[#C5A059]/40 p-6 rounded-2xl relative z-10"
+                className="bg-white/10 border border-[#c39a3b]/40 p-6 rounded-2xl relative z-10"
               >
                 <div className="text-xs text-[#E8CF8A] font-semibold mb-2">
                   {isAr ? 'التكلفة تبدأ من تقريبًا (ريال سعودي)' : 'Estimated Cost Starts From Approx. (SAR)'}
@@ -100,7 +100,7 @@ export default function CostCalculator() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="bg-white/5 border border-[#C5A059]/35 border-dashed p-6 rounded-2xl text-center text-[#E6DFD2]/80 text-sm relative z-10"
+                className="bg-white/5 border border-[#c39a3b]/35 border-dashed p-6 rounded-2xl text-center text-[#E6DFD2]/80 text-sm relative z-10"
               >
                 {isAr ? 'أدخل الأبعاد لرؤية التكلفة التقديرية' : 'Enter dimensions to calculate estimate'}
               </motion.div>
@@ -111,7 +111,7 @@ export default function CostCalculator() {
         <div className="p-8 md:p-10 bg-white/60 backdrop-blur-md">
           <div className="space-y-6">
             <div ref={dropdownRef} className="relative z-20">
-              <label htmlFor="glass-type" className="block text-sm font-bold text-[#1A1D24] mb-2">
+              <label htmlFor="glass-type" className="block text-sm font-bold text-[#16283f] mb-2">
                 {isAr ? 'نوع الزجاج' : 'Glass Type'}
               </label>
               <button
@@ -120,10 +120,10 @@ export default function CostCalculator() {
                 aria-haspopup="listbox"
                 aria-expanded={isDropdownOpen}
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className="w-full flex items-center justify-between rounded-xl p-3.5 text-right bg-white/80 border border-[#C5A059]/35 text-[#1A1D24] hover:border-[#C5A059] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/25 transition-colors"
+                className="w-full flex items-center justify-between rounded-xl p-3.5 text-right bg-white/80 border border-[#c39a3b]/35 text-[#16283f] hover:border-[#c39a3b] focus:outline-none focus:ring-2 focus:ring-[#c39a3b]/25 transition-colors"
               >
                 <span className="truncate">{selectedType.name}</span>
-                <ChevronDown className={`h-4 w-4 text-[#B59044] transition-transform shrink-0 ${isDropdownOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`h-4 w-4 text-[#a37e28] transition-transform shrink-0 ${isDropdownOpen ? 'rotate-180' : ''}`} />
               </button>
 
               <AnimatePresence>
@@ -132,13 +132,13 @@ export default function CostCalculator() {
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    className="absolute top-full left-0 right-0 mt-2 bg-[#FBF9F5] rounded-2xl border border-[#C5A059]/40 shadow-xl max-h-60 overflow-y-auto z-30"
+                    className="absolute top-full left-0 right-0 mt-2 bg-[#faf5ec] rounded-2xl border border-[#c39a3b]/40 shadow-xl max-h-60 overflow-y-auto z-30"
                   >
                     {glassTypes.map((type) => (
                       <div
                         key={type.id}
-                        className={`p-3.5 flex items-center justify-between cursor-pointer hover:bg-[#EFE9DE] border-b border-[#C5A059]/15 last:border-0 transition-colors ${
-                          selectedGlass === type.id ? 'bg-[#EFE9DE] text-[#8C6D2E] font-bold' : 'text-[#1A1D24]'
+                        className={`p-3.5 flex items-center justify-between cursor-pointer hover:bg-[#f3e7cd] border-b border-[#c39a3b]/15 last:border-0 transition-colors ${
+                          selectedGlass === type.id ? 'bg-[#f3e7cd] text-[#a37e28] font-bold' : 'text-[#16283f]'
                         }`}
                         onClick={() => {
                           setSelectedGlass(type.id);
@@ -147,8 +147,8 @@ export default function CostCalculator() {
                       >
                         <span className="text-sm">{type.name}</span>
                         <div className="relative group p-1" onClick={(e) => e.stopPropagation()}>
-                          <Info className="h-4 w-4 text-[#B59044]" />
-                          <div className="absolute top-full end-0 mt-2 hidden group-hover:block w-52 bg-[#1A1D24] text-[#FBF9F5] text-xs p-3 rounded-xl shadow-xl z-50 pointer-events-none leading-relaxed">
+                          <Info className="h-4 w-4 text-[#a37e28]" />
+                          <div className="absolute top-full end-0 mt-2 hidden group-hover:block w-52 bg-[#16283f] text-[#faf5ec] text-xs p-3 rounded-xl shadow-xl z-50 pointer-events-none leading-relaxed">
                             {type.description}
                           </div>
                         </div>
@@ -161,11 +161,11 @@ export default function CostCalculator() {
 
             <div className="grid grid-cols-2 gap-4 relative z-10">
               <div>
-                <label htmlFor="calc-width" className="block text-sm font-bold text-[#1A1D24] mb-2">
+                <label htmlFor="calc-width" className="block text-sm font-bold text-[#16283f] mb-2">
                   {isAr ? 'العرض (متر)' : 'Width (m)'}
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 start-0 flex items-center pointer-events-none text-[#B59044] ms-3">
+                  <div className="absolute inset-y-0 start-0 flex items-center pointer-events-none text-[#a37e28] ms-3">
                     <Ruler className="h-4 w-4" />
                   </div>
                   <input
@@ -176,16 +176,16 @@ export default function CostCalculator() {
                     placeholder={isAr ? 'مثال: 3.5' : 'e.g. 3.5'}
                     value={width}
                     onChange={(e) => setWidth(e.target.value)}
-                    className="w-full rounded-xl p-3.5 ps-10 bg-white/80 border border-[#C5A059]/35 text-[#1A1D24] placeholder:text-[#8E8778] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/25 focus:border-[#C5A059] tabular-nums"
+                    className="w-full rounded-xl p-3.5 ps-10 bg-white/80 border border-[#c39a3b]/35 text-[#16283f] placeholder:text-[#8E8778] focus:outline-none focus:ring-2 focus:ring-[#c39a3b]/25 focus:border-[#c39a3b] tabular-nums"
                   />
                 </div>
               </div>
               <div>
-                <label htmlFor="calc-height" className="block text-sm font-bold text-[#1A1D24] mb-2">
+                <label htmlFor="calc-height" className="block text-sm font-bold text-[#16283f] mb-2">
                   {isAr ? 'الارتفاع (متر)' : 'Height (m)'}
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 start-0 flex items-center pointer-events-none text-[#B59044] ms-3">
+                  <div className="absolute inset-y-0 start-0 flex items-center pointer-events-none text-[#a37e28] ms-3">
                     <Ruler className="h-4 w-4" />
                   </div>
                   <input
@@ -196,13 +196,13 @@ export default function CostCalculator() {
                     placeholder={isAr ? 'مثال: 2.8' : 'e.g. 2.8'}
                     value={height}
                     onChange={(e) => setHeight(e.target.value)}
-                    className="w-full rounded-xl p-3.5 ps-10 bg-white/80 border border-[#C5A059]/35 text-[#1A1D24] placeholder:text-[#8E8778] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/25 focus:border-[#C5A059] tabular-nums"
+                    className="w-full rounded-xl p-3.5 ps-10 bg-white/80 border border-[#c39a3b]/35 text-[#16283f] placeholder:text-[#8E8778] focus:outline-none focus:ring-2 focus:ring-[#c39a3b]/25 focus:border-[#c39a3b] tabular-nums"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 mt-4 border-t border-[#C5A059]/20 relative z-10">
+            <div className="pt-4 mt-4 border-t border-[#c39a3b]/20 relative z-10">
               <a
                 href="#contact"
                 className="rg-gold-btn w-full flex items-center justify-center gap-2 py-3.5 px-6 font-bold rounded-full group"
@@ -210,7 +210,7 @@ export default function CostCalculator() {
                 <span>{isAr ? 'طلب تسعيرة دقيقة' : 'Request Exact Quote'}</span>
                 <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
               </a>
-              <p className="text-xs text-[#524E46] text-center mt-3">
+              <p className="text-xs text-[#6d7686] text-center mt-3">
                 {isAr ? '* الأسعار تقريبية وتبدأ من سعر المتر المذكور، ولا تعتبر عرض سعر نهائي؛ السعر النهائي بعد المعاينة المجانية.' : '* Approximate starting prices only; not a final quotation. Final price is confirmed after a free inspection.'}
               </p>
             </div>

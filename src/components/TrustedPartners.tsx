@@ -30,13 +30,13 @@ export default function TrustedPartners() {
   }, [partnersContent]);
 
   return (
-    <section id="partners" className="py-10 sm:py-12 border-y border-[#C5A059]/20 overflow-hidden relative">
+    <section id="partners" className="py-10 sm:py-12 border-y border-[#c39a3b]/20 overflow-hidden relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-7 text-center relative z-10">
-        <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/60 border border-[#C5A059]/40 text-[#8C6D2E] text-xs font-bold tracking-widest uppercase mb-4">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#C5A059]" />
+        <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/60 border border-[#c39a3b]/40 text-[#a37e28] text-xs font-bold tracking-widest uppercase mb-4">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#c39a3b]" />
           {isAr ? 'شركاء النجاح' : 'Trusted Partners'}
         </span>
-        <h3 className="text-3xl md:text-4xl font-extrabold text-[#1A1D24] tracking-tight">
+        <h3 className="text-3xl md:text-4xl font-extrabold text-[#16283f] tracking-tight">
           {isAr ? 'نفتخر بالتعاون مع كبرى الشركات' : 'Proud to Partner With Leading Companies'}
         </h3>
       </div>

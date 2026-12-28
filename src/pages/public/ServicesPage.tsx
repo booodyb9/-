@@ -73,18 +73,18 @@ export default function ServicesPage() {
         structuredData={structuredData}
       />
       <Navbar />
-      <main className="bg-gradient-to-b from-[#FBF9F5] via-[#F7F3EC] to-[#EFE9DE]">
+      <main className="bg-gradient-to-b from-[#faf5ec] via-[#F7F3EC] to-[#f3e7cd]">
         <header className="pt-32 pb-12 text-center px-4">
           <div className="max-w-4xl mx-auto">
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/75 border border-[#C5A059]/40 text-[#8C6D2E] text-xs font-bold mb-4">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/75 border border-[#c39a3b]/40 text-[#a37e28] text-xs font-bold mb-4">
               حلول معمارية متكاملة بالرياض
             </span>
-            <h1 className="text-4xl md:text-5xl font-extrabold text-[#1A1D24] mb-4">
+            <h1 className="text-4xl md:text-5xl font-extrabold text-[#16283f] mb-4">
               خدماتنا الزجاجية
             </h1>
             <p
               data-ai-summary="true"
-              className="text-base sm:text-lg text-[#524E46] max-w-2xl mx-auto leading-relaxed"
+              className="text-base sm:text-lg text-[#6d7686] max-w-2xl mx-auto leading-relaxed"
             >
               توريد وتفصيل وتركيب وصيانة الواجهات الزجاجية، قواطع المكاتب، كبائن الشاور، الأبواب السيكوريت، الدرابزين الكريستال، والمرايا الديكورية في جميع أحياء الرياض.
             </p>
@@ -98,17 +98,17 @@ export default function ServicesPage() {
           <div className="rg-glass-card rounded-3xl p-6 sm:p-8 overflow-x-auto">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
               <div>
-                <h2 className="text-2xl font-extrabold text-[#1A1D24] flex items-center gap-2.5">
-                  <Tag className="w-6 h-6 text-[#B59044]" />
+                <h2 className="text-2xl font-extrabold text-[#16283f] flex items-center gap-2.5">
+                  <Tag className="w-6 h-6 text-[#a37e28]" />
                   قائمة الأسعار التقديرية لخدمات الزجاج بالرياض
                 </h2>
-                <p className="text-xs sm:text-sm text-[#524E46] mt-1">
+                <p className="text-xs sm:text-sm text-[#6d7686] mt-1">
                   أسعار إرشادية شاملة التوريد والتركيب الأساسي، وتُحدد بدقة بعد رفع المقاسات بالليزر.
                 </p>
               </div>
               <Link
                 to={`/blog/${encodeURIComponent('أسعار-وسماكات-الزجاج-السيكوريت-في-الرياض')}`}
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#8C6D2E] hover:underline whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#a37e28] hover:underline whitespace-nowrap"
               >
                 دليل الأسعار التفصيلي
                 <ArrowLeft className="w-4 h-4" />
@@ -116,29 +116,29 @@ export default function ServicesPage() {
             </div>
             <table className="w-full text-sm text-start border-collapse min-w-[600px]">
               <thead>
-                <tr className="border-b border-[#C5A059]/35 text-[#8C6D2E]">
+                <tr className="border-b border-[#c39a3b]/35 text-[#a37e28]">
                   <th className="py-3 pe-4 font-bold">الخدمة</th>
                   <th className="py-3 pe-4 font-bold">المواصفة</th>
                   <th className="py-3 pe-4 font-bold">السعر التقديري</th>
                   <th className="py-3 font-bold">يشمل</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#C5A059]/15">
+              <tbody className="divide-y divide-[#c39a3b]/15">
                 {priceGuide.map((row, idx) => (
                   <tr key={idx} className="hover:bg-white/40 transition-colors">
                     <td className="py-3.5 pe-4 font-bold">
                       <Link
                         to={`/services/${encodeURIComponent(row.slug)}`}
-                        className="text-[#1A1D24] hover:text-[#8C6D2E] underline decoration-[#C5A059]/50 underline-offset-4"
+                        className="text-[#16283f] hover:text-[#a37e28] underline decoration-[#c39a3b]/50 underline-offset-4"
                       >
                         {row.service}
                       </Link>
                     </td>
-                    <td className="py-3.5 pe-4 text-[#524E46]">{row.spec}</td>
-                    <td className="py-3.5 pe-4 font-bold text-[#8C6D2E] whitespace-nowrap">
+                    <td className="py-3.5 pe-4 text-[#6d7686]">{row.spec}</td>
+                    <td className="py-3.5 pe-4 font-bold text-[#a37e28] whitespace-nowrap">
                       {row.estimatedPrice}
                     </td>
-                    <td className="py-3.5 text-[#524E46] text-xs sm:text-sm">{row.includes}</td>
+                    <td className="py-3.5 text-[#6d7686] text-xs sm:text-sm">{row.includes}</td>
                   </tr>
                 ))}
               </tbody>
@@ -148,17 +148,17 @@ export default function ServicesPage() {
           <div className="rg-glass-card rounded-3xl p-6 sm:p-8 overflow-x-auto">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
               <div>
-                <h2 className="text-2xl font-extrabold text-[#1A1D24] flex items-center gap-2.5">
-                  <Layers className="w-6 h-6 text-[#B59044]" />
+                <h2 className="text-2xl font-extrabold text-[#16283f] flex items-center gap-2.5">
+                  <Layers className="w-6 h-6 text-[#a37e28]" />
                   دليل سماكات الزجاج واستخداماته
                 </h2>
-                <p className="text-xs sm:text-sm text-[#524E46] mt-1">
+                <p className="text-xs sm:text-sm text-[#6d7686] mt-1">
                   اختر السماكة الأنسب لمشروعك بين المرايا الديكورية والسيكوريت واللامنيتد والدبل جلاس.
                 </p>
               </div>
               <Link
                 to={`/blog/${encodeURIComponent('دليل-استخدامات-وأنواع-الزجاج-المعماري')}`}
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#8C6D2E] hover:underline whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#a37e28] hover:underline whitespace-nowrap"
               >
                 اقرأ دليل الأنواع الكامل
                 <ArrowLeft className="w-4 h-4" />
@@ -166,22 +166,22 @@ export default function ServicesPage() {
             </div>
             <table className="w-full text-sm text-start border-collapse min-w-[600px]">
               <thead>
-                <tr className="border-b border-[#C5A059]/35 text-[#8C6D2E]">
+                <tr className="border-b border-[#c39a3b]/35 text-[#a37e28]">
                   <th className="py-3 pe-4 font-bold">السماكة</th>
                   <th className="py-3 pe-4 font-bold">النوع</th>
                   <th className="py-3 pe-4 font-bold">الاستخدامات المثالية</th>
                   <th className="py-3 font-bold">ملاحظات هندسية</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#C5A059]/15">
+              <tbody className="divide-y divide-[#c39a3b]/15">
                 {thicknessGuide.map((row, idx) => (
                   <tr key={idx} className="hover:bg-white/40 transition-colors">
-                    <td className="py-3.5 pe-4 font-bold text-[#1A1D24] whitespace-nowrap">
+                    <td className="py-3.5 pe-4 font-bold text-[#16283f] whitespace-nowrap">
                       {row.thickness}
                     </td>
-                    <td className="py-3.5 pe-4 font-semibold text-[#8C6D2E]">{row.type}</td>
-                    <td className="py-3.5 pe-4 text-[#1A1D24]">{row.bestUses}</td>
-                    <td className="py-3.5 text-[#524E46] text-xs sm:text-sm">{row.notes}</td>
+                    <td className="py-3.5 pe-4 font-semibold text-[#a37e28]">{row.type}</td>
+                    <td className="py-3.5 pe-4 text-[#16283f]">{row.bestUses}</td>
+                    <td className="py-3.5 text-[#6d7686] text-xs sm:text-sm">{row.notes}</td>
                   </tr>
                 ))}
               </tbody>
@@ -191,7 +191,7 @@ export default function ServicesPage() {
 
         <Process />
         <Maintenance />
-        <div className="py-12 border-t border-[#C5A059]/20">
+        <div className="py-12 border-t border-[#c39a3b]/20">
           <SectionCTA />
         </div>
       </main>

@@ -71,8 +71,8 @@ export default function DynamicPage() {
     return (
       <>
         <Navbar />
-        <main className="min-h-screen pt-32 flex items-center justify-center bg-[#FBF9F5]">
-          <div className="w-12 h-12 border-4 border-[#EFE9DE] border-t-[#C5A059] rounded-full animate-spin"></div>
+        <main className="min-h-screen pt-32 flex items-center justify-center bg-[#faf5ec]">
+          <div className="w-12 h-12 border-4 border-[#f3e7cd] border-t-[#c39a3b] rounded-full animate-spin"></div>
         </main>
         <Footer />
       </>
@@ -84,11 +84,11 @@ export default function DynamicPage() {
       <>
         <SEO title="الصفحة غير موجودة | 404" />
         <Navbar />
-        <main className="min-h-screen pt-32 pb-16 px-4 flex flex-col items-center justify-center text-center bg-[#FBF9F5]">
-          <div className="bg-white border border-[#C5A059]/25 shadow-xl rounded-3xl px-8 py-12 sm:px-14 sm:py-16 max-w-lg w-full">
+        <main className="min-h-screen pt-32 pb-16 px-4 flex flex-col items-center justify-center text-center bg-[#faf5ec]">
+          <div className="bg-white border border-[#c39a3b]/25 shadow-xl rounded-3xl px-8 py-12 sm:px-14 sm:py-16 max-w-lg w-full">
             <div className="text-8xl sm:text-9xl font-extrabold rg-gold-text mb-4">404</div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#1A1D24] mb-4">عذراً، الصفحة غير موجودة</h2>
-            <p className="text-[#524E46] mb-8">يبدو أن الصفحة التي تبحث عنها قد تم نقلها أو حذفها، أو أن الرابط غير صحيح.</p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#16283f] mb-4">عذراً، الصفحة غير موجودة</h2>
+            <p className="text-[#6d7686] mb-8">يبدو أن الصفحة التي تبحث عنها قد تم نقلها أو حذفها، أو أن الرابط غير صحيح.</p>
             <Link to="/" className="rg-gold-btn inline-flex items-center justify-center px-8 py-3.5 rounded-full font-bold transition-all">العودة للرئيسية</Link>
           </div>
         </main>
@@ -115,14 +115,14 @@ export default function DynamicPage() {
         {pageData.featuredImage && (
             <div className="w-full h-[40vh] md:h-[50vh] relative">
                 <img width={1200} height={800} loading="lazy" decoding="async" src={pageData.featuredImage} alt={pageData.title || 'صورة'} className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-[#1A1D24]/55 flex items-center justify-center">
+                <div className="absolute inset-0 bg-[#16283f]/55 flex items-center justify-center">
                     <h1 className="text-4xl md:text-5xl font-bold text-white px-4 text-center">{pageData.title}</h1>
                 </div>
             </div>
         )}
 
         {!pageData.featuredImage && (
-            <div className="bg-[#1A1D24] py-16">
+            <div className="bg-[#16283f] py-16">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <h1 className="text-4xl font-bold text-white">{pageData.title}</h1>
                 </div>
